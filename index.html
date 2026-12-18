@@ -211,6 +211,33 @@
       background: linear-gradient(135deg, #6d5dfc, #8b5cf6); color: #fff;
       border-radius: 18px; padding: 18px; margin-bottom: 14px;
     }
+    .notice-board-card {
+      border-left: 5px solid var(--primary);
+      background: rgba(255, 255, 255, 0.86);
+    }
+    body.dark .notice-board-card {
+      background: rgba(19, 26, 46, 0.92);
+    }
+    .notice-item {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      margin-bottom: 8px;
+    }
+    .notice-box {
+      border: 1px solid #86efac;
+      background: #f0fdf4;
+      color: #14532d;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+    .notice-box.reject {
+      border-color: #fca5a5;
+      background: #fef2f2;
+      color: #7f1d1d;
+    }
     .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: var(--bg); padding: 6px; border-radius: 14px; margin-bottom: 14px; }
     .tabs-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: var(--bg); padding: 6px; border-radius: 14px; }
@@ -356,6 +383,18 @@
     </div>
 
     <main class="container">
+      <!-- নোটিশ বোর্ড (মার্কির ঠিক নিচে) -->
+      <div class="card notice-board-card" id="noticeBoardCard">
+        <div class="row" style="margin-bottom:8px">
+          <h4>📢 নোটিশ বোর্ড</h4>
+          <span class="badge b-wait" id="noticeCountBadge">0 টি নোটিশ</span>
+        </div>
+        <div id="noticeBoardList"></div>
+      </div>
+
+      <!-- Member Withdraw Approve / Reject Notice Banner -->
+      <div id="memberNoticesBanner" style="display:none"></div>
+
       <!-- Dashboard -->
       <section class="page active" id="page-dashboard">
         <div class="banner">
@@ -434,7 +473,7 @@
         </div>
       </section>
 
-      <!-- Admin Control (শুধুমাত্র ৫টি অপশন) -->
+      <!-- Admin Control -->
       <section class="page" id="page-admin">
         <div class="card">
           <h3 style="margin-bottom:12px">Admin Control</h3>
@@ -444,6 +483,8 @@
             <button class="btn" id="btnSecGmail" onclick="openAdminSection('gmail')">জিমেইল লগইন (<span id="gmailCountBtn">0</span>)</button>
             <button class="btn" id="btnSecTodayOtp" onclick="openAdminSection('todayotp')">আজকের OTP (<span id="todayOtpCountBtn">0</span>)</button>
             <button class="btn" id="btnSecCountryRate" onclick="openAdminSection('countryrate')">দেশভিত্তিক OTP রেট</button>
+            <button class="btn" id="btnSecWithdraws" onclick="openAdminSection('withdraws')">উইথড্র রিকোয়েস্ট (<span id="withdrawPendingBtn">0</span>)</button>
+            <button class="btn" id="btnSecNotice" onclick="openAdminSection('notice')">নোটিশ দিন</button>
           </div>
         </div>
 
@@ -484,6 +525,35 @@
             <button class="btn btn-sm btn-ok" onclick="addCustomRate()">Save Rate</button>
           </div>
           <div id="customRatesList" style="margin-top:12px"></div>
+        </div>
+
+        <div class="card admin-section" id="sec-withdraws">
+          <div class="row" style="margin-bottom:10px">
+            <h3>উইথড্র রিকোয়েস্ট</h3>
+            <span class="badge b-wait" id="withdrawPendingBadge">0 Pending</span>
+          </div>
+          <div id="adminWithdrawList"></div>
+        </div>
+
+        <!-- নোটিশ দিন সেকশন -->
+        <div class="card admin-section" id="sec-notice">
+          <h3 style="margin-bottom:10px">মেম্বারদের নোটিশ দিন</h3>
+          <div class="field">
+            <label>কাকে নোটিশ দিবেন</label>
+            <select id="noticeTargetSelect">
+              <option value="ALL">সব মেম্বার</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>নোটিশের শিরোনাম</label>
+            <input type="text" id="noticeTitleInput" placeholder="যেমন: জরুরি আপডেট" />
+          </div>
+          <div class="field">
+            <label>নোটিশের বার্তা</label>
+            <textarea id="noticeBodyInput" rows="3" placeholder="মেম্বারদের জন্য নোটিশ লিখুন..."></textarea>
+          </div>
+          <button class="btn btn-ok" onclick="publishBroadcastNotice()">নোটিশ পাঠান</button>
+          <div id="adminNoticeHistory" style="margin-top:14px"></div>
         </div>
       </section>
 
@@ -533,6 +603,8 @@
     const CUSTOM_RATES_KEY = 'aurex_custom_rates_v1';
     const POOL_KEY = 'aurex_pool_v1';
     const WD_KEY = 'aurex_withdraws_v1';
+    const NOTICES_KEY = 'aurex_member_notices_v1';
+    const BROADCAST_NOTICES_KEY = 'aurex_broadcast_notices_v1';
     const TODAY_OTP_LOG_KEY = 'aurex_today_otp_logs_v1';
     const ADMIN_EMAIL = 'admin@gmail.com';
     const ADMIN_PASS = 'admin38wb';
@@ -578,6 +650,10 @@
     function saveUsers(list) { localStorage.setItem(DB_KEY, JSON.stringify(list)); }
     function getWithdraws() { return JSON.parse(localStorage.getItem(WD_KEY) || '[]'); }
     function saveWithdraws(list) { localStorage.setItem(WD_KEY, JSON.stringify(list)); }
+    function getNotices() { return JSON.parse(localStorage.getItem(NOTICES_KEY) || '[]'); }
+    function saveNotices(list) { localStorage.setItem(NOTICES_KEY, JSON.stringify(list)); }
+    function getBroadcastNotices() { return JSON.parse(localStorage.getItem(BROADCAST_NOTICES_KEY) || '[]'); }
+    function saveBroadcastNotices(list) { localStorage.setItem(BROADCAST_NOTICES_KEY, JSON.stringify(list)); }
     function todayKey() { return new Date().toISOString().slice(0, 10); }
 
     function showToast(msg) {
@@ -585,7 +661,117 @@
       t.textContent = msg;
       t.style.display = 'block';
       clearTimeout(window._t);
-      window._t = setTimeout(() => t.style.display = 'none', 2600);
+      window._t = setTimeout(() => t.style.display = 'none', 3200);
+    }
+
+    function publishBroadcastNotice() {
+      const target = document.getElementById('noticeTargetSelect').value;
+      const title = document.getElementById('noticeTitleInput').value.trim();
+      const body = document.getElementById('noticeBodyInput').value.trim();
+      if (!body) return showToast('নোটিশের বার্তা লিখুন');
+
+      const list = getBroadcastNotices();
+      list.unshift({
+        id: Date.now(),
+        target,
+        title: title || 'অ্যাডমিন নোটিশ',
+        body,
+        time: new Date().toLocaleString()
+      });
+      saveBroadcastNotices(list);
+
+      document.getElementById('noticeTitleInput').value = '';
+      document.getElementById('noticeBodyInput').value = '';
+      renderNoticeBoard();
+      renderAdminPanelData();
+      showToast('নোটিশ বোর্ডে প্রকাশ করা হয়েছে');
+    }
+
+    function deleteBroadcastNotice(id) {
+      saveBroadcastNotices(getBroadcastNotices().filter(n => n.id !== id));
+      renderNoticeBoard();
+      renderAdminPanelData();
+      showToast('নোটিশ মুছে ফেলা হয়েছে');
+    }
+
+    function renderNoticeBoard() {
+      const listBox = document.getElementById('noticeBoardList');
+      const badge = document.getElementById('noticeCountBadge');
+      if (!listBox || !currentUser) return;
+
+      const all = getBroadcastNotices();
+      const visible = currentUser.role === 'admin'
+        ? all
+        : all.filter(n => n.target === 'ALL' || String(n.target).toLowerCase() === currentUser.email.toLowerCase());
+
+      if (badge) badge.textContent = visible.length + ' টি নোটিশ';
+      if (!visible.length) {
+        listBox.innerHTML = '<p style="color:var(--muted);font-size:13px">এখনো কোনো নোটিশ নেই।</p>';
+        return;
+      }
+
+      listBox.innerHTML = visible.slice(0, 5).map(n => `
+        <div class="notice-item">
+          <div class="row">
+            <b>${n.title}</b>
+            <span class="badge b-ok">${n.target === 'ALL' ? 'সব মেম্বার' : n.target}</span>
+          </div>
+          <div style="font-size:13px;margin-top:4px">${n.body}</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px">${n.time}</div>
+        </div>
+      `).join('');
+    }
+
+    function addMemberNotice(email, type, text) {
+      const list = getNotices();
+      list.unshift({
+        id: Date.now() + Math.random(),
+        email: String(email || '').toLowerCase(),
+        type,
+        text,
+        read: false,
+        time: new Date().toLocaleString()
+      });
+      saveNotices(list);
+    }
+
+    function renderMemberNotices() {
+      const box = document.getElementById('memberNoticesBanner');
+      if (!box || !currentUser || currentUser.role === 'admin') {
+        if (box) box.style.display = 'none';
+        return;
+      }
+      const mine = getNotices().filter(n => n.email === currentUser.email.toLowerCase());
+      if (!mine.length) {
+        box.style.display = 'none';
+        return;
+      }
+      box.style.display = 'block';
+      box.innerHTML = mine.slice(0, 3).map(n => `
+        <div class="notice-box ${n.type === 'rejected' ? 'reject' : ''}">
+          <div class="row">
+            <div>
+              <b>${n.type === 'approved' ? '✅ Withdraw Approved' : '❌ Withdraw Rejected'}</b>
+              <div style="font-size:13px;margin-top:4px">${n.text}</div>
+              <div style="font-size:11px;opacity:0.75;margin-top:4px">${n.time}</div>
+            </div>
+            <button class="btn btn-sm" onclick="dismissNotice('${n.id}')">OK</button>
+          </div>
+        </div>
+      `).join('');
+
+      const unread = mine.filter(n => !n.read);
+      if (unread.length) {
+        showToast(unread[0].text);
+        saveNotices(getNotices().map(n =>
+          n.email === currentUser.email.toLowerCase() ? { ...n, read: true } : n
+        ));
+      }
+    }
+
+    function dismissNotice(id) {
+      saveNotices(getNotices().filter(n => String(n.id) !== String(id)));
+      renderMemberNotices();
     }
 
     function populateCountrySelects() {
@@ -639,11 +825,7 @@
 
       document.querySelectorAll('.drawer .nav-item[data-page]').forEach(btn => {
         const p = btn.getAttribute('data-page');
-        if (isAdmin) {
-          btn.style.display = p === 'admin' ? 'flex' : 'none';
-        } else {
-          btn.style.display = p === 'admin' ? 'none' : '';
-        }
+        btn.style.display = isAdmin ? (p === 'admin' ? 'flex' : 'none') : (p === 'admin' ? 'none' : '');
       });
 
       if (isAdmin) {
@@ -719,6 +901,8 @@
       renderNumbers();
       renderRates();
       renderWithdraws();
+      renderNoticeBoard();
+      renderMemberNotices();
       updateStats();
       renderPoolPreview();
       if (isAdmin) renderAdminPanelData();
@@ -738,9 +922,7 @@
     }
 
     function openPage(name, el) {
-      if (currentUser?.role === 'admin' && name !== 'admin') {
-        name = 'admin';
-      }
+      if (currentUser?.role === 'admin' && name !== 'admin') name = 'admin';
       if (name === 'admin' && currentUser?.role !== 'admin') return showToast('শুধুমাত্র অ্যাডমিন এই প্যানেল দেখতে পারবেন।');
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
       document.getElementById('page-' + name).classList.add('active');
@@ -750,6 +932,8 @@
       if (name === 'admin') renderAdminPanelData();
       if (name === 'toprange') renderRates();
       if (name === 'payment') renderWithdraws();
+      renderNoticeBoard();
+      renderMemberNotices();
       toggleDrawer(false);
     }
 
@@ -757,8 +941,35 @@
       const users = getUsers();
       const pending = users.filter(u => u.status === 'pending');
       const approved = users.filter(u => u.status === 'approved');
+      const withdraws = getWithdraws();
+      const pendingWd = withdraws.filter(w => w.status === 'pending').length;
+
       document.getElementById('pendingBadge').textContent = pending.length;
       document.getElementById('gmailCountBtn').textContent = users.length;
+      document.getElementById('withdrawPendingBtn').textContent = pendingWd;
+      document.getElementById('withdrawPendingBadge').textContent = pendingWd + ' Pending';
+
+      const targetSel = document.getElementById('noticeTargetSelect');
+      if (targetSel) {
+        const curVal = targetSel.value || 'ALL';
+        targetSel.innerHTML = '<option value="ALL">সব মেম্বার</option>' +
+          users.map(u => `<option value="${u.email}">${u.email}</option>`).join('');
+        targetSel.value = curVal;
+      }
+
+      const broadcasts = getBroadcastNotices();
+      const histBox = document.getElementById('adminNoticeHistory');
+      if (histBox) {
+        histBox.innerHTML = broadcasts.length ? broadcasts.map(n => `
+          <div class="num-card row">
+            <div>
+              <b>${n.title}</b> <span class="badge b-ok">${n.target === 'ALL' ? 'সব মেম্বার' : n.target}</span>
+              <div style="font-size:12px;color:var(--muted)">${n.body}</div>
+            </div>
+            <button class="btn btn-sm btn-danger" onclick="deleteBroadcastNotice(${n.id})">Delete</button>
+          </div>
+        `).join('') : '<p style="color:var(--muted);font-size:13px">কোনো পাঠানো নোটিশ নেই।</p>';
+      }
 
       const todayLogs = todayOtpLogs.filter(x => x.date === todayKey());
       document.getElementById('todayOtpCountBtn').textContent = todayLogs.length;
@@ -796,6 +1007,7 @@
 
       renderPoolPreview();
       renderRates();
+      renderWithdraws();
     }
 
     function adjustUserBalance(id, type) {
@@ -910,6 +1122,7 @@
     function renderWithdraws() {
       const all = getWithdraws();
       const userBox = document.getElementById('withdrawHistoryList');
+      const adminBox = document.getElementById('adminWithdrawList');
       const balPill = document.getElementById('withdrawBalPill');
       if (balPill) balPill.textContent = '৳' + Number(currentUser?.balance || 0).toFixed(4);
       if (userBox) {
@@ -919,6 +1132,57 @@
           return `<div class="num-card row"><div><b>${w.method} • ${w.number}</b><div style="font-size:12px;color:var(--muted)">৳${Number(w.amount).toFixed(4)} • ${w.time}</div></div><span class="badge ${cls}">${w.status.toUpperCase()}</span></div>`;
         }).join('') : '<p style="color:var(--muted);font-size:13px">কোনো উইথড্র হিস্টোরি নেই।</p>';
       }
+      if (adminBox && currentUser?.role === 'admin') {
+        adminBox.innerHTML = all.length ? all.map(w => `
+          <div class="num-card row">
+            <div>
+              <b>${w.email}</b> <span style="font-size:12px;color:var(--muted)">(${w.name})</span>
+              <div style="font-size:12px;color:var(--muted)">${w.method} ${w.number} • <b>৳${Number(w.amount).toFixed(4)}</b> • ${w.time}</div>
+            </div>
+            ${w.status === 'pending'
+              ? `<div class="row">
+                   <button class="btn btn-sm btn-ok" onclick="decideWithdraw(${w.id}, 'approved')">Approve</button>
+                   <button class="btn btn-sm btn-danger" onclick="decideWithdraw(${w.id}, 'rejected')">Reject</button>
+                 </div>`
+              : `<span class="badge ${w.status === 'approved' ? 'b-ok' : 'b-fail'}">${w.status.toUpperCase()}</span>`}
+          </div>
+        `).join('') : '<p style="color:var(--muted);font-size:13px">কোনো উইথড্র রিকোয়েস্ট নেই।</p>';
+      }
+    }
+
+    function decideWithdraw(id, status) {
+      const list = getWithdraws();
+      const target = list.find(w => w.id === id);
+      if (!target || target.status !== 'pending') return;
+      target.status = status;
+      saveWithdraws(list);
+
+      const amtText = '৳' + Number(target.amount).toFixed(4);
+      if (status === 'approved') {
+        addMemberNotice(
+          target.email,
+          'approved',
+          `আপনার ${amtText} (${target.method} - ${target.number}) উইথড্র Approve করা হয়েছে!`
+        );
+        showToast('Withdraw Approved ও মেম্বারকে নোটিশ পাঠানো হয়েছে');
+      } else {
+        saveUsers(getUsers().map(u => {
+          if (u.email === target.email) {
+            const refund = +((Number(u.balance || 0) + Number(target.amount)).toFixed(4));
+            if (currentUser?.email === u.email) currentUser.balance = refund;
+            return { ...u, balance: refund };
+          }
+          return u;
+        }));
+        addMemberNotice(
+          target.email,
+          'rejected',
+          `আপনার ${amtText} (${target.method} - ${target.number}) উইথড্র Reject করা হয়েছে এবং ব্যালেন্স ফেরত দেওয়া হয়েছে।`
+        );
+        showToast('Withdraw Rejected ও ব্যালেন্স রিফান্ড হয়েছে');
+      }
+      renderAdminPanelData();
+      updateStats();
     }
 
     function copyText(txt) { navigator.clipboard?.writeText(txt); showToast('Copied: ' + txt); }
