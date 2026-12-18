@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AUREX DYNASTY — OTP Panel</title>
+  <title>👑 AUREX DYNASTY — OTP Panel</title>
   <style>
     :root {
       --bg: #f5f6fb;
@@ -293,51 +293,51 @@
         <img
           src="logo.jpg"
           alt="AUREX DYNASTY"
-          onerror="if (!this.dataset.fb) { this.dataset.fb='1'; this.src='IMG_20261218_211041_680.jpg'; } else { this.style.display='none'; this.parentNode.innerHTML='<span style=\'color:#d4af37;font-weight:900;font-size:28px\'>A</span>'; }"
+          onerror="if (!this.dataset.fb) { this.dataset.fb='1'; this.src='IMG_20261218_211041_680.jpg'; } else { this.style.display='none'; this.parentNode.innerHTML='<span style=\'color:#d4af37;font-weight:900;font-size:28px\'>👑</span>'; }"
         />
       </div>
-      <div class="brand-title">AUREX DYNASTY</div>
-      <div class="brand-sub" id="authSub">Sign in to your account</div>
+      <div class="brand-title">👑 AUREX DYNASTY</div>
+      <div class="brand-sub" id="authSub">🔐 Sign in to your account</div>
 
       <div id="loginForm">
         <div class="field">
-          <label>EMAIL ADDRESS</label>
+          <label>📧 EMAIL ADDRESS</label>
           <input type="email" id="loginEmail" placeholder="name@example.com" />
         </div>
         <div class="field">
-          <label>PASSWORD</label>
+          <label>🔑 PASSWORD</label>
           <input type="password" id="loginPass" placeholder="••••••••" />
         </div>
-        <button class="btn" onclick="loginUser()">Sign In →</button>
+        <button class="btn" onclick="loginUser()">🚀 Sign In →</button>
         <div class="auth-links">
-          <div>Don't have an account? <button class="link-btn" onclick="switchAuth('register')">Create Account</button></div>
-          <button class="link-btn" onclick="resetAuthBox()">← Back to home</button>
+          <div>✨ Don't have an account? <button class="link-btn" onclick="switchAuth('register')">📝 Create Account</button></div>
+          <button class="link-btn" onclick="resetAuthBox()">🏠 ← Back to home</button>
         </div>
       </div>
 
       <div id="registerForm" style="display:none">
         <div class="field">
-          <label>FULL NAME</label>
+          <label>👤 FULL NAME</label>
           <input type="text" id="regName" placeholder="Your name" />
         </div>
         <div class="field">
-          <label>EMAIL ADDRESS</label>
+          <label>📧 EMAIL ADDRESS</label>
           <input type="email" id="regEmail" placeholder="name@example.com" />
         </div>
         <div class="field">
-          <label>PASSWORD</label>
+          <label>🔑 PASSWORD</label>
           <input type="password" id="regPass" placeholder="Create password" />
         </div>
-        <button class="btn" onclick="registerUser()">Request Account Approval</button>
+        <button class="btn" onclick="registerUser()">📨 Request Account Approval</button>
         <div class="auth-links">
-          <div>Already approved? <button class="link-btn" onclick="switchAuth('login')">Sign In</button></div>
-          <button class="link-btn" onclick="switchAuth('login')">← Back to home</button>
+          <div>✅ Already approved? <button class="link-btn" onclick="switchAuth('login')">🔐 Sign In</button></div>
+          <button class="link-btn" onclick="switchAuth('login')">🏠 ← Back to home</button>
         </div>
       </div>
 
       <div class="msg-box" id="authMsg"></div>
       <div style="margin-top:14px;font-size:11px;color:var(--muted)">
-        Admin Login: <b>admin@gmail.com</b> / <b>admin38wb</b>
+        🛡️ Admin Login: <b>admin@gmail.com</b> / <b>admin38wb</b>
       </div>
     </div>
   </div>
@@ -351,44 +351,44 @@
       <div class="drawer-user">
         <div class="avatar" id="avatarLetter">A</div>
         <div>
-          <div style="font-weight:800" id="menuName">Member</div>
-          <div style="font-size:12px;color:var(--muted)" id="menuRole">User</div>
+          <div style="font-weight:800" id="menuName">👤 Member</div>
+          <div style="font-size:12px;color:var(--muted)" id="menuRole">✨ User</div>
         </div>
       </div>
 
-      <div class="nav-group" id="dialerGroup">DIALER PANEL</div>
-      <button class="nav-item active" data-page="dashboard" onclick="openPage('dashboard', this)">Dashboard</button>
-      <button class="nav-item" data-page="getnumber" onclick="openPage('getnumber', this)"># Get Number</button>
-      <button class="nav-item" data-page="toprange" onclick="openPage('toprange', this)">Top Range</button>
-      <button class="nav-item" data-page="summary" onclick="openPage('summary', this)">Summary</button>
-      <button class="nav-item" data-page="livesms" onclick="openPage('livesms', this)">LIVE SMS</button>
+      <div class="nav-group" id="dialerGroup">🎛️ DIALER PANEL</div>
+      <button class="nav-item active" data-page="dashboard" onclick="openPage('dashboard', this)">📊 Dashboard</button>
+      <button class="nav-item" data-page="getnumber" onclick="openPage('getnumber', this)">📱 # Get Number</button>
+      <button class="nav-item" data-page="toprange" onclick="openPage('toprange', this)">📈 Top Range</button>
+      <button class="nav-item" data-page="summary" onclick="openPage('summary', this)">📋 Summary</button>
+      <button class="nav-item" data-page="livesms" onclick="openPage('livesms', this)">⚡ LIVE SMS</button>
 
-      <div class="nav-group" id="adminGroup" style="display:none">ADMIN PANEL</div>
+      <div class="nav-group" id="adminGroup" style="display:none">🛡️ ADMIN PANEL</div>
       <button class="nav-item" id="navAdmin" style="display:none" data-page="admin" onclick="openPage('admin', this)">
-        <span>Admin Control</span>
+        <span>⚙️ Admin Control</span>
         <span class="badge b-wait" id="pendingBadge">0</span>
       </button>
 
-      <div class="nav-group" id="accountGroup">ACCOUNT</div>
-      <button class="nav-item" id="navPayment" data-page="payment" onclick="openPage('payment', this)">Payment / Withdraw</button>
-      <button class="nav-item danger" onclick="logoutUser()">Logout</button>
-      <a class="nav-item" href="https://t.me/a_d_m_i_n_999" target="_blank" rel="noopener noreferrer" onclick="toggleDrawer(false)">Developer</a>
+      <div class="nav-group" id="accountGroup">💼 ACCOUNT</div>
+      <button class="nav-item" id="navPayment" data-page="payment" onclick="openPage('payment', this)">💳 Payment / Withdraw</button>
+      <button class="nav-item danger" onclick="logoutUser()">🚪 Logout</button>
+      <a class="nav-item" href="https://t.me/a_d_m_i_n_999" target="_blank" rel="noopener noreferrer" onclick="toggleDrawer(false)">👨‍💻 Developer</a>
     </aside>
 
     <header class="topbar">
       <div class="top-left">
         <button class="btn btn-sm" onclick="toggleDrawer(true)">☰</button>
-        <span id="topTitle">Dashboard</span>
+        <span id="topTitle">📊 Dashboard</span>
       </div>
       <div class="top-right">
-        <span class="pill">৳ BDT</span>
-        <span class="pill" id="balancePill">৳0.0000</span>
+        <span class="pill">💵 ৳ BDT</span>
+        <span class="pill" id="balancePill">💰 ৳0.0000</span>
         <button class="pill" onclick="document.body.classList.toggle('dark')">🌓</button>
       </div>
     </header>
 
     <div class="marquee" id="marqueeRate">
-      <span id="marqueeText">স্বাগতম AUREX DYNASTY OTP Panel-এ! DREAM • EARN • GROW</span>
+      <span id="marqueeText">✨ স্বাগতম 👑 AUREX DYNASTY OTP Panel-এ! 💎 DREAM • 🚀 EARN • 📈 GROW</span>
     </div>
 
     <main class="container">
@@ -396,7 +396,7 @@
       <div class="card notice-board-card" id="noticeBoardCard">
         <div class="row" style="margin-bottom:8px">
           <h4>📢 নোটিশ বোর্ড</h4>
-          <span class="badge b-wait" id="noticeCountBadge">0 টি নোটিশ</span>
+          <span class="badge b-wait" id="noticeCountBadge">🔔 0 টি নোটিশ</span>
         </div>
         <div id="noticeBoardList"></div>
       </div>
@@ -409,19 +409,19 @@
         <div class="banner">
           <div class="row">
             <div>
-              <div style="font-size:13px;opacity:0.9">Welcome, AUREX DYNASTY</div>
-              <div style="font-size:22px;font-weight:800;margin-top:4px" id="dashStats">Today: 0 OTPs • ৳0.0000</div>
+              <div style="font-size:13px;opacity:0.9">👑 Welcome, AUREX DYNASTY</div>
+              <div style="font-size:22px;font-weight:800;margin-top:4px" id="dashStats">📩 Today: 0 OTPs • 💰 ৳0.0000</div>
             </div>
             <button class="btn btn-sm" onclick="syncStatsFromProxy()">↻ Stats</button>
           </div>
         </div>
         <div class="grid-2">
           <div class="card">
-            <div style="font-size:12px;color:var(--muted);font-weight:700">TODAY OTPS</div>
+            <div style="font-size:12px;color:var(--muted);font-weight:700">📩 TODAY OTPS</div>
             <div style="font-size:32px;font-weight:900;margin-top:6px" id="todayOtps">0</div>
           </div>
           <div class="card">
-            <div style="font-size:12px;color:var(--muted);font-weight:700">TODAY REVENUE</div>
+            <div style="font-size:12px;color:var(--muted);font-weight:700">💰 TODAY REVENUE</div>
             <div style="font-size:32px;font-weight:900;margin-top:6px;color:var(--primary)" id="todayRev">৳0.0000</div>
           </div>
         </div>
@@ -430,23 +430,23 @@
           <div class="row" style="margin-bottom:8px">
             <div>
               <h3>🎁 Referral Program</h3>
-              <div style="font-size:12px;color:var(--muted)">প্রতি রেফারে <b>৳20</b> বোনাস — রেফার করা ইউজার <b>৫০টি SMS</b> আনলেই পাবেন।</div>
+              <div style="font-size:12px;color:var(--muted)">🎉 প্রতি রেফারে <b>৳20</b> বোনাস — 📩 রেফার করা ইউজার <b>৫০টি SMS</b> আনলেই পাবেন।</div>
             </div>
-            <span class="badge b-ok" id="refBonusBadge">৳20 / 50 SMS</span>
+            <span class="badge b-ok" id="refBonusBadge">💎 ৳20 / 50 SMS</span>
           </div>
 
           <div class="row" style="margin:10px 0">
             <input type="text" id="referralLinkInput" readonly style="flex:1;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:13px" />
-            <button class="btn btn-sm" onclick="copyReferralLink()">Copy Link</button>
+            <button class="btn btn-sm" onclick="copyReferralLink()">📋 Copy Link</button>
           </div>
 
           <div class="grid-2" style="margin-top:8px">
             <div class="num-card">
-              <div style="font-size:12px;color:var(--muted)">TOTAL REFERRALS</div>
+              <div style="font-size:12px;color:var(--muted)">👥 TOTAL REFERRALS</div>
               <div style="font-size:22px;font-weight:800" id="refTotalCount">0</div>
             </div>
             <div class="num-card">
-              <div style="font-size:12px;color:var(--muted)">BONUS EARNED</div>
+              <div style="font-size:12px;color:var(--muted)">🏆 BONUS EARNED</div>
               <div style="font-size:22px;font-weight:800;color:var(--success)" id="refEarnedAmt">৳0.0000</div>
             </div>
           </div>
@@ -460,8 +460,8 @@
         <div class="card">
           <div class="row" style="margin-bottom:12px">
             <div>
-              <h3 style="font-size:20px"># Get Number <span class="badge b-wait">✦ PREMIUM</span></h3>
-              <div style="font-size:12px;color:var(--muted)">● Live · Pool: <b id="poolCountLabel">0</b> · Default: <b id="rateLabel">৳0.005</b></div>
+              <h3 style="font-size:20px">📱 # Get Number <span class="badge b-wait">✦ PREMIUM</span></h3>
+              <div style="font-size:12px;color:var(--muted)">🟢 Live · 📦 Pool: <b id="poolCountLabel">0</b> · 💵 Default: <b id="rateLabel">৳0.005</b></div>
             </div>
             <div class="row">
               <button class="btn btn-sm" onclick="syncNumbersFromProxy()">⬇ Sync iVASMS</button>
@@ -470,32 +470,32 @@
           </div>
 
           <div class="tabs">
-            <button class="tab active" id="tabRange" onclick="setMode('RANGE')">RANGE</button>
-            <button class="tab" id="tabAccess" onclick="setMode('ACCESS')">ACCESS</button>
+            <button class="tab active" id="tabRange" onclick="setMode('RANGE')">🎯 RANGE</button>
+            <button class="tab" id="tabAccess" onclick="setMode('ACCESS')">🔑 ACCESS</button>
           </div>
 
-          <div style="font-size:12px;font-weight:700;color:var(--muted)">SELECT COUNTRY (ALL COUNTRIES)</div>
+          <div style="font-size:12px;font-weight:700;color:var(--muted)">🌍 SELECT COUNTRY (ALL COUNTRIES)</div>
           <select id="countrySelect" class="country-select" onchange="onCountrySelectChange()">
-            <option value="">Auto (Range / Prefix থেকে দেশ ধরবে)</option>
+            <option value="">🌐 Auto (Range / Prefix থেকে দেশ ধরবে)</option>
           </select>
 
-          <div style="font-size:12px;font-weight:700;color:var(--muted)">ENTER NUMBER RANGE / PREFIX / COUNTRY</div>
+          <div style="font-size:12px;font-weight:700;color:var(--muted)">🔢 ENTER NUMBER RANGE / PREFIX / COUNTRY</div>
           <div class="range-box">
             <div class="range-prefix">#</div>
             <input type="text" id="rangeInput" value="88017XXX" placeholder="e.g. 88017XXX, 9376XXX, BD" />
           </div>
 
           <div class="toggles">
-            <label><input type="checkbox" id="nationalFmt" /> National Format</label>
-            <label><input type="checkbox" id="removePlus" /> Remove (+)</label>
+            <label><input type="checkbox" id="nationalFmt" /> 🇧🇩 National Format</label>
+            <label><input type="checkbox" id="removePlus" /> ➕ Remove (+)</label>
           </div>
 
-          <button class="btn" onclick="allocateNumber()">+ Get Number</button>
+          <button class="btn" onclick="allocateNumber()">➕ Get Number</button>
         </div>
 
         <div class="card">
           <div class="row" style="margin-bottom:12px">
-            <h4>Allocated Numbers (5m Wait)</h4>
+            <h4>⏳ Allocated Numbers (5m Wait)</h4>
             <span style="font-size:12px;color:var(--muted)" id="numCount">0 shown</span>
           </div>
           <div id="numbersList"></div>
@@ -505,13 +505,13 @@
       <!-- Top Range -->
       <section class="page" id="page-toprange">
         <div class="card">
-          <h3 style="margin-bottom:12px">Range Wise OTP Rates</h3>
+          <h3 style="margin-bottom:12px">💹 Range Wise OTP Rates</h3>
           <div id="publicRatesList"></div>
         </div>
 
         <div class="card">
           <div class="row" style="margin-bottom:10px">
-            <h3>Auto Ranges</h3>
+            <h3>⚡ Auto Ranges</h3>
             <span class="badge b-ok" id="autoRangeCountBadge">0 Ranges</span>
           </div>
           <div id="autoRangesList"></div>
@@ -521,15 +521,15 @@
       <!-- Summary -->
       <section class="page" id="page-summary">
         <div class="card">
-          <h3>Summary</h3>
-          <p style="margin-top:8px;color:var(--muted)">মোট অ্যালোকেটেড নাম্বার, সফল OTP এবং আয়ের সারসংক্ষেপ এখানে দেখা যায়।</p>
+          <h3>📋 Summary</h3>
+          <p style="margin-top:8px;color:var(--muted)">📊 মোট অ্যালোকেটেড নাম্বার, সফল OTP এবং আয়ের সারসংক্ষেপ এখানে দেখা যায়।</p>
           <div class="grid-2" style="margin-top:12px">
             <div class="num-card">
-              <div style="font-size:12px;color:var(--muted)">ALLOCATED TOTAL</div>
+              <div style="font-size:12px;color:var(--muted)">📱 ALLOCATED TOTAL</div>
               <div style="font-size:24px;font-weight:800" id="sumAllocated">0</div>
             </div>
             <div class="num-card">
-              <div style="font-size:12px;color:var(--muted)">OTP RECEIVED</div>
+              <div style="font-size:12px;color:var(--muted)">✅ OTP RECEIVED</div>
               <div style="font-size:24px;font-weight:800;color:var(--success)" id="sumReceived">0</div>
             </div>
           </div>
@@ -541,8 +541,8 @@
         <div class="card">
           <div class="row" style="margin-bottom:10px">
             <div>
-              <h3>LIVE SMS</h3>
-              <div style="font-size:12px;color:var(--muted)">প্রতি সেকেন্ডে ১০টি করে লাইভ ফিড আপডেট হচ্ছে।</div>
+              <h3>⚡ LIVE SMS</h3>
+              <div style="font-size:12px;color:var(--muted)">🔄 প্রতি সেকেন্ডে ১০টি করে লাইভ ফিড আপডেট হচ্ছে।</div>
             </div>
           </div>
           <div id="liveSmsList"></div>
@@ -552,83 +552,83 @@
       <!-- Admin Control -->
       <section class="page" id="page-admin">
         <div class="card">
-          <h3 style="margin-bottom:12px">Admin Control</h3>
+          <h3 style="margin-bottom:12px">⚙️ Admin Control</h3>
           <div class="admin-grid">
-            <button class="btn active-sec" id="btnSecBalance" onclick="openAdminSection('balance')">মেম্বার ব্যালেন্স +/-</button>
-            <button class="btn" id="btnSecAddNum" onclick="openAdminSection('addnum')">নম্বর অ্যাড</button>
-            <button class="btn" id="btnSecGmail" onclick="openAdminSection('gmail')">জিমেইল লগইন (<span id="gmailCountBtn">0</span>)</button>
-            <button class="btn" id="btnSecTodayOtp" onclick="openAdminSection('todayotp')">আজকের OTP (<span id="todayOtpCountBtn">0</span>)</button>
-            <button class="btn" id="btnSecCountryRate" onclick="openAdminSection('countryrate')">দেশভিত্তিক OTP রেট</button>
-            <button class="btn" id="btnSecWithdraws" onclick="openAdminSection('withdraws')">উইথড্র রিকোয়েস্ট (<span id="withdrawPendingBtn">0</span>)</button>
-            <button class="btn" id="btnSecNotice" onclick="openAdminSection('notice')">নোটিশ দিন</button>
+            <button class="btn active-sec" id="btnSecBalance" onclick="openAdminSection('balance')">💰 মেম্বার ব্যালেন্স +/-</button>
+            <button class="btn" id="btnSecAddNum" onclick="openAdminSection('addnum')">➕ নম্বর অ্যাড</button>
+            <button class="btn" id="btnSecGmail" onclick="openAdminSection('gmail')">📧 জিমেইল লগইন (<span id="gmailCountBtn">0</span>)</button>
+            <button class="btn" id="btnSecTodayOtp" onclick="openAdminSection('todayotp')">📩 আজকের OTP (<span id="todayOtpCountBtn">0</span>)</button>
+            <button class="btn" id="btnSecCountryRate" onclick="openAdminSection('countryrate')">🌍 দেশভিত্তিক OTP রেট</button>
+            <button class="btn" id="btnSecWithdraws" onclick="openAdminSection('withdraws')">💳 উইথড্র রিকোয়েস্ট (<span id="withdrawPendingBtn">0</span>)</button>
+            <button class="btn" id="btnSecNotice" onclick="openAdminSection('notice')">📢 নোটিশ দিন</button>
           </div>
         </div>
 
         <div class="card admin-section active" id="sec-balance">
-          <h3 style="margin-bottom:10px">মেম্বারদের ব্যালেন্স অ্যাড ও কমানো</h3>
+          <h3 style="margin-bottom:10px">💰 মেম্বারদের ব্যালেন্স অ্যাড ও কমানো</h3>
           <div id="approvedList"></div>
         </div>
 
         <div class="card admin-section" id="sec-addnum">
           <div class="row" style="margin-bottom:8px">
-            <h3>নম্বর অ্যাড (Live Pool: <span id="adminPoolCount">0</span>)</h3>
-            <button class="btn btn-sm btn-danger" onclick="clearPool()">Clear Pool</button>
+            <h3>➕ নম্বর অ্যাড (📦 Live Pool: <span id="adminPoolCount">0</span>)</h3>
+            <button class="btn btn-sm btn-danger" onclick="clearPool()">🗑️ Clear Pool</button>
           </div>
           <input type="file" id="bulkFile" accept=".txt,.csv" onchange="loadBulkFile(event)" style="margin-bottom:10px" />
           <textarea id="bulkText" rows="4" placeholder="39350160123&#10;8801711223344"></textarea>
-          <button class="btn" style="margin-top:10px" onclick="importBulkNumbers()">+ নম্বর অ্যাড</button>
+          <button class="btn" style="margin-top:10px" onclick="importBulkNumbers()">➕ নম্বর অ্যাড</button>
           <div id="poolPreview" style="margin-top:10px;font-size:12px;color:var(--muted);word-break:break-all"></div>
         </div>
 
         <div class="card admin-section" id="sec-gmail">
-          <h3 style="margin-bottom:10px">মেম্বারদের জিমেইল লগইন</h3>
+          <h3 style="margin-bottom:10px">📧 মেম্বারদের জিমেইল লগইন</h3>
           <div id="gmailLoginList"></div>
         </div>
 
         <div class="card admin-section" id="sec-todayotp">
           <div class="row" style="margin-bottom:10px">
-            <h3>আজকে কোড আসছে এমন নম্বর</h3>
+            <h3>📩 আজকে কোড আসছে এমন নম্বর</h3>
             <span class="badge b-ok" id="todayOtpTotalBadge">0 টি নম্বর</span>
           </div>
           <div id="todayOtpNumbersList"></div>
         </div>
 
         <div class="card admin-section" id="sec-countryrate">
-          <h3 style="margin-bottom:10px">কোন দেশে একটা OTP-তে কত টাকা</h3>
+          <h3 style="margin-bottom:10px">🌍 কোন দেশে একটা OTP-তে কত টাকা</h3>
           <div class="row">
             <select id="rateCountrySelect" class="country-select" style="flex:2;margin-bottom:0"></select>
             <input type="number" step="0.001" id="rateValueInput" placeholder="টাকা (e.g. 0.015)" style="flex:1;padding:11px 12px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text)" />
-            <button class="btn btn-sm btn-ok" onclick="addCustomRate()">Save Rate</button>
+            <button class="btn btn-sm btn-ok" onclick="addCustomRate()">💾 Save Rate</button>
           </div>
           <div id="customRatesList" style="margin-top:12px"></div>
         </div>
 
         <div class="card admin-section" id="sec-withdraws">
           <div class="row" style="margin-bottom:10px">
-            <h3>উইথড্র রিকোয়েস্ট</h3>
-            <span class="badge b-wait" id="withdrawPendingBadge">0 Pending</span>
+            <h3>💳 উইথড্র রিকোয়েস্ট</h3>
+            <span class="badge b-wait" id="withdrawPendingBadge">⏳ 0 Pending</span>
           </div>
           <div id="adminWithdrawList"></div>
         </div>
 
         <!-- নোটিশ দিন সেকশন -->
         <div class="card admin-section" id="sec-notice">
-          <h3 style="margin-bottom:10px">মেম্বারদের নোটিশ দিন</h3>
+          <h3 style="margin-bottom:10px">📢 মেম্বারদের নোটিশ দিন</h3>
           <div class="field">
-            <label>কাকে নোটিশ দিবেন</label>
+            <label>🎯 কাকে নোটিশ দিবেন</label>
             <select id="noticeTargetSelect">
-              <option value="ALL">সব মেম্বার</option>
+              <option value="ALL">👥 সব মেম্বার</option>
             </select>
           </div>
           <div class="field">
-            <label>নোটিশের শিরোনাম</label>
+            <label>🏷️ নোটিশের শিরোনাম</label>
             <input type="text" id="noticeTitleInput" placeholder="যেমন: জরুরি আপডেট" />
           </div>
           <div class="field">
-            <label>নোটিশের বার্তা</label>
+            <label>✍️ নোটিশের বার্তা</label>
             <textarea id="noticeBodyInput" rows="3" placeholder="মেম্বারদের জন্য নোটিশ লিখুন..."></textarea>
           </div>
-          <button class="btn btn-ok" onclick="publishBroadcastNotice()">নোটিশ পাঠান</button>
+          <button class="btn btn-ok" onclick="publishBroadcastNotice()">🚀 নোটিশ পাঠান</button>
           <div id="adminNoticeHistory" style="margin-top:14px"></div>
         </div>
       </section>
@@ -637,34 +637,34 @@
       <section class="page" id="page-payment">
         <div class="card">
           <div class="row" style="margin-bottom:10px">
-            <h3>Withdraw / Payment</h3>
-            <span class="pill" id="withdrawBalPill">৳0.0000</span>
+            <h3>💳 Withdraw / Payment</h3>
+            <span class="pill" id="withdrawBalPill">💰 ৳0.0000</span>
           </div>
 
           <div class="field">
-            <label>SELECT METHOD</label>
+            <label>🏦 SELECT METHOD</label>
             <div class="tabs-3" id="payMethodButtons">
-              <button type="button" class="tab active" data-method="বিকাশ" onclick="selectPayMethod('বিকাশ', this)">বিকাশ</button>
-              <button type="button" class="tab" data-method="নগদ" onclick="selectPayMethod('নগদ', this)">নগদ</button>
-              <button type="button" class="tab" data-method="Binance" onclick="selectPayMethod('Binance', this)">Binance</button>
+              <button type="button" class="tab active" data-method="বিকাশ" onclick="selectPayMethod('বিকাশ', this)">📲 বিকাশ</button>
+              <button type="button" class="tab" data-method="নগদ" onclick="selectPayMethod('নগদ', this)">🟠 নগদ</button>
+              <button type="button" class="tab" data-method="Binance" onclick="selectPayMethod('Binance', this)">🪙 Binance</button>
             </div>
           </div>
 
           <div class="field">
-            <label id="payAccountLabel">বিকাশ নম্বর</label>
+            <label id="payAccountLabel">📲 বিকাশ নম্বর</label>
             <input type="text" id="payNumber" placeholder="01XXXXXXXXX" />
           </div>
 
           <div class="field">
-            <label>AMOUNT (৳50 – ৳5,000)</label>
+            <label>💵 AMOUNT (৳50 – ৳5,000)</label>
             <input type="number" step="0.01" min="50" max="5000" id="payAmount" placeholder="Min 50, Max 5000" />
           </div>
 
-          <button class="btn" onclick="submitWithdraw()">Submit Withdraw Request</button>
+          <button class="btn" onclick="submitWithdraw()">📤 Submit Withdraw Request</button>
         </div>
 
         <div class="card">
-          <h4 style="margin-bottom:10px">Withdraw History</h4>
+          <h4 style="margin-bottom:10px">🧾 Withdraw History</h4>
           <div id="withdrawHistoryList"></div>
         </div>
       </section>
@@ -687,6 +687,7 @@
     const ADMIN_EMAIL = 'admin@gmail.com';
     const ADMIN_PASS = 'admin38wb';
 
+    const REF_BASE_URL = 'https://tinyurl.com/AUREX38';
     const MIN_WITHDRAW = 50;
     const MAX_WITHDRAW = 5000;
     const REF_BONUS_AMOUNT = 20;
@@ -792,13 +793,13 @@
 
     function buildMyReferralLink() {
       if (!currentUser || currentUser.role === 'admin') return '';
-      const base = `${window.location.origin}${window.location.pathname}`;
-      return `${base}?ref=${encodeURIComponent(getRefCodeForEmail(currentUser.email))}`;
+      const code = encodeURIComponent(getRefCodeForEmail(currentUser.email));
+      return `${REF_BASE_URL}?ref=${code}`;
     }
 
     function copyReferralLink() {
       const link = buildMyReferralLink();
-      if (!link) return showToast('মেম্বার অ্যাকাউন্ট থেকে লিংক কপি করুন');
+      if (!link) return showToast('⚠️ মেম্বার অ্যাকাউন্ট থেকে লিংক কপি করুন');
       copyText(link);
     }
 
@@ -851,7 +852,7 @@
           addMemberNotice(
             r.referrerEmail,
             'approved',
-            `আপনার রেফার (${r.referredEmail}) ৫০টি SMS পূর্ণ করেছে! আপনি ৳${REF_BONUS_AMOUNT} রেফার বোনাস পেয়েছেন।`
+            `🎉 আপনার রেফার (${r.referredEmail}) ৫০টি SMS পূর্ণ করেছে! আপনি ৳${REF_BONUS_AMOUNT} রেফার বোনাস পেয়েছেন।`
           );
         }
       }
@@ -884,13 +885,13 @@
         return `
           <div class="num-card row">
             <div>
-              <b>${esc(r.referredEmail)}</b>
-              <div style="font-size:12px;color:var(--muted)">SMS: ${count} / ${REF_REQUIRED_SMS}</div>
+              <b>👤 ${esc(r.referredEmail)}</b>
+              <div style="font-size:12px;color:var(--muted)">📩 SMS: ${count} / ${REF_REQUIRED_SMS}</div>
             </div>
-            <span class="badge ${r.bonusPaid ? 'b-ok' : 'b-wait'}">${r.bonusPaid ? '৳20 Paid' : 'Pending 50 SMS'}</span>
+            <span class="badge ${r.bonusPaid ? 'b-ok' : 'b-wait'}">${r.bonusPaid ? '🏆 ৳20 Paid' : '⏳ Pending 50 SMS'}</span>
           </div>
         `;
-      }).join('') : '<p style="color:var(--muted);font-size:12px;margin-top:6px">এখনো কোনো রেফার যুক্ত হয়নি।</p>';
+      }).join('') : '<p style="color:var(--muted);font-size:12px;margin-top:6px">🌱 এখনো কোনো রেফার যুক্ত হয়নি।</p>';
     }
 
     function randomDigits(len) {
@@ -918,7 +919,7 @@
         source: src,
         code,
         message: `${code} is your ${src} verification code.`,
-        time: 'Just now'
+        time: '⚡ Just now'
       };
     }
 
@@ -966,13 +967,13 @@
       box.innerHTML = fakeSmsFeed.map(item => `
         <div class="num-card">
           <div class="row">
-            <b>${esc(item.number)}</b>
-            <span class="badge b-wait">${esc(item.source)}</span>
+            <b>📱 ${esc(item.number)}</b>
+            <span class="badge b-wait">💬 ${esc(item.source)}</span>
           </div>
-          <div style="font-size:13px;margin-top:6px">${esc(item.message)}</div>
+          <div style="font-size:13px;margin-top:6px">📩 ${esc(item.message)}</div>
           <div class="row" style="margin-top:8px">
             <span style="font-size:11px;color:var(--muted)">${esc(item.time)}</span>
-            <button class="btn btn-sm" onclick="copyText('${esc(item.code)}')">Copy ${esc(item.code)}</button>
+            <button class="btn btn-sm" onclick="copyText('${esc(item.code)}')">📋 Copy ${esc(item.code)}</button>
           </div>
         </div>
       `).join('');
@@ -982,7 +983,7 @@
       const target = document.getElementById('noticeTargetSelect').value;
       const title = document.getElementById('noticeTitleInput').value.trim();
       const body = document.getElementById('noticeBodyInput').value.trim();
-      if (!body) return showToast('নোটিশের বার্তা লিখুন');
+      if (!body) return showToast('⚠️ নোটিশের বার্তা লিখুন');
 
       const list = getBroadcastNotices();
       list.unshift({
@@ -998,14 +999,14 @@
       document.getElementById('noticeBodyInput').value = '';
       renderNoticeBoard();
       renderAdminPanelData();
-      showToast('নোটিশ বোর্ডে প্রকাশ করা হয়েছে');
+      showToast('📢 নোটিশ বোর্ডে প্রকাশ করা হয়েছে');
     }
 
     function deleteBroadcastNotice(id) {
       saveBroadcastNotices(getBroadcastNotices().filter(n => n.id !== id));
       renderNoticeBoard();
       renderAdminPanelData();
-      showToast('নোটিশ মুছে ফেলা হয়েছে');
+      showToast('🗑️ নোটিশ মুছে ফেলা হয়েছে');
     }
 
     function renderNoticeBoard() {
@@ -1018,20 +1019,20 @@
         ? all
         : all.filter(n => n.target === 'ALL' || String(n.target).toLowerCase() === currentUser.email.toLowerCase());
 
-      if (badge) badge.textContent = visible.length + ' টি নোটিশ';
+      if (badge) badge.textContent = `🔔 ${visible.length} টি নোটিশ`;
       if (!visible.length) {
-        listBox.innerHTML = '<p style="color:var(--muted);font-size:13px">এখনো কোনো নোটিশ নেই।</p>';
+        listBox.innerHTML = '<p style="color:var(--muted);font-size:13px">📭 এখনো কোনো নোটিশ নেই।</p>';
         return;
       }
 
       listBox.innerHTML = visible.slice(0, 5).map(n => `
         <div class="notice-item">
           <div class="row">
-            <b>${esc(n.title)}</b>
-            <span class="badge b-ok">${esc(n.target === 'ALL' ? 'সব মেম্বার' : n.target)}</span>
+            <b>📌 ${esc(n.title)}</b>
+            <span class="badge b-ok">${esc(n.target === 'ALL' ? '👥 সব মেম্বার' : n.target)}</span>
           </div>
           <div style="font-size:13px;margin-top:4px">${esc(n.body)}</div>
-          <div style="font-size:11px;color:var(--muted);margin-top:4px">${esc(n.time)}</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px">🕒 ${esc(n.time)}</div>
         </div>
       `).join('');
     }
@@ -1067,9 +1068,9 @@
             <div>
               <b>${n.type === 'approved' ? '✅ Withdraw Approved' : '❌ Withdraw Rejected'}</b>
               <div style="font-size:13px;margin-top:4px">${esc(n.text)}</div>
-              <div style="font-size:11px;opacity:0.75;margin-top:4px">${esc(n.time)}</div>
+              <div style="font-size:11px;opacity:0.75;margin-top:4px">🕒 ${esc(n.time)}</div>
             </div>
-            <button class="btn btn-sm" onclick="dismissNotice('${esc(n.id)}')">OK</button>
+            <button class="btn btn-sm" onclick="dismissNotice('${esc(n.id)}')">👍 OK</button>
           </div>
         </div>
       `).join('');
@@ -1093,7 +1094,7 @@
       const getSel = document.getElementById('countrySelect');
       const rateSel = document.getElementById('rateCountrySelect');
       if (getSel) {
-        getSel.innerHTML = '<option value="">Auto (Range / Prefix থেকে দেশ ধরবে)</option>' +
+        getSel.innerHTML = '<option value="">🌐 Auto (Range / Prefix থেকে দেশ ধরবে)</option>' +
           sorted.map(c => `<option value="${c.code}">${c.flag} ${c.name} (+${c.code})</option>`).join('');
       }
       if (rateSel) {
@@ -1160,7 +1161,7 @@
         });
         const adminPage = document.getElementById('page-admin');
         if (adminPage) adminPage.classList.add('active');
-        document.getElementById('topTitle').textContent = 'ADMIN CONTROL';
+        document.getElementById('topTitle').textContent = '🛡️ ADMIN CONTROL';
         openAdminSection('balance');
       }
     }
@@ -1176,7 +1177,7 @@
       document.getElementById('authMsg').style.display = 'none';
       document.getElementById('loginForm').style.display = tab === 'login' ? 'block' : 'none';
       document.getElementById('registerForm').style.display = tab === 'register' ? 'block' : 'none';
-      document.getElementById('authSub').textContent = tab === 'login' ? 'Sign in to your account' : 'Create a new account';
+      document.getElementById('authSub').textContent = tab === 'login' ? '🔐 Sign in to your account' : '📝 Create a new account';
     }
 
     function resetAuthBox() {
@@ -1189,14 +1190,14 @@
       const name = document.getElementById('regName').value.trim();
       const email = document.getElementById('regEmail').value.trim().toLowerCase();
       const pass = document.getElementById('regPass').value;
-      if (!name || !email || !pass) return showAuthMsg('সব ঘর পূরণ করুন।', 'err');
-      if (email === ADMIN_EMAIL) return showAuthMsg('এই ইমেইল দিয়ে অ্যাকাউন্ট খোলা যাবে না।', 'err');
+      if (!name || !email || !pass) return showAuthMsg('⚠️ সব ঘর পূরণ করুন।', 'err');
+      if (email === ADMIN_EMAIL) return showAuthMsg('🚫 এই ইমেইল দিয়ে অ্যাকাউন্ট খোলা যাবে না।', 'err');
       const users = getUsers();
-      if (users.some(u => u.email === email)) return showAuthMsg('এই জিমেইল ইতিমধ্যে আছে।', 'warn');
+      if (users.some(u => u.email === email)) return showAuthMsg('⚠️ এই জিমেইল ইতিমধ্যে আছে।', 'warn');
       users.push({ id: Date.now(), name, email, pass, status: 'pending', balance: 0, todayOtps: 0, todayRev: 0 });
       saveUsers(users);
       attachReferralOnRegister(email);
-      showAuthMsg('রিকোয়েস্ট পাঠানো হয়েছে। Approve করলে লগইন করতে পারবেন।', 'warn');
+      showAuthMsg('⏳ রিকোয়েস্ট পাঠানো হয়েছে। Approve করলে লগইন করতে পারবেন।', 'warn');
     }
 
     function loginUser() {
@@ -1209,8 +1210,8 @@
         return;
       }
       const found = getUsers().find(u => u.email === email && u.pass === pass);
-      if (!found) return showAuthMsg('ইমেইল বা পাসওয়ার্ড সঠিক নয়।', 'err');
-      if (found.status !== 'approved') return showAuthMsg('আপনার অ্যাকাউন্ট Pending আছে।', 'warn');
+      if (!found) return showAuthMsg('❌ ইমেইল বা পাসওয়ার্ড সঠিক নয়।', 'err');
+      if (found.status !== 'approved') return showAuthMsg('⏳ আপনার অ্যাকাউন্ট Pending আছে।', 'warn');
       currentUser = { ...found, role: 'user' };
       sessionStorage.setItem(SESSION_KEY, JSON.stringify({ email, role: 'user' }));
       enterApp();
@@ -1222,7 +1223,7 @@
       document.getElementById('menuName').textContent = currentUser.name;
       document.getElementById('avatarLetter').textContent = currentUser.name.charAt(0).toUpperCase();
       const isAdmin = currentUser.role === 'admin';
-      document.getElementById('menuRole').textContent = isAdmin ? 'Admin Panel' : 'Approved User';
+      document.getElementById('menuRole').textContent = isAdmin ? '🛡️ Admin Panel' : '✅ Approved User';
       document.getElementById('adminGroup').style.display = isAdmin ? 'block' : 'none';
       document.getElementById('navAdmin').style.display = isAdmin ? 'flex' : 'none';
       populateCountrySelects();
@@ -1258,12 +1259,12 @@
 
     function openPage(name, el) {
       if (currentUser?.role === 'admin' && name !== 'admin') name = 'admin';
-      if (name === 'admin' && currentUser?.role !== 'admin') return showToast('শুধুমাত্র অ্যাডমিন এই প্যানেল দেখতে পারবেন।');
+      if (name === 'admin' && currentUser?.role !== 'admin') return showToast('🚫 শুধুমাত্র অ্যাডমিন এই প্যানেল দেখতে পারবেন।');
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
       document.getElementById('page-' + name).classList.add('active');
       document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
       if (el) el.classList.add('active');
-      document.getElementById('topTitle').textContent = currentUser?.role === 'admin' ? 'ADMIN CONTROL' : name.toUpperCase();
+      document.getElementById('topTitle').textContent = currentUser?.role === 'admin' ? '🛡️ ADMIN CONTROL' : `📌 ${name.toUpperCase()}`;
       if (name === 'admin') renderAdminPanelData();
       if (name === 'toprange') { renderRates(); renderAutoRanges(); }
       if (name === 'payment') renderWithdraws();
@@ -1286,13 +1287,13 @@
       document.getElementById('pendingBadge').textContent = pending.length;
       document.getElementById('gmailCountBtn').textContent = users.length;
       document.getElementById('withdrawPendingBtn').textContent = pendingWd;
-      document.getElementById('withdrawPendingBadge').textContent = pendingWd + ' Pending';
+      document.getElementById('withdrawPendingBadge').textContent = `⏳ ${pendingWd} Pending`;
 
       const targetSel = document.getElementById('noticeTargetSelect');
       if (targetSel) {
         const curVal = targetSel.value || 'ALL';
-        targetSel.innerHTML = '<option value="ALL">সব মেম্বার</option>' +
-          users.map(u => `<option value="${esc(u.email)}">${esc(u.email)}</option>`).join('');
+        targetSel.innerHTML = '<option value="ALL">👥 সব মেম্বার</option>' +
+          users.map(u => `<option value="${esc(u.email)}">👤 ${esc(u.email)}</option>`).join('');
         targetSel.value = curVal;
       }
 
@@ -1302,47 +1303,47 @@
         histBox.innerHTML = broadcasts.length ? broadcasts.map(n => `
           <div class="num-card row">
             <div>
-              <b>${esc(n.title)}</b> <span class="badge b-ok">${esc(n.target === 'ALL' ? 'সব মেম্বার' : n.target)}</span>
+              <b>📌 ${esc(n.title)}</b> <span class="badge b-ok">${esc(n.target === 'ALL' ? '👥 সব মেম্বার' : n.target)}</span>
               <div style="font-size:12px;color:var(--muted)">${esc(n.body)}</div>
             </div>
-            <button class="btn btn-sm btn-danger" onclick="deleteBroadcastNotice(${n.id})">Delete</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteBroadcastNotice(${n.id})">🗑️ Delete</button>
           </div>
-        `).join('') : '<p style="color:var(--muted);font-size:13px">কোনো পাঠানো নোটিশ নেই।</p>';
+        `).join('') : '<p style="color:var(--muted);font-size:13px">📭 কোনো পাঠানো নোটিশ নেই।</p>';
       }
 
       const todayLogs = todayOtpLogs.filter(x => x.date === todayKey());
       document.getElementById('todayOtpCountBtn').textContent = todayLogs.length;
-      document.getElementById('todayOtpTotalBadge').textContent = todayLogs.length + ' টি নম্বর';
+      document.getElementById('todayOtpTotalBadge').textContent = `📱 ${todayLogs.length} টি নম্বর`;
 
       document.getElementById('approvedList').innerHTML = approved.length ? approved.map(u => `
         <div class="num-card">
           <div class="row">
-            <div><b>${esc(u.email)}</b> <span style="font-size:12px;color:var(--muted)">(${esc(u.name)}) • ৳${Number(u.balance || 0).toFixed(4)}</span></div>
+            <div><b>👤 ${esc(u.email)}</b> <span style="font-size:12px;color:var(--muted)">(${esc(u.name)}) • 💰 ৳${Number(u.balance || 0).toFixed(4)}</span></div>
           </div>
           <div class="row" style="margin-top:10px">
             <input type="number" step="0.005" id="balAmt_${u.id}" placeholder="Amount" style="flex:1;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text)" />
-            <button class="btn btn-sm btn-ok" onclick="adjustUserBalance(${u.id}, 'add')">+ Add</button>
-            <button class="btn btn-sm btn-danger" onclick="adjustUserBalance(${u.id}, 'sub')">- Deduct</button>
+            <button class="btn btn-sm btn-ok" onclick="adjustUserBalance(${u.id}, 'add')">➕ Add</button>
+            <button class="btn btn-sm btn-danger" onclick="adjustUserBalance(${u.id}, 'sub')">➖ Deduct</button>
           </div>
         </div>
-      `).join('') : '<p style="color:var(--muted);font-size:13px">কোনো মেম্বার নেই।</p>';
+      `).join('') : '<p style="color:var(--muted);font-size:13px">👥 কোনো মেম্বার নেই।</p>';
 
       document.getElementById('gmailLoginList').innerHTML = users.length ? users.map(u => `
         <div class="num-card row">
-          <div><b>${esc(u.email)}</b> <span class="badge ${u.status === 'approved' ? 'b-ok' : 'b-wait'}">${u.status.toUpperCase()}</span></div>
+          <div><b>📧 ${esc(u.email)}</b> <span class="badge ${u.status === 'approved' ? 'b-ok' : 'b-wait'}">${u.status === 'approved' ? '✅ APPROVED' : '⏳ PENDING'}</span></div>
           <div class="row">
-            ${u.status !== 'approved' ? `<button class="btn btn-sm btn-ok" onclick="setUserStatus(${u.id}, 'approved')">Approve</button>` : ''}
-            <button class="btn btn-sm btn-danger" onclick="deleteUser(${u.id})">Delete</button>
+            ${u.status !== 'approved' ? `<button class="btn btn-sm btn-ok" onclick="setUserStatus(${u.id}, 'approved')">✅ Approve</button>` : ''}
+            <button class="btn btn-sm btn-danger" onclick="deleteUser(${u.id})">🗑️ Delete</button>
           </div>
         </div>
-      `).join('') : '<p style="color:var(--muted);font-size:13px">কোনো জিমেইল লগইন নেই।</p>';
+      `).join('') : '<p style="color:var(--muted);font-size:13px">📧 কোনো জিমেইল লগইন নেই।</p>';
 
       document.getElementById('todayOtpNumbersList').innerHTML = todayLogs.length ? todayLogs.map(x => `
         <div class="num-card row">
-          <div><b>${esc(x.number)}</b> <span style="font-size:12px;color:var(--muted)">• OTP: ${esc(x.otp)} • ${esc(x.userEmail || 'Guest')}</span></div>
-          <span class="badge b-ok">+৳${Number(x.rate || otpRate).toFixed(4)}</span>
+          <div><b>📱 ${esc(x.number)}</b> <span style="font-size:12px;color:var(--muted)">• 🔐 OTP: ${esc(x.otp)} • 👤 ${esc(x.userEmail || 'Guest')}</span></div>
+          <span class="badge b-ok">💚 +৳${Number(x.rate || otpRate).toFixed(4)}</span>
         </div>
-      `).join('') : '<p style="color:var(--muted);font-size:13px">আজকে এখনো কোনো নম্বরে কোড আসেনি।</p>';
+      `).join('') : '<p style="color:var(--muted);font-size:13px">📭 আজকে এখনো কোনো নম্বরে কোড আসেনি।</p>';
 
       renderPoolPreview();
       renderRates();
@@ -1353,7 +1354,7 @@
     function adjustUserBalance(id, type) {
       const input = document.getElementById('balAmt_' + id);
       const amt = parseFloat(input.value);
-      if (isNaN(amt) || amt <= 0) return showToast('সঠিক অ্যামাউন্ট লিখুন');
+      if (isNaN(amt) || amt <= 0) return showToast('⚠️ সঠিক অ্যামাউন্ট লিখুন');
       const users = getUsers().map(u => {
         if (u.id === id) {
           const cur = Number(u.balance || 0);
@@ -1367,19 +1368,19 @@
       input.value = '';
       renderAdminPanelData();
       updateStats();
-      showToast(type === 'add' ? `৳${amt} যোগ হয়েছে` : `৳${amt} কমানো হয়েছে`);
+      showToast(type === 'add' ? `💰 ৳${amt} যোগ হয়েছে` : `➖ ৳${amt} কমানো হয়েছে`);
     }
 
     function setUserStatus(id, status) {
       saveUsers(getUsers().map(u => u.id === id ? { ...u, status } : u));
       renderAdminPanelData();
-      showToast('Approved!');
+      showToast('✅ Approved!');
     }
 
     function deleteUser(id) {
       saveUsers(getUsers().filter(u => u.id !== id));
       renderAdminPanelData();
-      showToast('Deleted');
+      showToast('🗑️ Deleted');
     }
 
     function getRateForNumber(numStr) {
@@ -1393,13 +1394,13 @@
     function addCustomRate() {
       const prefix = document.getElementById('rateCountrySelect').value;
       const rate = parseFloat(document.getElementById('rateValueInput').value);
-      if (!prefix || isNaN(rate) || rate < 0) return showToast('সঠিক রেট দিন');
+      if (!prefix || isNaN(rate) || rate < 0) return showToast('⚠️ সঠিক রেট দিন');
       customRates = customRates.filter(r => r.prefix !== prefix);
       customRates.push({ prefix, rate });
       saveCustomRates();
       document.getElementById('rateValueInput').value = '';
       renderAdminPanelData();
-      showToast(`+${prefix} এর রেট ৳${rate} সেট হয়েছে`);
+      showToast(`💹 +${prefix} এর রেট ৳${rate} সেট হয়েছে`);
     }
 
     function removeCustomRate(prefix) {
@@ -1411,14 +1412,14 @@
     function renderRates() {
       const html = customRates.length ? customRates.map(r => {
         const c = COUNTRY_CODES.find(x => x.code === r.prefix);
-        const label = c ? `${c.flag} ${c.name} (+${r.prefix})` : `+${r.prefix}`;
+        const label = c ? `${c.flag} ${c.name} (+${r.prefix})` : `🌍 +${r.prefix}`;
         return `
           <div class="num-card row">
-            <div><b>${esc(label)}</b> <span class="badge b-ok">৳${Number(r.rate).toFixed(4)} / OTP</span></div>
-            ${currentUser?.role === 'admin' ? `<button class="btn btn-sm btn-danger" onclick="removeCustomRate('${esc(r.prefix)}')">Delete</button>` : ''}
+            <div><b>${esc(label)}</b> <span class="badge b-ok">💵 ৳${Number(r.rate).toFixed(4)} / OTP</span></div>
+            ${currentUser?.role === 'admin' ? `<button class="btn btn-sm btn-danger" onclick="removeCustomRate('${esc(r.prefix)}')">🗑️ Delete</button>` : ''}
           </div>
         `;
-      }).join('') : `<div class="num-card">Default Rate: <b>৳${Number(otpRate).toFixed(4)}</b> / OTP</div>`;
+      }).join('') : `<div class="num-card">💵 Default Rate: <b>৳${Number(otpRate).toFixed(4)}</b> / OTP</div>`;
       const adminBox = document.getElementById('customRatesList');
       const pubBox = document.getElementById('publicRatesList');
       if (adminBox) adminBox.innerHTML = html;
@@ -1485,15 +1486,15 @@
       if (!box) return;
 
       const ranges = getAutoRanges();
-      if (badge) badge.textContent = `${ranges.length} Ranges`;
+      if (badge) badge.textContent = `📊 ${ranges.length} Ranges`;
 
       box.innerHTML = ranges.map(r => `
         <div class="num-card row">
           <div>
-            <b>${esc(r.range)}</b>
-            <div style="font-size:12px;color:var(--muted)">${esc(r.country)} • ৳${Number(r.rate).toFixed(4)} / OTP</div>
+            <b>🎯 ${esc(r.range)}</b>
+            <div style="font-size:12px;color:var(--muted)">${esc(r.country)} • 💵 ৳${Number(r.rate).toFixed(4)} / OTP</div>
           </div>
-          <button class="btn btn-sm" onclick="copyAutoRange('${esc(r.range)}', '${esc(r.prefix)}')">Copy</button>
+          <button class="btn btn-sm" onclick="copyAutoRange('${esc(r.range)}', '${esc(r.prefix)}')">📋 Copy</button>
         </div>
       `).join('');
     }
@@ -1504,21 +1505,21 @@
       if (el) el.classList.add('active');
       const label = document.getElementById('payAccountLabel');
       const input = document.getElementById('payNumber');
-      if (method === 'Binance') { label.textContent = 'Binance Pay ID / Email'; input.placeholder = 'Pay ID or Email'; }
-      else { label.textContent = method + ' নম্বর'; input.placeholder = '01XXXXXXXXX'; }
+      if (method === 'Binance') { label.textContent = '🪙 Binance Pay ID / Email'; input.placeholder = 'Pay ID or Email'; }
+      else { label.textContent = `📲 ${method} নম্বর`; input.placeholder = '01XXXXXXXXX'; }
     }
 
     function submitWithdraw() {
-      if (!currentUser) return showToast('আগে লগইন করুন');
+      if (!currentUser) return showToast('⚠️ আগে লগইন করুন');
       const method = selectedPayMethod;
       const number = document.getElementById('payNumber').value.trim();
       const amount = parseFloat(document.getElementById('payAmount').value);
-      if (method === 'Binance') { if (!number || number.length < 5) return showToast('সঠিক Binance Pay ID বা Email দিন'); }
-      else { if (!/^01\d{9}$/.test(number)) return showToast('সঠিক ১১ সংখ্যার নম্বর দিন'); }
-      if (isNaN(amount) || amount < MIN_WITHDRAW) return showToast(`সর্বনিম্ন উইথড্র ৳${MIN_WITHDRAW}`);
-      if (amount > MAX_WITHDRAW) return showToast(`সর্বোচ্চ উইথড্র ৳${MAX_WITHDRAW}`);
+      if (method === 'Binance') { if (!number || number.length < 5) return showToast('⚠️ সঠিক Binance Pay ID বা Email দিন'); }
+      else { if (!/^01\d{9}$/.test(number)) return showToast('⚠️ সঠিক ১১ সংখ্যার নম্বর দিন'); }
+      if (isNaN(amount) || amount < MIN_WITHDRAW) return showToast(`⚠️ সর্বনিম্ন উইথড্র ৳${MIN_WITHDRAW}`);
+      if (amount > MAX_WITHDRAW) return showToast(`⚠️ সর্বোচ্চ উইথড্র ৳${MAX_WITHDRAW}`);
       const curBal = Number(currentUser.balance || 0);
-      if (amount > curBal) return showToast('পর্যাপ্ত ব্যালেন্স নেই');
+      if (amount > curBal) return showToast('❌ পর্যাপ্ত ব্যালেন্স নেই');
       const nextBal = +(curBal - amount).toFixed(4);
       currentUser.balance = nextBal;
       if (currentUser.role === 'user') saveUsers(getUsers().map(u => u.email === currentUser.email ? { ...u, balance: nextBal } : u));
@@ -1529,7 +1530,7 @@
       document.getElementById('payAmount').value = '';
       updateStats();
       renderWithdraws();
-      showToast('Withdraw request পাঠানো হয়েছে');
+      showToast('📤 Withdraw request পাঠানো হয়েছে');
     }
 
     function renderWithdraws() {
@@ -1537,29 +1538,30 @@
       const userBox = document.getElementById('withdrawHistoryList');
       const adminBox = document.getElementById('adminWithdrawList');
       const balPill = document.getElementById('withdrawBalPill');
-      if (balPill) balPill.textContent = '৳' + Number(currentUser?.balance || 0).toFixed(4);
+      if (balPill) balPill.textContent = '💰 ৳' + Number(currentUser?.balance || 0).toFixed(4);
       if (userBox) {
         const mine = currentUser?.role === 'admin' ? all : all.filter(w => w.email === currentUser?.email);
         userBox.innerHTML = mine.length ? mine.map(w => {
           const cls = w.status === 'approved' ? 'b-ok' : (w.status === 'rejected' ? 'b-fail' : 'b-wait');
-          return `<div class="num-card row"><div><b>${esc(w.method)} • ${esc(w.number)}</b><div style="font-size:12px;color:var(--muted)">৳${Number(w.amount).toFixed(4)} • ${esc(w.time)}</div></div><span class="badge ${cls}">${w.status.toUpperCase()}</span></div>`;
-        }).join('') : '<p style="color:var(--muted);font-size:13px">কোনো উইথড্র হিস্টোরি নেই।</p>';
+          const icon = w.status === 'approved' ? '✅' : (w.status === 'rejected' ? '❌' : '⏳');
+          return `<div class="num-card row"><div><b>💳 ${esc(w.method)} • ${esc(w.number)}</b><div style="font-size:12px;color:var(--muted)">💵 ৳${Number(w.amount).toFixed(4)} • 🕒 ${esc(w.time)}</div></div><span class="badge ${cls}">${icon} ${w.status.toUpperCase()}</span></div>`;
+        }).join('') : '<p style="color:var(--muted);font-size:13px">📭 কোনো উইথড্র হিস্টোরি নেই।</p>';
       }
       if (adminBox && currentUser?.role === 'admin') {
         adminBox.innerHTML = all.length ? all.map(w => `
           <div class="num-card row">
             <div>
-              <b>${esc(w.email)}</b> <span style="font-size:12px;color:var(--muted)">(${esc(w.name)})</span>
-              <div style="font-size:12px;color:var(--muted)">${esc(w.method)} ${esc(w.number)} • <b>৳${Number(w.amount).toFixed(4)}</b> • ${esc(w.time)}</div>
+              <b>👤 ${esc(w.email)}</b> <span style="font-size:12px;color:var(--muted)">(${esc(w.name)})</span>
+              <div style="font-size:12px;color:var(--muted)">💳 ${esc(w.method)} ${esc(w.number)} • <b>💵 ৳${Number(w.amount).toFixed(4)}</b> • 🕒 ${esc(w.time)}</div>
             </div>
             ${w.status === 'pending'
               ? `<div class="row">
-                   <button class="btn btn-sm btn-ok" onclick="decideWithdraw(${w.id}, 'approved')">Approve</button>
-                   <button class="btn btn-sm btn-danger" onclick="decideWithdraw(${w.id}, 'rejected')">Reject</button>
+                   <button class="btn btn-sm btn-ok" onclick="decideWithdraw(${w.id}, 'approved')">✅ Approve</button>
+                   <button class="btn btn-sm btn-danger" onclick="decideWithdraw(${w.id}, 'rejected')">❌ Reject</button>
                  </div>`
-              : `<span class="badge ${w.status === 'approved' ? 'b-ok' : 'b-fail'}">${w.status.toUpperCase()}</span>`}
+              : `<span class="badge ${w.status === 'approved' ? 'b-ok' : 'b-fail'}">${w.status === 'approved' ? '✅' : '❌'} ${w.status.toUpperCase()}</span>`}
           </div>
-        `).join('') : '<p style="color:var(--muted);font-size:13px">কোনো উইথড্র রিকোয়েস্ট নেই।</p>';
+        `).join('') : '<p style="color:var(--muted);font-size:13px">📭 কোনো উইথড্র রিকোয়েস্ট নেই।</p>';
       }
     }
 
@@ -1577,7 +1579,7 @@
           'approved',
           `আপনার ${amtText} (${target.method} - ${target.number}) উইথড্র Approve করা হয়েছে!`
         );
-        showToast('Withdraw Approved ও মেম্বারকে নোটিশ পাঠানো হয়েছে');
+        showToast('✅ Withdraw Approved ও মেম্বারকে নোটিশ পাঠানো হয়েছে');
       } else {
         const users = getUsers();
         const found = users.find(u => u.email === target.email);
@@ -1596,13 +1598,13 @@
           'rejected',
           `আপনার ${amtText} (${target.method} - ${target.number}) উইথড্র Reject করা হয়েছে এবং ব্যালেন্স ফেরত দেওয়া হয়েছে।`
         );
-        showToast('Withdraw Rejected ও নোটিশ পাঠানো হয়েছে');
+        showToast('❌ Withdraw Rejected ও নোটিশ পাঠানো হয়েছে');
       }
       renderAdminPanelData();
       updateStats();
     }
 
-    function copyText(txt) { navigator.clipboard?.writeText(txt); showToast('Copied: ' + txt); }
+    function copyText(txt) { navigator.clipboard?.writeText(txt); showToast('📋 Copied: ' + txt); }
     function setMode(m) {
       mode = m;
       document.getElementById('tabRange').classList.toggle('active', m === 'RANGE');
@@ -1617,15 +1619,15 @@
     }
 
     function allocateNumber() {
-      if (!pool.length) return showToast('Pool খালি! Sync iVASMS বা Admin Panel থেকে নম্বর অ্যাড করুন।');
+      if (!pool.length) return showToast('⚠️ Pool খালি! Sync iVASMS বা Admin Panel থেকে নম্বর অ্যাড করুন।');
       const selectedCode = document.getElementById('countrySelect').value;
       const rangeVal = document.getElementById('rangeInput').value.trim();
       const countryInfo = detectCountry(selectedCode || rangeVal);
       const cleanPrefix = rangeVal.replace(/X/gi, '').replace(/\D/g, '');
       const targetPrefix = cleanPrefix || (countryInfo ? countryInfo.code : '');
-      if (!targetPrefix) return showToast('দেশের কোড বা রেঞ্জ দিন');
+      if (!targetPrefix) return showToast('⚠️ দেশের কোড বা রেঞ্জ দিন');
       const idx = pool.findIndex(n => String(n).replace(/\D/g, '').startsWith(targetPrefix));
-      if (idx === -1) return showToast(`"${targetPrefix}" এর নম্বর Pool-এ নেই!`);
+      if (idx === -1) return showToast(`❌ "${targetPrefix}" এর নম্বর Pool-এ নেই!`);
       const rawNum = pool.splice(idx, 1)[0];
       savePool();
       const resolvedCountry = detectCountry(rawNum) || countryInfo;
@@ -1642,7 +1644,7 @@
         otp: null,
         service: null,
         expiresAt: Date.now() + OTP_WAIT_MS,
-        time: '5:00 left'
+        time: '⏳ 5:00 left'
       };
       allocated.unshift(item);
       copyText(displayNum);
@@ -1671,7 +1673,7 @@
       if (res.status === 429) {
         const retryAfter = parseInt(res.headers.get('Retry-After') || '45', 10);
         rateLimitUntil = Date.now() + Math.max(10, retryAfter) * 1000;
-        showToast(`Rate limit (429): ${retryAfter}s অপেক্ষা করুন`);
+        showToast(`⏳ Rate limit (429): ${retryAfter}s অপেক্ষা করুন`);
         return null;
       }
       if (!res.ok) return null;
@@ -1682,7 +1684,7 @@
       try {
         const data = await fetchProxyEndpoint('numbers', { per_page: 50, page: 1 });
         const rows = Array.isArray(data?.data) ? data.data : [];
-        if (!rows.length) return showToast('iVASMS থেকে কোনো নম্বর পাওয়া যায়নি');
+        if (!rows.length) return showToast('📭 iVASMS থেকে কোনো নম্বর পাওয়া যায়নি');
 
         const existing = new Set(pool.map(n => String(n).replace(/\D/g, '')));
         let added = 0;
@@ -1698,9 +1700,9 @@
         renderPoolPreview();
         renderAutoRanges();
         updateStats();
-        showToast(added ? `${added}টি নতুন নম্বর Pool-এ যুক্ত হয়েছে` : 'Pool আগে থেকেই আপডেট আছে');
+        showToast(added ? `✅ ${added}টি নতুন নম্বর Pool-এ যুক্ত হয়েছে` : 'ℹ️ Pool আগে থেকেই আপডেট আছে');
       } catch (_) {
-        showToast('iVASMS Sync ব্যর্থ হয়েছে');
+        showToast('❌ iVASMS Sync ব্যর্থ হয়েছে');
       }
     }
 
@@ -1709,9 +1711,9 @@
         const data = await fetchProxyEndpoint('statistics');
         const total = Number(data?.summary?.total_messages || 0);
         const usd = Number(data?.summary?.earnings?.USD || 0);
-        showToast(`iVASMS: ${total} SMS • $${usd.toFixed(3)}`);
+        showToast(`📊 iVASMS: ${total} SMS • 💵 $${usd.toFixed(3)}`);
       } catch (_) {
-        showToast('Stats লোড করা যায়নি');
+        showToast('❌ Stats লোড করা যায়নি');
       }
     }
 
@@ -1725,11 +1727,11 @@
             const rem = item.expiresAt - now;
             if (rem <= 0) {
               item.status = 'FAILED';
-              item.time = 'Expired (5m)';
+              item.time = '❌ Expired (5m)';
               changed = true;
             } else {
               const sec = Math.ceil(rem / 1000);
-              item.time = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')} left`;
+              item.time = `⏳ ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')} left`;
               changed = true;
             }
           }
@@ -1764,7 +1766,7 @@
       target.status = 'OTP RECEIVED';
       target.service = service || 'SMS';
       target.otp = String(code).trim();
-      target.time = 'Received';
+      target.time = '✅ Received';
 
       const reward = Number(target.rate || otpRate);
       todayOtpLogs.unshift({ date: todayKey(), number: target.number, otp: target.otp, rate: reward, userEmail: target.ownerEmail });
@@ -1796,16 +1798,17 @@
       updateStats();
       renderNumbers();
       if (currentUser?.role === 'admin') renderAdminPanelData();
-      showToast(`OTP Received: ${target.otp}`);
+      showToast(`📩 OTP Received: ${target.otp}`);
     }
 
     function renderNumbers() {
       const list = document.getElementById('numbersList');
-      document.getElementById('numCount').textContent = allocated.length + ' shown';
+      document.getElementById('numCount').textContent = `📱 ${allocated.length} shown`;
       list.innerHTML = allocated.map(item => {
         const badgeClass = item.status === 'OTP RECEIVED' ? 'b-ok' : (item.status === 'WAITING' ? 'b-wait' : 'b-fail');
-        const otpHtml = item.otp ? `<div class="otp-box"><div class="row"><b>${esc(item.service)} OTP (+৳${Number(item.rate).toFixed(4)})</b><button class="btn btn-sm" onclick="copyText('${esc(item.otp)}')">Copy OTP</button></div><div class="otp-code">${esc(item.otp)}</div></div>` : '';
-        return `<div class="num-card"><div class="row"><b style="font-size:16px;cursor:pointer" onclick="copyText('${esc(item.number)}')">${esc(item.number)}</b><span class="pill">${esc(item.country)} • ৳${Number(item.rate).toFixed(4)}</span></div><div class="row" style="margin-top:8px"><span class="badge ${badgeClass}">${esc(item.status)}</span><span style="font-size:12px;color:var(--muted)">${esc(item.time)}</span></div>${otpHtml}</div>`;
+        const badgeIcon = item.status === 'OTP RECEIVED' ? '✅' : (item.status === 'WAITING' ? '⏳' : '❌');
+        const otpHtml = item.otp ? `<div class="otp-box"><div class="row"><b>🔐 ${esc(item.service)} OTP (+৳${Number(item.rate).toFixed(4)})</b><button class="btn btn-sm" onclick="copyText('${esc(item.otp)}')">📋 Copy OTP</button></div><div class="otp-code">${esc(item.otp)}</div></div>` : '';
+        return `<div class="num-card"><div class="row"><b style="font-size:16px;cursor:pointer" onclick="copyText('${esc(item.number)}')">📱 ${esc(item.number)}</b><span class="pill">${esc(item.country)} • 💵 ৳${Number(item.rate).toFixed(4)}</span></div><div class="row" style="margin-top:8px"><span class="badge ${badgeClass}">${badgeIcon} ${esc(item.status)}</span><span style="font-size:12px;color:var(--muted)">${esc(item.time)}</span></div>${otpHtml}</div>`;
       }).join('');
     }
 
@@ -1815,7 +1818,7 @@
       const preview = document.getElementById('poolPreview');
       if (pCount) pCount.textContent = pool.length;
       if (aCount) aCount.textContent = pool.length;
-      if (preview) preview.textContent = pool.length ? pool.join(', ') : 'Pool খালি — নম্বর অ্যাড করুন।';
+      if (preview) preview.textContent = pool.length ? pool.join(', ') : '📭 Pool খালি — নম্বর অ্যাড করুন।';
     }
 
     function updateStats() {
@@ -1832,12 +1835,12 @@
       const rev = Number(currentUser?.todayRev || 0);
       document.getElementById('todayOtps').textContent = otps;
       document.getElementById('todayRev').textContent = '৳' + rev.toFixed(4);
-      document.getElementById('balancePill').textContent = '৳' + bal.toFixed(4);
+      document.getElementById('balancePill').textContent = '💰 ৳' + bal.toFixed(4);
       const wPill = document.getElementById('withdrawBalPill');
-      if (wPill) wPill.textContent = '৳' + bal.toFixed(4);
-      document.getElementById('dashStats').textContent = `Today: ${otps} OTPs • ৳${rev.toFixed(4)}`;
+      if (wPill) wPill.textContent = '💰 ৳' + bal.toFixed(4);
+      document.getElementById('dashStats').textContent = `📩 Today: ${otps} OTPs • 💰 ৳${rev.toFixed(4)}`;
       document.getElementById('rateLabel').textContent = '৳' + otpRate;
-      document.getElementById('marqueeRate').innerHTML = `<span>AUREX DYNASTY OTP Panel • Default Rate: ৳${otpRate} | Withdraw: ৳${MIN_WITHDRAW}–৳${MAX_WITHDRAW}</span>`;
+      document.getElementById('marqueeRate').innerHTML = `<span>👑 AUREX DYNASTY OTP Panel • 💵 Default Rate: ৳${otpRate} | 💳 Withdraw: ৳${MIN_WITHDRAW}–৳${MAX_WITHDRAW} | 🎁 Referral: ৳${REF_BONUS_AMOUNT} / ${REF_REQUIRED_SMS} SMS</span>`;
       if (currentUser?.role === 'admin') document.getElementById('pendingBadge').textContent = getUsers().filter(u => u.status === 'pending').length;
 
       const sumAlloc = document.getElementById('sumAllocated');
@@ -1857,7 +1860,7 @@
 
     function importBulkNumbers() {
       const lines = document.getElementById('bulkText').value.split(/\r?\n|,/).map(s => s.replace(/\D/g, '').trim()).filter(Boolean);
-      if (!lines.length) return showToast('কোনো নাম্বার পাওয়া যায়নি');
+      if (!lines.length) return showToast('⚠️ কোনো নাম্বার পাওয়া যায়নি');
       const existing = new Set(pool.map(n => String(n).replace(/\D/g, '')));
       let added = 0;
       for (const n of lines) {
@@ -1872,7 +1875,7 @@
       renderPoolPreview();
       renderAutoRanges();
       updateStats();
-      showToast(added ? `${added}টি নতুন নম্বর যুক্ত হয়েছে` : 'সব নম্বর আগেই Pool-এ আছে');
+      showToast(added ? `✅ ${added}টি নতুন নম্বর যুক্ত হয়েছে` : 'ℹ️ সব নম্বর আগেই Pool-এ আছে');
     }
 
     function clearPool() {
@@ -1881,7 +1884,7 @@
       renderPoolPreview();
       renderAutoRanges();
       updateStats();
-      showToast('Pool খালি করা হয়েছে');
+      showToast('🗑️ Pool খালি করা হয়েছে');
     }
 
     function restoreSession() {
