@@ -185,9 +185,11 @@
       padding: 10px 12px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer;
       display: flex; align-items: center; justify-content: space-between;
     }
-    .app .drawer .nav-item {
+    .app .drawer .nav-item,
+    .app .drawer a.nav-item {
       margin-bottom: 6px;
       font-weight: 800;
+      text-decoration: none;
       animation: navRygbCycle 1.8s linear infinite;
     }
     .nav-item.active { outline: 2px solid #ffffff; }
@@ -370,6 +372,7 @@
       <div class="nav-group" id="accountGroup">ACCOUNT</div>
       <button class="nav-item" id="navPayment" data-page="payment" onclick="openPage('payment', this)">Payment / Withdraw</button>
       <button class="nav-item danger" onclick="logoutUser()">Logout</button>
+      <a class="nav-item" href="https://t.me/a_d_m_i_n_999" target="_blank" rel="noopener noreferrer" onclick="toggleDrawer(false)">Developer</a>
     </aside>
 
     <header class="topbar">
@@ -998,7 +1001,7 @@
       if (accountGroup) accountGroup.style.display = isAdmin ? 'none' : 'block';
       if (navPayment) navPayment.style.display = isAdmin ? 'none' : 'flex';
 
-      document.querySelectorAll('.drawer .nav-item[data-page]').forEach(btn => {
+      document.querySelectorAll('.drawer button.nav-item[data-page]').forEach(btn => {
         const p = btn.getAttribute('data-page');
         btn.style.display = isAdmin ? (p === 'admin' ? 'flex' : 'none') : (p === 'admin' ? 'none' : '');
       });
