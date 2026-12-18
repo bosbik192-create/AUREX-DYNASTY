@@ -303,7 +303,7 @@
 
       <div class="msg-box" id="authMsg"></div>
       <div style="margin-top:14px;font-size:11px;color:var(--muted)">
-        Admin Login: <b>admin@gmail.com</b> / <b>admin38wb</b>
+        Admin Login: <b>Admin@gmail.com</b> / <b>admin38wb</b>
       </div>
     </div>
   </div>
@@ -322,7 +322,7 @@
         </div>
       </div>
 
-      <div class="nav-group">DIALER PANEL</div>
+      <div class="nav-group" id="dialerGroup">DIALER PANEL</div>
       <button class="nav-item active" data-page="dashboard" onclick="openPage('dashboard', this)">Dashboard</button>
       <button class="nav-item" data-page="getnumber" onclick="openPage('getnumber', this)"># Get Number</button>
       <button class="nav-item" data-page="toprange" onclick="openPage('toprange', this)">Top Range</button>
@@ -334,8 +334,8 @@
         <span class="badge b-wait" id="pendingBadge">0</span>
       </button>
 
-      <div class="nav-group">ACCOUNT</div>
-      <button class="nav-item" data-page="payment" onclick="openPage('payment', this)">Payment / Withdraw</button>
+      <div class="nav-group" id="accountGroup">ACCOUNT</div>
+      <button class="nav-item" id="navPayment" data-page="payment" onclick="openPage('payment', this)">Payment / Withdraw</button>
       <button class="nav-item danger" onclick="logoutUser()">Logout</button>
     </aside>
 
@@ -434,7 +434,7 @@
         </div>
       </section>
 
-      <!-- Clean Admin Panel (শুধুমাত্র ৫টি বাটন/সেকশন) -->
+      <!-- Admin Control (শুধুমাত্র ৫টি অপশন) -->
       <section class="page" id="page-admin">
         <div class="card">
           <h3 style="margin-bottom:12px">Admin Control</h3>
@@ -447,13 +447,11 @@
           </div>
         </div>
 
-        <!-- ১. মেম্বারদের ব্যালেন্স অ্যাড ও কমানো -->
         <div class="card admin-section active" id="sec-balance">
           <h3 style="margin-bottom:10px">মেম্বারদের ব্যালেন্স অ্যাড ও কমানো</h3>
           <div id="approvedList"></div>
         </div>
 
-        <!-- ২. নম্বর অ্যাড বাটন -->
         <div class="card admin-section" id="sec-addnum">
           <div class="row" style="margin-bottom:8px">
             <h3>নম্বর অ্যাড (Live Pool: <span id="adminPoolCount">0</span>)</h3>
@@ -465,13 +463,11 @@
           <div id="poolPreview" style="margin-top:10px;font-size:12px;color:var(--muted);word-break:break-all"></div>
         </div>
 
-        <!-- ৩. মেম্বারদের জিমেইল লগইন বাটন/লিস্ট -->
         <div class="card admin-section" id="sec-gmail">
           <h3 style="margin-bottom:10px">মেম্বারদের জিমেইল লগইন</h3>
           <div id="gmailLoginList"></div>
         </div>
 
-        <!-- ৪. আজকে কতগুলো নম্বরে কোড আসছে তা দেখা বাটন/লিস্ট -->
         <div class="card admin-section" id="sec-todayotp">
           <div class="row" style="margin-bottom:10px">
             <h3>আজকে কোড আসছে এমন নম্বর</h3>
@@ -480,7 +476,6 @@
           <div id="todayOtpNumbersList"></div>
         </div>
 
-        <!-- ৫. কোন দেশে একটা OTP-তে কত টাকা দিবে তার বাটন -->
         <div class="card admin-section" id="sec-countryrate">
           <h3 style="margin-bottom:10px">কোন দেশে একটা OTP-তে কত টাকা</h3>
           <div class="row">
@@ -583,7 +578,6 @@
     function saveUsers(list) { localStorage.setItem(DB_KEY, JSON.stringify(list)); }
     function getWithdraws() { return JSON.parse(localStorage.getItem(WD_KEY) || '[]'); }
     function saveWithdraws(list) { localStorage.setItem(WD_KEY, JSON.stringify(list)); }
-
     function todayKey() { return new Date().toISOString().slice(0, 10); }
 
     function showToast(msg) {
@@ -631,6 +625,37 @@
       const target = document.getElementById('sec-' + sec);
       if (target) target.classList.add('active');
       renderAdminPanelData();
+    }
+
+    function applyAdminOnlyView() {
+      const isAdmin = currentUser?.role === 'admin';
+      const dialerGroup = document.getElementById('dialerGroup');
+      const accountGroup = document.getElementById('accountGroup');
+      const navPayment = document.getElementById('navPayment');
+
+      if (dialerGroup) dialerGroup.style.display = isAdmin ? 'none' : 'block';
+      if (accountGroup) accountGroup.style.display = isAdmin ? 'none' : 'block';
+      if (navPayment) navPayment.style.display = isAdmin ? 'none' : 'flex';
+
+      document.querySelectorAll('.drawer .nav-item[data-page]').forEach(btn => {
+        const p = btn.getAttribute('data-page');
+        if (isAdmin) {
+          btn.style.display = p === 'admin' ? 'flex' : 'none';
+        } else {
+          btn.style.display = p === 'admin' ? 'none' : '';
+        }
+      });
+
+      if (isAdmin) {
+        ['dashboard', 'getnumber', 'toprange', 'summary', 'payment'].forEach(p => {
+          const sec = document.getElementById('page-' + p);
+          if (sec) sec.classList.remove('active');
+        });
+        const adminPage = document.getElementById('page-admin');
+        if (adminPage) adminPage.classList.add('active');
+        document.getElementById('topTitle').textContent = 'ADMIN CONTROL';
+        openAdminSection('balance');
+      }
     }
 
     function showAuthMsg(text, type) {
@@ -697,6 +722,7 @@
       updateStats();
       renderPoolPreview();
       if (isAdmin) renderAdminPanelData();
+      applyAdminOnlyView();
     }
 
     function logoutUser() {
@@ -712,12 +738,15 @@
     }
 
     function openPage(name, el) {
+      if (currentUser?.role === 'admin' && name !== 'admin') {
+        name = 'admin';
+      }
       if (name === 'admin' && currentUser?.role !== 'admin') return showToast('শুধুমাত্র অ্যাডমিন এই প্যানেল দেখতে পারবেন।');
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
       document.getElementById('page-' + name).classList.add('active');
       document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
       if (el) el.classList.add('active');
-      document.getElementById('topTitle').textContent = name.toUpperCase();
+      document.getElementById('topTitle').textContent = currentUser?.role === 'admin' ? 'ADMIN CONTROL' : name.toUpperCase();
       if (name === 'admin') renderAdminPanelData();
       if (name === 'toprange') renderRates();
       if (name === 'payment') renderWithdraws();
@@ -735,7 +764,6 @@
       document.getElementById('todayOtpCountBtn').textContent = todayLogs.length;
       document.getElementById('todayOtpTotalBadge').textContent = todayLogs.length + ' টি নম্বর';
 
-      // ১. ব্যালেন্স অ্যাড/কমানো
       document.getElementById('approvedList').innerHTML = approved.length ? approved.map(u => `
         <div class="num-card">
           <div class="row">
@@ -749,7 +777,6 @@
         </div>
       `).join('') : '<p style="color:var(--muted);font-size:13px">কোনো মেম্বার নেই।</p>';
 
-      // ৩. জিমেইল লগইন লিস্ট
       document.getElementById('gmailLoginList').innerHTML = users.length ? users.map(u => `
         <div class="num-card row">
           <div><b>${u.email}</b> <span class="badge ${u.status === 'approved' ? 'b-ok' : 'b-wait'}">${u.status.toUpperCase()}</span></div>
@@ -760,7 +787,6 @@
         </div>
       `).join('') : '<p style="color:var(--muted);font-size:13px">কোনো জিমেইল লগইন নেই।</p>';
 
-      // ৪. আজকের OTP নম্বর
       document.getElementById('todayOtpNumbersList').innerHTML = todayLogs.length ? todayLogs.map(x => `
         <div class="num-card row">
           <div><b>${x.number}</b> <span style="font-size:12px;color:var(--muted)">• OTP: ${x.otp} • ${x.userEmail || 'Guest'}</span></div>
