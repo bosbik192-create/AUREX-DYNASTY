@@ -1,1 +1,508 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AUREX DYNASTY — OTP Panel</title>
+  <style>
+    :root {
+      --bg: #f5f6fb;
+      --card: #ffffff;
+      --text: #18182b;
+      --muted: #6b7280;
+      --primary: #6d5dfc;
+      --primary-dark: #4f46e5;
+      --gold: #d4af37;
+      --border: #e5e7eb;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warn: #d97706;
+    }
+
+    body.dark {
+      --bg: #0b0f1d;
+      --card: #131a2e;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --border: #25304d;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* Auth Page */
+    .auth-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 410px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px 24px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.08);
+      text-align: center;
+    }
+    .logo-box {
+      width: 92px;
+      height: 92px;
+      margin: 0 auto 10px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2px solid var(--gold);
+      background: #07122b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .logo-box img { width: 100%; height: 100%; object-fit: cover; }
+    .brand-title { font-size: 22px; font-weight: 800; letter-spacing: 0.5px; color: var(--gold); }
+    .brand-sub { font-size: 12px; color: var(--muted); margin-bottom: 18px; }
+
+    .field { text-align: left; margin-bottom: 14px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+    .field input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+    }
+    .btn {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-sm { width: auto; padding: 8px 12px; font-size: 12px; border-radius: 10px; }
+
+    /* App Layout */
+    .app { display: none; min-height: 100vh; }
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 16px; background: var(--card); border-bottom: 1px solid var(--border);
+    }
+    .top-left { display: flex; align-items: center; gap: 12px; font-weight: 700; }
+    .top-right { display: flex; align-items: center; gap: 8px; }
+    .pill {
+      padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: var(--bg); border: 1px solid var(--border);
+    }
+    .marquee {
+      background: #eef2ff; color: #3730a3; padding: 8px 14px; font-size: 13px; font-weight: 600;
+      white-space: nowrap; overflow: hidden;
+    }
+
+    /* Sidebar */
+    .drawer-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 40;
+    }
+    .drawer-backdrop.open { display: block; }
+    .drawer {
+      position: fixed; top: 0; left: -290px; width: 280px; height: 100vh;
+      background: var(--card); border-right: 1px solid var(--border); z-index: 50;
+      transition: left 0.25s ease; padding: 16px; overflow-y: auto;
+    }
+    .drawer.open { left: 0; }
+    .drawer-user { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+    .avatar { width: 38px; height: 38px; border-radius: 50%; background: var(--primary); color: #fff; display: grid; place-items: center; font-weight: 700; }
+    .nav-group { font-size: 11px; font-weight: 800; color: var(--muted); margin: 14px 0 6px; }
+    .nav-item {
+      width: 100%; text-align: left; background: none; border: none; color: var(--text);
+      padding: 10px 12px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-item.active { background: #ede9fe; color: var(--primary-dark); }
+    .nav-item.danger { color: var(--danger); }
+
+    /* Content */
+    .container { max-width: 780px; margin: 0 auto; padding: 16px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 16px; margin-bottom: 14px;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .banner {
+      background: linear-gradient(135deg, #6d5dfc, #8b5cf6); color: #fff;
+      border-radius: 18px; padding: 18px; margin-bottom: 14px;
+    }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: var(--bg); padding: 6px; border-radius: 14px; margin-bottom: 14px; }
+    .tab { padding: 10px; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; background: transparent; color: var(--muted); }
+    .tab.active { background: var(--primary); color: #fff; }
+    .range-box { display: flex; align-items: center; gap: 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 6px 10px; margin: 10px 0 14px; }
+    .range-prefix { background: var(--primary); color: #fff; font-weight: 800; padding: 8px 12px; border-radius: 8px; }
+    .range-box input { flex: 1; border: none; background: transparent; color: var(--text); font-size: 16px; font-weight: 700; outline: none; }
+    .toggles { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 14px; font-size: 14px; font-weight: 600; }
+
+    .num-card { border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 10px; background: var(--card); }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+    .b-wait { background: #fef3c7; color: #92400e; }
+    .b-ok { background: #dcfce7; color: #166534; }
+    .b-fail { background: #fee2e2; color: #991b1b; }
+    .otp-box {
+      margin-top: 10px; padding: 12px; border-radius: 12px;
+      background: #f0fdf4; border: 1px solid #86efac; color: #14532d;
+    }
+    .otp-code { font-size: 20px; font-weight: 900; letter-spacing: 2px; margin: 4px 0; }
+
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #111827; color: #fff; padding: 10px 16px; border-radius: 12px;
+      font-size: 13px; font-weight: 700; z-index: 100; display: none;
+    }
+    .page { display: none; }
+    .page.active { display: block; }
+  </style>
+</head>
+<body>
+
+  <!-- Login Screen -->
+  <div class="auth-wrap" id="authScreen">
+    <div class="auth-card">
+      <div class="logo-box">
+        <img src="logo.jpg" alt="AUREX DYNASTY" onerror="this.style.display='none'; this.parentNode.innerHTML='<span style=\'color:#d4af37;font-weight:900;font-size:28px\'>A</span>';" />
+      </div>
+      <div class="brand-title">AUREX DYNASTY</div>
+      <div class="brand-sub">DREAM • EARN • GROW</div>
+
+      <div class="field">
+        <label>EMAIL ADDRESS</label>
+        <input type="email" id="loginEmail" placeholder="name@example.com" value="admin@aurex.com" />
+      </div>
+      <div class="field">
+        <label>PASSWORD</label>
+        <input type="password" id="loginPass" placeholder="••••••••" value="123456" />
+      </div>
+      <button class="btn" onclick="loginUser()">Sign In →</button>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div class="app" id="appScreen">
+    <div class="drawer-backdrop" id="backdrop" onclick="toggleDrawer(false)"></div>
+    <aside class="drawer" id="drawer">
+      <div class="drawer-user">
+        <div class="avatar">A</div>
+        <div>
+          <div style="font-weight:800" id="menuName">Aurex Member</div>
+          <div style="font-size:12px;color:var(--muted)">Online</div>
+        </div>
+      </div>
+
+      <div class="nav-group">DIALER PANEL</div>
+      <button class="nav-item active" data-page="dashboard" onclick="openPage('dashboard', this)">Dashboard</button>
+      <button class="nav-item" data-page="getnumber" onclick="openPage('getnumber', this)"># Get Number</button>
+      <button class="nav-item" data-page="toprange" onclick="openPage('toprange', this)">Top Range</button>
+      <button class="nav-item" data-page="summary" onclick="openPage('summary', this)">Summary</button>
+
+      <div class="nav-group">ACCOUNT</div>
+      <button class="nav-item" data-page="admin" onclick="openPage('admin', this)">Admin Upload (TXT/CSV)</button>
+      <button class="nav-item" data-page="payment" onclick="openPage('payment', this)">Payment / Withdraw</button>
+      <button class="nav-item danger" onclick="logoutUser()">Logout</button>
+    </aside>
+
+    <header class="topbar">
+      <div class="top-left">
+        <button class="btn btn-sm" onclick="toggleDrawer(true)">☰</button>
+        <span id="topTitle">Dashboard</span>
+      </div>
+      <div class="top-right">
+        <span class="pill">৳ BDT</span>
+        <span class="pill" id="balancePill">৳128.0374</span>
+        <button class="pill" onclick="document.body.classList.toggle('dark')">🌓</button>
+      </div>
+    </header>
+
+    <div class="marquee">
+      AUREX DYNASTY OTP Panel — Get Number চাপলে নম্বর অটো কপি হবে এবং OTP এলে নিচে দেখাবে।
+    </div>
+
+    <main class="container">
+      <!-- Dashboard -->
+      <section class="page active" id="page-dashboard">
+        <div class="banner">
+          <div style="font-size:13px;opacity:0.9">Good evening, AUREX DYNASTY</div>
+          <div style="font-size:22px;font-weight:800;margin-top:4px" id="dashStats">Today: 2 OTPs • ৳1.2079</div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div style="font-size:12px;color:var(--muted);font-weight:700">TODAY OTPS</div>
+            <div style="font-size:32px;font-weight:900;margin-top:6px" id="todayOtps">2</div>
+          </div>
+          <div class="card">
+            <div style="font-size:12px;color:var(--muted);font-weight:700">TODAY REVENUE</div>
+            <div style="font-size:32px;font-weight:900;margin-top:6px;color:var(--primary)" id="todayRev">৳1.2079</div>
+          </div>
+        </div>
+        <div class="card row">
+          <button class="btn btn-sm" onclick="openPage('getnumber')"># Get Number</button>
+          <button class="btn btn-sm" onclick="openPage('toprange')">Top Range</button>
+          <button class="btn btn-sm" onclick="openPage('admin')">Admin Upload</button>
+        </div>
+      </section>
+
+      <!-- Get Number -->
+      <section class="page" id="page-getnumber">
+        <div class="card">
+          <div class="row" style="margin-bottom:12px">
+            <div>
+              <h3 style="font-size:20px"># Get Number <span class="badge b-wait">✦ PREMIUM</span></h3>
+              <div style="font-size:12px;color:var(--muted)">● Live · syncs in 1s</div>
+            </div>
+            <button class="btn btn-sm" onclick="renderNumbers()">↻ Refresh</button>
+          </div>
+
+          <div class="tabs">
+            <button class="tab active" id="tabRange" onclick="setMode('RANGE')">RANGE</button>
+            <button class="tab" id="tabAccess" onclick="setMode('ACCESS')">ACCESS</button>
+          </div>
+
+          <div style="font-size:12px;font-weight:700;color:var(--muted)">ENTER NUMBER RANGE</div>
+          <div class="range-box">
+            <div class="range-prefix">#</div>
+            <input type="text" id="rangeInput" value="9376XXX" />
+          </div>
+
+          <div class="toggles">
+            <label><input type="checkbox" id="nationalFmt" /> National Format</label>
+            <label><input type="checkbox" id="removePlus" /> Remove (+)</label>
+          </div>
+
+          <button class="btn" onclick="allocateNumber()">+ Get Number</button>
+        </div>
+
+        <div class="card">
+          <div class="row" style="margin-bottom:12px">
+            <h4>Allocated Numbers</h4>
+            <span style="font-size:12px;color:var(--muted)" id="numCount">0 shown</span>
+          </div>
+          <div id="numbersList"></div>
+        </div>
+      </section>
+
+      <!-- Top Range -->
+      <section class="page" id="page-toprange">
+        <div class="card">
+          <h3 style="margin-bottom:12px">Top Range (Live Traffic)</h3>
+          <div class="num-card row">
+            <div><b>🇦🇫 9370124XXX</b> <span class="badge b-ok">IMO</span></div>
+            <button class="btn btn-sm" onclick="copyText('9370124')">Copy</button>
+          </div>
+          <div class="num-card row">
+            <div><b>🇧🇩 88014381XXX</b> <span class="badge b-wait">Facebook</span></div>
+            <button class="btn btn-sm" onclick="copyText('88014381')">Copy</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Summary -->
+      <section class="page" id="page-summary">
+        <div class="card">
+          <h3>Summary</h3>
+          <p style="margin-top:8px;color:var(--muted)">মোট অ্যালোকেটেড নাম্বার, সফল OTP এবং আয়ের সারসংক্ষেপ এখানে দেখা যায়।</p>
+        </div>
+      </section>
+
+      <!-- Admin Upload -->
+      <section class="page" id="page-admin">
+        <div class="card">
+          <h3 style="margin-bottom:8px">Admin Bulk Number Upload</h3>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:12px">
+            প্রতি লাইনে একটি করে নাম্বার দিন (যেমন: <code>93705947509</code>) অথবা <b>.txt / .csv</b> ফাইল আপলোড করুন।
+          </p>
+          <input type="file" id="bulkFile" accept=".txt,.csv" onchange="loadBulkFile(event)" style="margin-bottom:10px" />
+          <textarea id="bulkText" rows="5" style="width:100%;padding:10px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text)" placeholder="93705947509&#10;8801711223344"></textarea>
+          <button class="btn" style="margin-top:10px" onclick="importBulkNumbers()">Add Numbers to Pool</button>
+        </div>
+      </section>
+
+      <!-- Payment -->
+      <section class="page" id="page-payment">
+        <div class="card">
+          <h3>Withdraw / Payment</h3>
+          <p style="margin-top:8px;color:var(--muted)">bKash / Nagad নম্বর দিয়ে উইথড্র রিকোয়েস্ট পাঠাতে পারবেন।</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let balance = 128.0374;
+    let todayOtps = 2;
+    let todayRev = 1.2079;
+    let mode = 'RANGE';
+    let pool = ['93705947509', '93705948820', '224653553383'];
+    let allocated = [
+      { number: '93705947509', country: '🇦🇫 Afghanistan', status: 'FAILED', otp: null, service: null, time: '31m ago' },
+      { number: '93705948820', country: '🇦🇫 Afghanistan', status: 'FAILED', otp: null, service: null, time: '31m ago' }
+    ];
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(window._t);
+      window._t = setTimeout(() => t.style.display = 'none', 2400);
+    }
+
+    function copyText(txt) {
+      navigator.clipboard?.writeText(txt);
+      showToast('Copied: ' + txt);
+    }
+
+    function loginUser() {
+      document.getElementById('authScreen').style.display = 'none';
+      document.getElementById('appScreen').style.display = 'block';
+      renderNumbers();
+      updateStats();
+    }
+
+    function logoutUser() {
+      document.getElementById('appScreen').style.display = 'none';
+      document.getElementById('authScreen').style.display = 'flex';
+    }
+
+    function toggleDrawer(open) {
+      document.getElementById('drawer').classList.toggle('open', open);
+      document.getElementById('backdrop').classList.toggle('open', open);
+    }
+
+    function openPage(name, el) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById('page-' + name).classList.add('active');
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      if (el) el.classList.add('active');
+      document.getElementById('topTitle').textContent = name.toUpperCase();
+      toggleDrawer(false);
+    }
+
+    function setMode(m) {
+      mode = m;
+      document.getElementById('tabRange').classList.toggle('active', m === 'RANGE');
+      document.getElementById('tabAccess').classList.toggle('active', m === 'ACCESS');
+    }
+
+    function formatNumber(raw) {
+      let n = String(raw).replace(/\D/g, '');
+      const removePlus = document.getElementById('removePlus').checked;
+      const national = document.getElementById('nationalFmt').checked;
+      if (national && n.startsWith('880')) n = '0' + n.slice(3);
+      return removePlus ? n : '+' + n;
+    }
+
+    function allocateNumber() {
+      const rangeVal = document.getElementById('rangeInput').value.trim();
+      let rawNum = pool.length ? pool.shift() : (rangeVal.replace(/X/gi, '') + Math.floor(1000 + Math.random() * 8999));
+      const displayNum = formatNumber(rawNum);
+
+      const item = {
+        id: Date.now(),
+        number: displayNum,
+        country: displayNum.includes('880') || displayNum.startsWith('01') ? '🇧🇩 Bangladesh' : '🇦🇫 Afghanistan',
+        status: 'WAITING',
+        otp: null,
+        service: null,
+        time: 'Just now'
+      };
+
+      allocated.unshift(item);
+      copyText(displayNum); // গেট নম্বরে চাপ দিলে নম্বর অটো কপি হবে
+      renderNumbers();
+
+      // ৩.৫ সেকেন্ড পর ওটিপি এসে কার্ডের নিচে দেখাবে
+      setTimeout(() => {
+        const target = allocated.find(x => x.id === item.id);
+        if (!target) return;
+        const code = String(Math.floor(100000 + Math.random() * 899999));
+        const services = ['Facebook', 'IMO', 'Telegram', 'WhatsApp'];
+        target.status = 'OTP RECEIVED';
+        target.service = services[Math.floor(Math.random() * services.length)];
+        target.otp = code;
+        target.time = 'Just now';
+
+        todayOtps += 1;
+        todayRev = +(todayRev + 0.65).toFixed(4);
+        balance = +(balance + 0.65).toFixed(4);
+
+        updateStats();
+        renderNumbers();
+        showToast('OTP Received: ' + code);
+      }, 3500);
+    }
+
+    function renderNumbers() {
+      const list = document.getElementById('numbersList');
+      document.getElementById('numCount').textContent = allocated.length + ' shown';
+      list.innerHTML = allocated.map(item => {
+        const badgeClass = item.status === 'OTP RECEIVED' ? 'b-ok' : (item.status === 'WAITING' ? 'b-wait' : 'b-fail');
+        const otpHtml = item.otp ? `
+          <div class="otp-box">
+            <div class="row">
+              <b>${item.service} OTP</b>
+              <button class="btn btn-sm" onclick="copyText('${item.otp}')">Copy OTP</button>
+            </div>
+            <div class="otp-code">${item.otp}</div>
+            <div style="font-size:12px">Your ${item.service} verification code is ${item.otp}</div>
+          </div>` : '';
+
+        return `
+          <div class="num-card">
+            <div class="row">
+              <b style="font-size:16px;cursor:pointer" onclick="copyText('${item.number}')">${item.number}</b>
+              <span class="pill">${item.country}</span>
+            </div>
+            <div class="row" style="margin-top:8px">
+              <span class="badge ${badgeClass}">${item.status}</span>
+              <span style="font-size:12px;color:var(--muted)">${item.time}</span>
+            </div>
+            ${otpHtml}
+          </div>`;
+      }).join('');
+    }
+
+    function updateStats() {
+      document.getElementById('todayOtps').textContent = todayOtps;
+      document.getElementById('todayRev').textContent = '৳' + todayRev.toFixed(4);
+      document.getElementById('balancePill').textContent = '৳' + balance.toFixed(4);
+      document.getElementById('dashStats').textContent = `Today: ${todayOtps} OTPs • ৳${todayRev.toFixed(4)}`;
+    }
+
+    function loadBulkFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById('bulkText').value = reader.result;
+      };
+      reader.readAsText(file);
+    }
+
+    function importBulkNumbers() {
+      const lines = document.getElementById('bulkText').value
+        .split(/\r?\n|,/)
+        .map(s => s.trim())
+        .filter(Boolean);
+      if (!lines.length) return showToast('কোনো নাম্বার পাওয়া যায়নি');
+      pool.push(...lines);
+      document.getElementById('bulkText').value = '';
+      showToast(lines.length + 'টি নাম্বার Pool-এ যুক্ত হয়েছে');
+    }
+  </script>
+</body>
+</html>
 
