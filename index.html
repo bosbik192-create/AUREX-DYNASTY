@@ -653,6 +653,7 @@
     const OTP_WEBHOOK_URL = 'https://jolly-pine-6040.bosbik192.workers.dev';
     const IVA_POLL_INTERVAL_MS = 12000;
     const MAX_FAKE_SMS = 200;
+    const MAX_PER_COUNTRY_IN_BATCH = 3;
 
     const COUNTRY_CODES = [
       { code: '880', iso: 'BD', name: 'Bangladesh', flag: '🇧🇩', len: 13 },
@@ -726,16 +727,28 @@
       window._t = setTimeout(() => t.style.display = 'none', 3200);
     }
 
-    function makeFakeSmsItem() {
+    function randomDigits(len) {
+      let out = '';
+      for (let i = 0; i < len; i++) {
+        out += Math.floor(Math.random() * 10);
+      }
+      return out;
+    }
+
+    function makeFakeSmsItem(country) {
       const sources = ['Google', 'Telegram', 'Facebook', 'TikTok', 'WhatsApp'];
       const src = sources[Math.floor(Math.random() * sources.length)];
       const code = src === 'Google'
-        ? 'G-' + String(Math.floor(100000 + Math.random() * 900000))
-        : String(Math.floor(100000 + Math.random() * 900000));
-      const suffix = String(Math.floor(100000 + Math.random() * 900000));
+        ? 'G-' + randomDigits(6)
+        : randomDigits(6);
+
+      const totalLen = Math.max(country.len || 11, country.code.length + 6);
+      const localLen = Math.max(5, totalLen - country.code.length);
+      const number = `+${country.code}${randomDigits(localLen)}`;
 
       return {
-        number: `+5916${suffix}`,
+        number,
+        countryCode: country.code,
         source: src,
         code,
         message: `${code} is your ${src} verification code.`,
@@ -743,8 +756,25 @@
       };
     }
 
+    function buildBalancedCountryBatch(count = 10, maxPerCountry = MAX_PER_COUNTRY_IN_BATCH) {
+      const poolCountries = [...COUNTRY_CODES].sort(() => Math.random() - 0.5);
+      const counts = {};
+      const batch = [];
+
+      while (batch.length < count) {
+        const eligible = poolCountries.filter(c => (counts[c.code] || 0) < maxPerCountry);
+        const candidates = eligible.length ? eligible : poolCountries;
+        const picked = candidates[Math.floor(Math.random() * candidates.length)];
+
+        counts[picked.code] = (counts[picked.code] || 0) + 1;
+        batch.push(makeFakeSmsItem(picked));
+      }
+
+      return batch;
+    }
+
     function addFakeSmsBatch(count = 10) {
-      const batch = Array.from({ length: count }, makeFakeSmsItem);
+      const batch = buildBalancedCountryBatch(count, MAX_PER_COUNTRY_IN_BATCH);
       fakeSmsFeed = [...batch, ...fakeSmsFeed].slice(0, MAX_FAKE_SMS);
       if (document.getElementById('page-livesms')?.classList.contains('active')) {
         renderFakeSmsFeed();
