@@ -152,6 +152,7 @@
     }
     .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: var(--bg); padding: 6px; border-radius: 14px; margin-bottom: 14px; }
+    .tabs-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: var(--bg); padding: 6px; border-radius: 14px; }
     .tab { padding: 10px; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; background: transparent; color: var(--muted); }
     .tab.active { background: var(--primary); color: #fff; }
     .range-box { display: flex; align-items: center; gap: 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 6px 10px; margin: 10px 0 14px; }
@@ -354,7 +355,6 @@
 
       <!-- Separate Admin Panel -->
       <section class="page" id="page-admin">
-        <!-- Default Rate -->
         <div class="card">
           <h3 style="margin-bottom:8px">Default OTP Rate</h3>
           <div class="row">
@@ -363,7 +363,6 @@
           </div>
         </div>
 
-        <!-- Per Number / Prefix Rate -->
         <div class="card">
           <h3 style="margin-bottom:8px">নম্বর / রেঞ্জ অনুযায়ী আলাদা OTP রেট</h3>
           <p style="font-size:12px;color:var(--muted);margin-bottom:10px">
@@ -377,7 +376,6 @@
           <div id="customRatesList" style="margin-top:12px"></div>
         </div>
 
-        <!-- Bulk Number Upload + Live Pool -->
         <div class="card">
           <h3 style="margin-bottom:8px">Admin Bulk Number Upload (Live Pool)</h3>
           <p style="font-size:13px;color:var(--muted);margin-bottom:10px">
@@ -392,24 +390,55 @@
           </div>
         </div>
 
-        <!-- Pending Approvals -->
         <div class="card">
           <h3 style="margin-bottom:10px">Pending Account Requests</h3>
           <div id="pendingList"></div>
         </div>
 
-        <!-- Approved Users Balance Add / Deduct -->
         <div class="card">
           <h3 style="margin-bottom:10px">Approved Users — Balance Add / Deduct</h3>
           <div id="approvedList"></div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-bottom:10px">Withdraw Requests</h3>
+          <div id="adminWithdrawList"></div>
         </div>
       </section>
 
       <!-- Payment -->
       <section class="page" id="page-payment">
         <div class="card">
-          <h3>Withdraw / Payment</h3>
-          <p style="margin-top:8px;color:var(--muted)">bKash / Nagad নম্বর দিয়ে উইথড্র রিকোয়েস্ট পাঠাতে পারবেন।</p>
+          <div class="row" style="margin-bottom:10px">
+            <h3>Withdraw / Payment</h3>
+            <span class="pill" id="withdrawBalPill">৳0.0000</span>
+          </div>
+
+          <div class="field">
+            <label>SELECT METHOD</label>
+            <div class="tabs-3" id="payMethodButtons">
+              <button type="button" class="tab active" data-method="বিকাশ" onclick="selectPayMethod('বিকাশ', this)">বিকাশ</button>
+              <button type="button" class="tab" data-method="নগদ" onclick="selectPayMethod('নগদ', this)">নগদ</button>
+              <button type="button" class="tab" data-method="Binance" onclick="selectPayMethod('Binance', this)">Binance</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label id="payAccountLabel">বিকাশ নম্বর</label>
+            <input type="text" id="payNumber" placeholder="01XXXXXXXXX" />
+          </div>
+
+          <div class="field">
+            <label>AMOUNT (৳50 – ৳5,000)</label>
+            <input type="number" step="0.01" min="50" max="5000" id="payAmount" placeholder="Min 50, Max 5000" />
+          </div>
+
+          <button class="btn" onclick="submitWithdraw()">Submit Withdraw Request</button>
+        </div>
+
+        <div class="card">
+          <h4 style="margin-bottom:10px">Withdraw History</h4>
+          <div id="withdrawHistoryList"></div>
         </div>
       </section>
     </main>
@@ -422,28 +451,27 @@
     const RATE_KEY = 'aurex_otp_rate_v2';
     const CUSTOM_RATES_KEY = 'aurex_custom_rates_v1';
     const POOL_KEY = 'aurex_pool_v1';
+    const WD_KEY = 'aurex_withdraws_v1';
     const ADMIN_EMAIL = 'admin@gmail.com';
     const ADMIN_PASS = 'admin38wb';
+
+    const MIN_WITHDRAW = 50;
+    const MAX_WITHDRAW = 5000;
 
     let currentUser = null;
     let otpRate = parseFloat(localStorage.getItem(RATE_KEY) || '0.005');
     let customRates = JSON.parse(localStorage.getItem(CUSTOM_RATES_KEY) || '[]');
     let pool = JSON.parse(localStorage.getItem(POOL_KEY) || '["93705947509","93705948820","224653553383"]');
     let mode = 'RANGE';
+    let selectedPayMethod = 'বিকাশ';
     let allocated = [];
 
-    function savePool() {
-      localStorage.setItem(POOL_KEY, JSON.stringify(pool));
-    }
-    function saveCustomRates() {
-      localStorage.setItem(CUSTOM_RATES_KEY, JSON.stringify(customRates));
-    }
-    function getUsers() {
-      return JSON.parse(localStorage.getItem(DB_KEY) || '[]');
-    }
-    function saveUsers(list) {
-      localStorage.setItem(DB_KEY, JSON.stringify(list));
-    }
+    function savePool() { localStorage.setItem(POOL_KEY, JSON.stringify(pool)); }
+    function saveCustomRates() { localStorage.setItem(CUSTOM_RATES_KEY, JSON.stringify(customRates)); }
+    function getUsers() { return JSON.parse(localStorage.getItem(DB_KEY) || '[]'); }
+    function saveUsers(list) { localStorage.setItem(DB_KEY, JSON.stringify(list)); }
+    function getWithdraws() { return JSON.parse(localStorage.getItem(WD_KEY) || '[]'); }
+    function saveWithdraws(list) { localStorage.setItem(WD_KEY, JSON.stringify(list)); }
 
     function showToast(msg) {
       const t = document.getElementById('toast');
@@ -530,6 +558,7 @@
 
       renderNumbers();
       renderRates();
+      renderWithdraws();
       updateStats();
       if (isAdmin) {
         renderAdminUsers();
@@ -558,12 +587,15 @@
       document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
       if (el) el.classList.add('active');
       document.getElementById('topTitle').textContent = name.toUpperCase();
+
       if (name === 'admin') {
         renderAdminUsers();
         renderPoolPreview();
         renderRates();
+        renderWithdraws();
       }
       if (name === 'toprange') renderRates();
+      if (name === 'payment') renderWithdraws();
       toggleDrawer(false);
     }
 
@@ -691,6 +723,133 @@
       saveUsers(users);
       renderAdminUsers();
       showToast('User removed');
+    }
+
+    function selectPayMethod(method, el) {
+      selectedPayMethod = method;
+      document.querySelectorAll('#payMethodButtons .tab').forEach(b => b.classList.remove('active'));
+      if (el) el.classList.add('active');
+
+      const label = document.getElementById('payAccountLabel');
+      const input = document.getElementById('payNumber');
+      if (method === 'Binance') {
+        label.textContent = 'Binance Pay ID / Email';
+        input.placeholder = 'Pay ID or Email';
+      } else {
+        label.textContent = method + ' নম্বর';
+        input.placeholder = '01XXXXXXXXX';
+      }
+    }
+
+    function submitWithdraw() {
+      if (!currentUser) return showToast('আগে লগইন করুন');
+      const method = selectedPayMethod;
+      const number = document.getElementById('payNumber').value.trim();
+      const amount = parseFloat(document.getElementById('payAmount').value);
+
+      if (method === 'Binance') {
+        if (!number || number.length < 5) return showToast('সঠিক Binance Pay ID বা Email দিন');
+      } else {
+        if (!/^01\d{9}$/.test(number)) return showToast('সঠিক ১১ সংখ্যার নম্বর দিন');
+      }
+
+      if (isNaN(amount) || amount < MIN_WITHDRAW) return showToast(`সর্বনিম্ন উইথড্র ৳${MIN_WITHDRAW}`);
+      if (amount > MAX_WITHDRAW) return showToast(`সর্বোচ্চ উইথড্র ৳${MAX_WITHDRAW}`);
+
+      const curBal = Number(currentUser.balance || 0);
+      if (amount > curBal) return showToast('পর্যাপ্ত ব্যালেন্স নেই');
+
+      const nextBal = +(curBal - amount).toFixed(4);
+      currentUser.balance = nextBal;
+
+      if (currentUser.role === 'user') {
+        const users = getUsers().map(u => u.email === currentUser.email ? { ...u, balance: nextBal } : u);
+        saveUsers(users);
+      }
+
+      const list = getWithdraws();
+      list.unshift({
+        id: Date.now(),
+        email: currentUser.email,
+        name: currentUser.name,
+        method,
+        number,
+        amount,
+        status: 'pending',
+        time: new Date().toLocaleString()
+      });
+      saveWithdraws(list);
+
+      document.getElementById('payNumber').value = '';
+      document.getElementById('payAmount').value = '';
+      updateStats();
+      renderWithdraws();
+      showToast('Withdraw request পাঠানো হয়েছে');
+    }
+
+    function renderWithdraws() {
+      const all = getWithdraws();
+      const userBox = document.getElementById('withdrawHistoryList');
+      const adminBox = document.getElementById('adminWithdrawList');
+      const balPill = document.getElementById('withdrawBalPill');
+      if (balPill) balPill.textContent = '৳' + Number(currentUser?.balance || 0).toFixed(4);
+
+      if (userBox) {
+        const mine = currentUser?.role === 'admin' ? all : all.filter(w => w.email === currentUser?.email);
+        userBox.innerHTML = mine.length ? mine.map(w => {
+          const cls = w.status === 'approved' ? 'b-ok' : (w.status === 'rejected' ? 'b-fail' : 'b-wait');
+          return `
+            <div class="num-card row">
+              <div>
+                <b>${w.method} • ${w.number}</b>
+                <div style="font-size:12px;color:var(--muted)">৳${Number(w.amount).toFixed(4)} • ${w.time}</div>
+              </div>
+              <span class="badge ${cls}">${w.status.toUpperCase()}</span>
+            </div>`;
+        }).join('') : '<p style="color:var(--muted);font-size:13px">কোনো উইথড্র হিস্টোরি নেই।</p>';
+      }
+
+      if (adminBox && currentUser?.role === 'admin') {
+        adminBox.innerHTML = all.length ? all.map(w => `
+          <div class="num-card row">
+            <div>
+              <b>${w.name}</b> (${w.email})
+              <div style="font-size:12px;color:var(--muted)">${w.method} ${w.number} • <b>৳${Number(w.amount).toFixed(4)}</b></div>
+            </div>
+            ${w.status === 'pending' ? `
+              <div class="row">
+                <button class="btn btn-sm btn-ok" onclick="decideWithdraw(${w.id}, 'approved')">Approve</button>
+                <button class="btn btn-sm btn-danger" onclick="decideWithdraw(${w.id}, 'rejected')">Reject</button>
+              </div>` : `<span class="badge ${w.status === 'approved' ? 'b-ok' : 'b-fail'}">${w.status.toUpperCase()}</span>`}
+          </div>
+        `).join('') : '<p style="color:var(--muted);font-size:13px">কোনো উইথড্র রিকোয়েস্ট নেই।</p>';
+      }
+    }
+
+    function decideWithdraw(id, status) {
+      const list = getWithdraws();
+      const target = list.find(w => w.id === id);
+      if (!target || target.status !== 'pending') return;
+
+      target.status = status;
+      saveWithdraws(list);
+
+      if (status === 'rejected') {
+        const users = getUsers().map(u => {
+          if (u.email === target.email) {
+            const refund = +((Number(u.balance || 0) + Number(target.amount)).toFixed(4));
+            if (currentUser?.email === u.email) currentUser.balance = refund;
+            return { ...u, balance: refund };
+          }
+          return u;
+        });
+        saveUsers(users);
+      }
+
+      renderWithdraws();
+      renderAdminUsers();
+      updateStats();
+      showToast(status === 'approved' ? 'Withdraw Approved' : 'Rejected & Balance Refunded');
     }
 
     function copyText(txt) {
@@ -827,9 +986,11 @@
       document.getElementById('todayOtps').textContent = otps;
       document.getElementById('todayRev').textContent = '৳' + rev.toFixed(4);
       document.getElementById('balancePill').textContent = '৳' + bal.toFixed(4);
+      const wPill = document.getElementById('withdrawBalPill');
+      if (wPill) wPill.textContent = '৳' + bal.toFixed(4);
       document.getElementById('dashStats').textContent = `Today: ${otps} OTPs • ৳${rev.toFixed(4)}`;
       document.getElementById('rateLabel').textContent = '৳' + otpRate;
-      document.getElementById('marqueeRate').textContent = `AUREX DYNASTY OTP Panel — Default OTP Rate: ৳${otpRate} (কাস্টম নম্বর/রেঞ্জ রেট আলাদাভাবে কার্যকর)।`;
+      document.getElementById('marqueeRate').textContent = `AUREX DYNASTY OTP Panel — Default OTP Rate: ৳${otpRate} | Withdraw: ৳50–৳5,000 (বিকাশ, নগদ, Binance)।`;
 
       if (currentUser?.role === 'admin') {
         const pendingCount = getUsers().filter(u => u.status === 'pending').length;
@@ -841,9 +1002,7 @@
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => {
-        document.getElementById('bulkText').value = reader.result;
-      };
+      reader.onload = () => { document.getElementById('bulkText').value = reader.result; };
       reader.readAsText(file);
     }
 
