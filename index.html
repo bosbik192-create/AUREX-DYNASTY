@@ -354,6 +354,7 @@
       <button class="nav-item" data-page="getnumber" onclick="openPage('getnumber', this)"># Get Number</button>
       <button class="nav-item" data-page="toprange" onclick="openPage('toprange', this)">Top Range</button>
       <button class="nav-item" data-page="summary" onclick="openPage('summary', this)">Summary</button>
+      <button class="nav-item" data-page="livesms" onclick="openPage('livesms', this)">Live SMS (Demo)</button>
 
       <div class="nav-group" id="adminGroup" style="display:none">ADMIN PANEL</div>
       <button class="nav-item" id="navAdmin" style="display:none" data-page="admin" onclick="openPage('admin', this)">
@@ -478,6 +479,23 @@
         <div class="card">
           <h3>Summary</h3>
           <p style="margin-top:8px;color:var(--muted)">মোট অ্যালোকেটেড নাম্বার, সফল OTP এবং আয়ের সারসংক্ষেপ এখানে দেখা যায়।</p>
+        </div>
+      </section>
+
+      <!-- Live SMS (Demo / Fake Preview Only — ব্যালেন্সে যোগ হয় না) -->
+      <section class="page" id="page-livesms">
+        <div class="card">
+          <div class="row" style="margin-bottom:10px">
+            <div>
+              <h3>Live SMS <span class="badge b-wait">DEMO ONLY</span></h3>
+              <div style="font-size:12px;color:var(--muted)">শুধু প্রিভিউ/টেস্টিংয়ের জন্য—এখানে ব্যালেন্স বা OTP হিসাব হয় না।</div>
+            </div>
+            <div class="row">
+              <button class="btn btn-sm" onclick="addFakeSmsCard()">+ Fake SMS</button>
+              <button class="btn btn-sm" onclick="resetFakeSmsFeed()">↻ Reset</button>
+            </div>
+          </div>
+          <div id="liveSmsList"></div>
         </div>
       </section>
 
@@ -655,6 +673,11 @@
     let rateLimitUntil = 0;
     const seenOtpFingerprints = new Set();
 
+    let fakeSmsFeed = [
+      { number: '+59160090033', source: 'Google (DEMO)', code: 'G-482913', message: 'G-482913 is your Google verification code.', time: 'Just now' },
+      { number: '+59160090107', source: 'WhatsApp (DEMO)', code: '739412', message: 'Your WhatsApp code is 739412.', time: '1m ago' }
+    ];
+
     function savePool() { localStorage.setItem(POOL_KEY, JSON.stringify(pool)); }
     function saveCustomRates() { localStorage.setItem(CUSTOM_RATES_KEY, JSON.stringify(customRates)); }
     function saveTodayOtpLogs() { localStorage.setItem(TODAY_OTP_LOG_KEY, JSON.stringify(todayOtpLogs)); }
@@ -674,6 +697,47 @@
       t.style.display = 'block';
       clearTimeout(window._t);
       window._t = setTimeout(() => t.style.display = 'none', 3200);
+    }
+
+    function renderFakeSmsFeed() {
+      const box = document.getElementById('liveSmsList');
+      if (!box) return;
+      box.innerHTML = fakeSmsFeed.map(item => `
+        <div class="num-card">
+          <div class="row">
+            <b>${item.number}</b>
+            <span class="badge b-wait">${item.source}</span>
+          </div>
+          <div style="font-size:13px;margin-top:6px">${item.message}</div>
+          <div class="row" style="margin-top:8px">
+            <span style="font-size:11px;color:var(--muted)">${item.time}</span>
+            <button class="btn btn-sm" onclick="copyText('${item.code}')">Copy ${item.code}</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addFakeSmsCard() {
+      const sources = ['Google (DEMO)', 'Telegram (DEMO)', 'Facebook (DEMO)', 'TikTok (DEMO)'];
+      const src = sources[Math.floor(Math.random() * sources.length)];
+      const code = String(Math.floor(100000 + Math.random() * 900000));
+      const suffix = String(Math.floor(1000 + Math.random() * 9000));
+      fakeSmsFeed.unshift({
+        number: `+5916009${suffix}`,
+        source: src,
+        code,
+        message: `${code} is your ${src.replace(' (DEMO)', '')} verification code.`,
+        time: 'Just now'
+      });
+      renderFakeSmsFeed();
+      showToast('Demo SMS যোগ হয়েছে (ব্যালেন্সে প্রভাব পড়েনি)');
+    }
+
+    function resetFakeSmsFeed() {
+      fakeSmsFeed = [
+        { number: '+59160090033', source: 'Google (DEMO)', code: 'G-482913', message: 'G-482913 is your Google verification code.', time: 'Just now' }
+      ];
+      renderFakeSmsFeed();
     }
 
     function publishBroadcastNotice() {
@@ -841,7 +905,7 @@
       });
 
       if (isAdmin) {
-        ['dashboard', 'getnumber', 'toprange', 'summary', 'payment'].forEach(p => {
+        ['dashboard', 'getnumber', 'toprange', 'summary', 'livesms', 'payment'].forEach(p => {
           const sec = document.getElementById('page-' + p);
           if (sec) sec.classList.remove('active');
         });
@@ -915,6 +979,7 @@
       renderWithdraws();
       renderNoticeBoard();
       renderMemberNotices();
+      renderFakeSmsFeed();
       updateStats();
       renderPoolPreview();
       if (isAdmin) renderAdminPanelData();
@@ -946,6 +1011,7 @@
       if (name === 'admin') renderAdminPanelData();
       if (name === 'toprange') renderRates();
       if (name === 'payment') renderWithdraws();
+      if (name === 'livesms') renderFakeSmsFeed();
       renderNoticeBoard();
       renderMemberNotices();
       toggleDrawer(false);
