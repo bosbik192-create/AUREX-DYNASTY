@@ -122,7 +122,6 @@
     .msg-ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
     .msg-err { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
 
-    /* সর্বোচ্চ গাঢ় লাল-হলুদ-সবুজ-নীল লাইভ ব্যাকগ্রাউন্ড */
     .live-bg-layer {
       position: fixed;
       inset: 0;
@@ -145,7 +144,6 @@
       100% { background-position: 100% 45%, 10% 20%, 55% 90%, 90% 15%; transform: scale(1.02); }
     }
 
-    /* App Layout */
     .app { display: none; min-height: 100vh; position: relative; }
     .app > .topbar,
     .app > .marquee,
@@ -170,7 +168,6 @@
     }
     body.dark .marquee { background: rgba(19, 26, 46, 0.9); color: #c7d2fe; }
 
-    /* Sidebar */
     .drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 40; }
     .drawer-backdrop.open { display: block; }
     .drawer {
@@ -202,7 +199,6 @@
     .nav-item.active { outline: 2px solid #ffffff; }
     .nav-item.danger { color: #fff; }
 
-    /* Content */
     .container { max-width: 840px; margin: 0 auto; padding: 16px; }
     .card {
       background: rgba(255, 255, 255, 0.68);
@@ -228,6 +224,17 @@
     .range-box { display: flex; align-items: center; gap: 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 6px 10px; margin: 10px 0 14px; }
     .range-prefix { background: var(--primary); color: #fff; font-weight: 800; padding: 8px 12px; border-radius: 8px; }
     .range-box input { flex: 1; border: none; background: transparent; color: var(--text); font-size: 16px; font-weight: 700; outline: none; }
+    .country-select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-weight: 700;
+      margin-bottom: 10px;
+      outline: none;
+    }
     .toggles { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 14px; font-size: 14px; font-weight: 600; }
 
     .num-card { border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 10px; background: var(--card); }
@@ -386,10 +393,15 @@
             <button class="tab" id="tabAccess" onclick="setMode('ACCESS')">ACCESS</button>
           </div>
 
-          <div style="font-size:12px;font-weight:700;color:var(--muted)">ENTER NUMBER RANGE / PREFIX</div>
+          <div style="font-size:12px;font-weight:700;color:var(--muted)">SELECT COUNTRY (ALL COUNTRIES)</div>
+          <select id="countrySelect" class="country-select" onchange="onCountrySelectChange()">
+            <option value="">Auto (Range / Prefix থেকে দেশ ধরবে)</option>
+          </select>
+
+          <div style="font-size:12px;font-weight:700;color:var(--muted)">ENTER NUMBER RANGE / PREFIX / COUNTRY</div>
           <div class="range-box">
             <div class="range-prefix">#</div>
-            <input type="text" id="rangeInput" value="9376XXX" />
+            <input type="text" id="rangeInput" value="88017XXX" placeholder="e.g. 88017XXX, 9376XXX, BD" />
           </div>
 
           <div class="toggles">
@@ -454,7 +466,10 @@
         </div>
 
         <div class="card">
-          <h3 style="margin-bottom:8px">Admin Bulk Number Upload (Live Pool)</h3>
+          <div class="row" style="margin-bottom:8px">
+            <h3>Admin Bulk Number Upload (Live Pool)</h3>
+            <button class="btn btn-sm btn-danger" onclick="clearPool()">Clear Pool</button>
+          </div>
           <input type="file" id="bulkFile" accept=".txt,.csv" onchange="loadBulkFile(event)" style="margin-bottom:10px" />
           <textarea id="bulkText" rows="4" placeholder="93705947509&#10;8801711223344"></textarea>
           <button class="btn" style="margin-top:10px" onclick="importBulkNumbers()">Add Numbers to Pool</button>
@@ -538,12 +553,219 @@
     const MIN_WITHDRAW = 50;
     const MAX_WITHDRAW = 5000;
     const OTP_WAIT_MS = 5 * 60 * 1000;
-    const OTP_WEBHOOK_URL = ''; // চাইলে আপনার আসল SMS/Webhook API URL এখানে দিন
+    const OTP_WEBHOOK_URL = '';
+
+    const COUNTRY_CODES = [
+      { code: '1242', iso: 'BS', name: 'Bahamas', flag: '🇧🇸', len: 11 },
+      { code: '1246', iso: 'BB', name: 'Barbados', flag: '🇧🇧', len: 11 },
+      { code: '1264', iso: 'AI', name: 'Anguilla', flag: '🇦🇮', len: 11 },
+      { code: '1268', iso: 'AG', name: 'Antigua and Barbuda', flag: '🇦🇬', len: 11 },
+      { code: '1345', iso: 'KY', name: 'Cayman Islands', flag: '🇰🇾', len: 11 },
+      { code: '1441', iso: 'BM', name: 'Bermuda', flag: '🇧🇲', len: 11 },
+      { code: '1473', iso: 'GD', name: 'Grenada', flag: '🇬🇩', len: 11 },
+      { code: '1649', iso: 'TC', name: 'Turks and Caicos Islands', flag: '🇹🇨', len: 11 },
+      { code: '1664', iso: 'MS', name: 'Montserrat', flag: '🇲🇸', len: 11 },
+      { code: '1758', iso: 'LC', name: 'Saint Lucia', flag: '🇱🇨', len: 11 },
+      { code: '1767', iso: 'DM', name: 'Dominica', flag: '🇩🇲', len: 11 },
+      { code: '1784', iso: 'VC', name: 'Saint Vincent and the Grenadines', flag: '🇻🇨', len: 11 },
+      { code: '1809', iso: 'DO', name: 'Dominican Republic', flag: '🇩🇴', len: 11 },
+      { code: '1868', iso: 'TT', name: 'Trinidad and Tobago', flag: '🇹🇹', len: 11 },
+      { code: '1869', iso: 'KN', name: 'Saint Kitts and Nevis', flag: '🇰🇳', len: 11 },
+      { code: '1876', iso: 'JM', name: 'Jamaica', flag: '🇯🇲', len: 11 },
+      { code: '211', iso: 'SS', name: 'South Sudan', flag: '🇸🇸', len: 12 },
+      { code: '212', iso: 'MA', name: 'Morocco', flag: '🇲🇦', len: 12 },
+      { code: '213', iso: 'DZ', name: 'Algeria', flag: '🇩🇿', len: 12 },
+      { code: '216', iso: 'TN', name: 'Tunisia', flag: '🇹🇳', len: 11 },
+      { code: '218', iso: 'LY', name: 'Libya', flag: '🇱🇾', len: 12 },
+      { code: '220', iso: 'GM', name: 'Gambia', flag: '🇬🇲', len: 10 },
+      { code: '221', iso: 'SN', name: 'Senegal', flag: '🇸🇳', len: 12 },
+      { code: '222', iso: 'MR', name: 'Mauritania', flag: '🇲🇷', len: 11 },
+      { code: '223', iso: 'ML', name: 'Mali', flag: '🇲🇱', len: 11 },
+      { code: '224', iso: 'GN', name: 'Guinea', flag: '🇬🇳', len: 12 },
+      { code: '225', iso: 'CI', name: 'Cote d Ivoire', flag: '🇨🇮', len: 13 },
+      { code: '226', iso: 'BF', name: 'Burkina Faso', flag: '🇧🇫', len: 11 },
+      { code: '227', iso: 'NE', name: 'Niger', flag: '🇳🇪', len: 11 },
+      { code: '228', iso: 'TG', name: 'Togo', flag: '🇹🇬', len: 11 },
+      { code: '229', iso: 'BJ', name: 'Benin', flag: '🇧🇯', len: 11 },
+      { code: '230', iso: 'MU', name: 'Mauritius', flag: '🇲🇺', len: 11 },
+      { code: '231', iso: 'LR', name: 'Liberia', flag: '🇱🇷', len: 11 },
+      { code: '232', iso: 'SL', name: 'Sierra Leone', flag: '🇸🇱', len: 11 },
+      { code: '233', iso: 'GH', name: 'Ghana', flag: '🇬🇭', len: 12 },
+      { code: '234', iso: 'NG', name: 'Nigeria', flag: '🇳🇬', len: 13 },
+      { code: '235', iso: 'TD', name: 'Chad', flag: '🇹🇩', len: 11 },
+      { code: '236', iso: 'CF', name: 'Central African Republic', flag: '🇨🇫', len: 11 },
+      { code: '237', iso: 'CM', name: 'Cameroon', flag: '🇨🇲', len: 12 },
+      { code: '238', iso: 'CV', name: 'Cabo Verde', flag: '🇨🇻', len: 10 },
+      { code: '239', iso: 'ST', name: 'Sao Tome and Principe', flag: '🇸🇹', len: 10 },
+      { code: '240', iso: 'GQ', name: 'Equatorial Guinea', flag: '🇬🇶', len: 12 },
+      { code: '241', iso: 'GA', name: 'Gabon', flag: '🇬🇦', len: 11 },
+      { code: '242', iso: 'CG', name: 'Congo', flag: '🇨🇬', len: 12 },
+      { code: '243', iso: 'CD', name: 'DR Congo', flag: '🇨🇩', len: 12 },
+      { code: '244', iso: 'AO', name: 'Angola', flag: '🇦🇴', len: 12 },
+      { code: '245', iso: 'GW', name: 'Guinea-Bissau', flag: '🇬🇼', len: 10 },
+      { code: '248', iso: 'SC', name: 'Seychelles', flag: '🇸🇨', len: 10 },
+      { code: '249', iso: 'SD', name: 'Sudan', flag: '🇸🇩', len: 12 },
+      { code: '250', iso: 'RW', name: 'Rwanda', flag: '🇷🇼', len: 12 },
+      { code: '251', iso: 'ET', name: 'Ethiopia', flag: '🇪🇹', len: 12 },
+      { code: '252', iso: 'SO', name: 'Somalia', flag: '🇸🇴', len: 11 },
+      { code: '253', iso: 'DJ', name: 'Djibouti', flag: '🇩🇯', len: 11 },
+      { code: '254', iso: 'KE', name: 'Kenya', flag: '🇰🇪', len: 12 },
+      { code: '255', iso: 'TZ', name: 'Tanzania', flag: '🇹🇿', len: 12 },
+      { code: '256', iso: 'UG', name: 'Uganda', flag: '🇺🇬', len: 12 },
+      { code: '257', iso: 'BI', name: 'Burundi', flag: '🇧🇮', len: 11 },
+      { code: '258', iso: 'MZ', name: 'Mozambique', flag: '🇲🇿', len: 12 },
+      { code: '260', iso: 'ZM', name: 'Zambia', flag: '🇿🇲', len: 12 },
+      { code: '261', iso: 'MG', name: 'Madagascar', flag: '🇲🇬', len: 12 },
+      { code: '263', iso: 'ZW', name: 'Zimbabwe', flag: '🇿🇼', len: 12 },
+      { code: '264', iso: 'NA', name: 'Namibia', flag: '🇳🇦', len: 12 },
+      { code: '265', iso: 'MW', name: 'Malawi', flag: '🇲🇼', len: 12 },
+      { code: '266', iso: 'LS', name: 'Lesotho', flag: '🇱🇸', len: 11 },
+      { code: '267', iso: 'BW', name: 'Botswana', flag: '🇧🇼', len: 11 },
+      { code: '268', iso: 'SZ', name: 'Eswatini', flag: '🇸🇿', len: 11 },
+      { code: '269', iso: 'KM', name: 'Comoros', flag: '🇰🇲', len: 10 },
+      { code: '291', iso: 'ER', name: 'Eritrea', flag: '🇪🇷', len: 10 },
+      { code: '350', iso: 'GI', name: 'Gibraltar', flag: '🇬🇮', len: 11 },
+      { code: '351', iso: 'PT', name: 'Portugal', flag: '🇵🇹', len: 12 },
+      { code: '352', iso: 'LU', name: 'Luxembourg', flag: '🇱🇺', len: 12 },
+      { code: '353', iso: 'IE', name: 'Ireland', flag: '🇮🇪', len: 12 },
+      { code: '354', iso: 'IS', name: 'Iceland', flag: '🇮🇸', len: 10 },
+      { code: '355', iso: 'AL', name: 'Albania', flag: '🇦🇱', len: 12 },
+      { code: '356', iso: 'MT', name: 'Malta', flag: '🇲🇹', len: 11 },
+      { code: '357', iso: 'CY', name: 'Cyprus', flag: '🇨🇾', len: 11 },
+      { code: '358', iso: 'FI', name: 'Finland', flag: '🇫🇮', len: 12 },
+      { code: '359', iso: 'BG', name: 'Bulgaria', flag: '🇧🇬', len: 12 },
+      { code: '370', iso: 'LT', name: 'Lithuania', flag: '🇱🇹', len: 11 },
+      { code: '371', iso: 'LV', name: 'Latvia', flag: '🇱🇻', len: 11 },
+      { code: '372', iso: 'EE', name: 'Estonia', flag: '🇪🇪', len: 11 },
+      { code: '373', iso: 'MD', name: 'Moldova', flag: '🇲🇩', len: 11 },
+      { code: '374', iso: 'AM', name: 'Armenia', flag: '🇦🇲', len: 11 },
+      { code: '375', iso: 'BY', name: 'Belarus', flag: '🇧🇾', len: 12 },
+      { code: '376', iso: 'AD', name: 'Andorra', flag: '🇦🇩', len: 9 },
+      { code: '377', iso: 'MC', name: 'Monaco', flag: '🇲🇨', len: 11 },
+      { code: '378', iso: 'SM', name: 'San Marino', flag: '🇸🇲', len: 11 },
+      { code: '380', iso: 'UA', name: 'Ukraine', flag: '🇺🇦', len: 12 },
+      { code: '381', iso: 'RS', name: 'Serbia', flag: '🇷🇸', len: 12 },
+      { code: '382', iso: 'ME', name: 'Montenegro', flag: '🇲🇪', len: 11 },
+      { code: '383', iso: 'XK', name: 'Kosovo', flag: '🇽🇰', len: 11 },
+      { code: '385', iso: 'HR', name: 'Croatia', flag: '🇭🇷', len: 12 },
+      { code: '386', iso: 'SI', name: 'Slovenia', flag: '🇸🇮', len: 11 },
+      { code: '387', iso: 'BA', name: 'Bosnia and Herzegovina', flag: '🇧🇦', len: 11 },
+      { code: '389', iso: 'MK', name: 'North Macedonia', flag: '🇲🇰', len: 11 },
+      { code: '420', iso: 'CZ', name: 'Czechia', flag: '🇨🇿', len: 12 },
+      { code: '421', iso: 'SK', name: 'Slovakia', flag: '🇸🇰', len: 12 },
+      { code: '423', iso: 'LI', name: 'Liechtenstein', flag: '🇱🇮', len: 10 },
+      { code: '500', iso: 'FK', name: 'Falkland Islands', flag: '🇫🇰', len: 8 },
+      { code: '501', iso: 'BZ', name: 'Belize', flag: '🇧🇿', len: 10 },
+      { code: '502', iso: 'GT', name: 'Guatemala', flag: '🇬🇹', len: 11 },
+      { code: '503', iso: 'SV', name: 'El Salvador', flag: '🇸🇻', len: 11 },
+      { code: '504', iso: 'HN', name: 'Honduras', flag: '🇭🇳', len: 11 },
+      { code: '505', iso: 'NI', name: 'Nicaragua', flag: '🇳🇮', len: 11 },
+      { code: '506', iso: 'CR', name: 'Costa Rica', flag: '🇨🇷', len: 11 },
+      { code: '507', iso: 'PA', name: 'Panama', flag: '🇵🇦', len: 11 },
+      { code: '509', iso: 'HT', name: 'Haiti', flag: '🇭🇹', len: 11 },
+      { code: '591', iso: 'BO', name: 'Bolivia', flag: '🇧🇴', len: 11 },
+      { code: '592', iso: 'GY', name: 'Guyana', flag: '🇬🇾', len: 10 },
+      { code: '593', iso: 'EC', name: 'Ecuador', flag: '🇪🇨', len: 12 },
+      { code: '595', iso: 'PY', name: 'Paraguay', flag: '🇵🇾', len: 12 },
+      { code: '597', iso: 'SR', name: 'Suriname', flag: '🇸🇷', len: 10 },
+      { code: '598', iso: 'UY', name: 'Uruguay', flag: '🇺🇾', len: 11 },
+      { code: '670', iso: 'TL', name: 'Timor-Leste', flag: '🇹🇱', len: 11 },
+      { code: '673', iso: 'BN', name: 'Brunei', flag: '🇧🇳', len: 10 },
+      { code: '674', iso: 'NR', name: 'Nauru', flag: '🇳🇷', len: 10 },
+      { code: '675', iso: 'PG', name: 'Papua New Guinea', flag: '🇵🇬', len: 11 },
+      { code: '676', iso: 'TO', name: 'Tonga', flag: '🇹🇴', len: 8 },
+      { code: '677', iso: 'SB', name: 'Solomon Islands', flag: '🇸🇧', len: 8 },
+      { code: '678', iso: 'VU', name: 'Vanuatu', flag: '🇻🇺', len: 8 },
+      { code: '679', iso: 'FJ', name: 'Fiji', flag: '🇫🇯', len: 10 },
+      { code: '680', iso: 'PW', name: 'Palau', flag: '🇵🇼', len: 10 },
+      { code: '682', iso: 'CK', name: 'Cook Islands', flag: '🇨🇰', len: 8 },
+      { code: '685', iso: 'WS', name: 'Samoa', flag: '🇼🇸', len: 8 },
+      { code: '686', iso: 'KI', name: 'Kiribati', flag: '🇰🇮', len: 8 },
+      { code: '691', iso: 'FM', name: 'Micronesia', flag: '🇫🇲', len: 10 },
+      { code: '692', iso: 'MH', name: 'Marshall Islands', flag: '🇲🇭', len: 10 },
+      { code: '850', iso: 'KP', name: 'North Korea', flag: '🇰🇵', len: 11 },
+      { code: '852', iso: 'HK', name: 'Hong Kong', flag: '🇭🇰', len: 11 },
+      { code: '853', iso: 'MO', name: 'Macau', flag: '🇲🇴', len: 11 },
+      { code: '855', iso: 'KH', name: 'Cambodia', flag: '🇰🇭', len: 12 },
+      { code: '856', iso: 'LA', name: 'Laos', flag: '🇱🇦', len: 11 },
+      { code: '880', iso: 'BD', name: 'Bangladesh', flag: '🇧🇩', len: 13 },
+      { code: '886', iso: 'TW', name: 'Taiwan', flag: '🇹🇼', len: 12 },
+      { code: '960', iso: 'MV', name: 'Maldives', flag: '🇲🇻', len: 10 },
+      { code: '961', iso: 'LB', name: 'Lebanon', flag: '🇱🇧', len: 11 },
+      { code: '962', iso: 'JO', name: 'Jordan', flag: '🇯🇴', len: 12 },
+      { code: '963', iso: 'SY', name: 'Syria', flag: '🇸🇾', len: 12 },
+      { code: '964', iso: 'IQ', name: 'Iraq', flag: '🇮🇶', len: 13 },
+      { code: '965', iso: 'KW', name: 'Kuwait', flag: '🇰🇼', len: 11 },
+      { code: '966', iso: 'SA', name: 'Saudi Arabia', flag: '🇸🇦', len: 12 },
+      { code: '967', iso: 'YE', name: 'Yemen', flag: '🇾🇪', len: 12 },
+      { code: '968', iso: 'OM', name: 'Oman', flag: '🇴🇲', len: 11 },
+      { code: '970', iso: 'PS', name: 'Palestine', flag: '🇵🇸', len: 12 },
+      { code: '971', iso: 'AE', name: 'United Arab Emirates', flag: '🇦🇪', len: 12 },
+      { code: '972', iso: 'IL', name: 'Israel', flag: '🇮🇱', len: 12 },
+      { code: '973', iso: 'BH', name: 'Bahrain', flag: '🇧🇭', len: 11 },
+      { code: '974', iso: 'QA', name: 'Qatar', flag: '🇶🇦', len: 11 },
+      { code: '975', iso: 'BT', name: 'Bhutan', flag: '🇧🇹', len: 11 },
+      { code: '976', iso: 'MN', name: 'Mongolia', flag: '🇲🇳', len: 11 },
+      { code: '977', iso: 'NP', name: 'Nepal', flag: '🇳🇵', len: 13 },
+      { code: '992', iso: 'TJ', name: 'Tajikistan', flag: '🇹🇯', len: 12 },
+      { code: '993', iso: 'TM', name: 'Turkmenistan', flag: '🇹🇲', len: 11 },
+      { code: '994', iso: 'AZ', name: 'Azerbaijan', flag: '🇦🇿', len: 12 },
+      { code: '995', iso: 'GE', name: 'Georgia', flag: '🇬🇪', len: 12 },
+      { code: '996', iso: 'KG', name: 'Kyrgyzstan', flag: '🇰🇬', len: 12 },
+      { code: '998', iso: 'UZ', name: 'Uzbekistan', flag: '🇺🇿', len: 12 },
+      { code: '20', iso: 'EG', name: 'Egypt', flag: '🇪🇬', len: 12 },
+      { code: '27', iso: 'ZA', name: 'South Africa', flag: '🇿🇦', len: 11 },
+      { code: '30', iso: 'GR', name: 'Greece', flag: '🇬🇷', len: 12 },
+      { code: '31', iso: 'NL', name: 'Netherlands', flag: '🇳🇱', len: 11 },
+      { code: '32', iso: 'BE', name: 'Belgium', flag: '🇧🇪', len: 11 },
+      { code: '33', iso: 'FR', name: 'France', flag: '🇫🇷', len: 11 },
+      { code: '34', iso: 'ES', name: 'Spain', flag: '🇪🇸', len: 11 },
+      { code: '36', iso: 'HU', name: 'Hungary', flag: '🇭🇺', len: 11 },
+      { code: '39', iso: 'IT', name: 'Italy', flag: '🇮🇹', len: 12 },
+      { code: '40', iso: 'RO', name: 'Romania', flag: '🇷🇴', len: 11 },
+      { code: '41', iso: 'CH', name: 'Switzerland', flag: '🇨🇭', len: 11 },
+      { code: '43', iso: 'AT', name: 'Austria', flag: '🇦🇹', len: 12 },
+      { code: '44', iso: 'GB', name: 'United Kingdom', flag: '🇬🇧', len: 12 },
+      { code: '45', iso: 'DK', name: 'Denmark', flag: '🇩🇰', len: 10 },
+      { code: '46', iso: 'SE', name: 'Sweden', flag: '🇸🇪', len: 11 },
+      { code: '47', iso: 'NO', name: 'Norway', flag: '🇳🇴', len: 10 },
+      { code: '48', iso: 'PL', name: 'Poland', flag: '🇵🇱', len: 11 },
+      { code: '49', iso: 'DE', name: 'Germany', flag: '🇩🇪', len: 12 },
+      { code: '51', iso: 'PE', name: 'Peru', flag: '🇵🇪', len: 11 },
+      { code: '52', iso: 'MX', name: 'Mexico', flag: '🇲🇽', len: 12 },
+      { code: '53', iso: 'CU', name: 'Cuba', flag: '🇨🇺', len: 10 },
+      { code: '54', iso: 'AR', name: 'Argentina', flag: '🇦🇷', len: 12 },
+      { code: '55', iso: 'BR', name: 'Brazil', flag: '🇧🇷', len: 13 },
+      { code: '56', iso: 'CL', name: 'Chile', flag: '🇨🇱', len: 11 },
+      { code: '57', iso: 'CO', name: 'Colombia', flag: '🇨🇴', len: 12 },
+      { code: '58', iso: 'VE', name: 'Venezuela', flag: '🇻🇪', len: 12 },
+      { code: '60', iso: 'MY', name: 'Malaysia', flag: '🇲🇾', len: 11 },
+      { code: '61', iso: 'AU', name: 'Australia', flag: '🇦🇺', len: 11 },
+      { code: '62', iso: 'ID', name: 'Indonesia', flag: '🇮🇩', len: 12 },
+      { code: '63', iso: 'PH', name: 'Philippines', flag: '🇵🇭', len: 12 },
+      { code: '64', iso: 'NZ', name: 'New Zealand', flag: '🇳🇿', len: 11 },
+      { code: '65', iso: 'SG', name: 'Singapore', flag: '🇸🇬', len: 10 },
+      { code: '66', iso: 'TH', name: 'Thailand', flag: '🇹🇭', len: 11 },
+      { code: '81', iso: 'JP', name: 'Japan', flag: '🇯🇵', len: 12 },
+      { code: '82', iso: 'KR', name: 'South Korea', flag: '🇰🇷', len: 12 },
+      { code: '84', iso: 'VN', name: 'Vietnam', flag: '🇻🇳', len: 11 },
+      { code: '86', iso: 'CN', name: 'China', flag: '🇨🇳', len: 13 },
+      { code: '90', iso: 'TR', name: 'Turkey', flag: '🇹🇷', len: 12 },
+      { code: '91', iso: 'IN', name: 'India', flag: '🇮🇳', len: 12 },
+      { code: '92', iso: 'PK', name: 'Pakistan', flag: '🇵🇰', len: 12 },
+      { code: '93', iso: 'AF', name: 'Afghanistan', flag: '🇦🇫', len: 11 },
+      { code: '94', iso: 'LK', name: 'Sri Lanka', flag: '🇱🇰', len: 11 },
+      { code: '95', iso: 'MM', name: 'Myanmar', flag: '🇲🇲', len: 11 },
+      { code: '98', iso: 'IR', name: 'Iran', flag: '🇮🇷', len: 12 },
+      { code: '1', iso: 'US', name: 'USA / Canada', flag: '🇺🇸', len: 11 },
+      { code: '7', iso: 'RU', name: 'Russia / Kazakhstan', flag: '🇷🇺', len: 11 }
+    ];
 
     let currentUser = null;
     let otpRate = parseFloat(localStorage.getItem(RATE_KEY) || '0.005');
     let customRates = JSON.parse(localStorage.getItem(CUSTOM_RATES_KEY) || '[]');
-    let pool = JSON.parse(localStorage.getItem(POOL_KEY) || '["93705947509","93705948820","224653553383"]');
+    // ডিফল্টভাবে Pool একদম খালি থাকবে; Admin Panel থেকে নম্বর অ্যাড না করা পর্যন্ত কোনো নম্বর আসবে না
+    let pool = JSON.parse(localStorage.getItem(POOL_KEY) || '[]');
     let welcomeMsg = localStorage.getItem(MSG_KEY) || 'স্বাগতম AUREX DYNASTY OTP Panel-এ! DREAM • EARN • GROW';
     let mode = 'RANGE';
     let selectedPayMethod = 'বিকাশ';
@@ -561,7 +783,41 @@
       t.textContent = msg;
       t.style.display = 'block';
       clearTimeout(window._t);
-      window._t = setTimeout(() => t.style.display = 'none', 2400);
+      window._t = setTimeout(() => t.style.display = 'none', 2600);
+    }
+
+    function populateCountrySelect() {
+      const select = document.getElementById('countrySelect');
+      if (!select) return;
+      const sorted = [...COUNTRY_CODES].sort((a, b) => a.name.localeCompare(b.name));
+      select.innerHTML =
+        '<option value="">Auto (Range / Prefix থেকে দেশ ধরবে)</option>' +
+        sorted.map(c => `<option value="${c.code}">${c.flag} ${c.name} (+${c.code})</option>`).join('');
+    }
+
+    function detectCountry(input) {
+      const raw = String(input || '').trim();
+      const upper = raw.toUpperCase();
+
+      const byName = COUNTRY_CODES.find(
+        c => c.iso === upper || c.name.toUpperCase() === upper || upper.includes(c.name.toUpperCase())
+      );
+      if (byName) return byName;
+
+      const digits = raw.replace(/\D/g, '');
+      const sorted = [...COUNTRY_CODES].sort((a, b) => b.code.length - a.code.length);
+      for (const c of sorted) {
+        if (digits.startsWith(c.code)) return c;
+      }
+      return null;
+    }
+
+    function onCountrySelectChange() {
+      const code = document.getElementById('countrySelect').value;
+      const input = document.getElementById('rangeInput');
+      if (!code) return;
+      const c = COUNTRY_CODES.find(x => x.code === code);
+      if (c) input.value = c.code + 'XXX';
     }
 
     function showAuthMsg(text, type) {
@@ -635,11 +891,13 @@
       document.getElementById('navAdmin').style.display = isAdmin ? 'flex' : 'none';
       document.getElementById('otpRateInput').value = otpRate;
 
+      populateCountrySelect();
       renderNumbers();
       renderRates();
       renderWithdraws();
       updateStats();
-      if (isAdmin) { renderAdminUsers(); renderPoolPreview(); renderAdminWaitingOtp(); }
+      renderPoolPreview();
+      if (isAdmin) { renderAdminUsers(); renderAdminWaitingOtp(); }
     }
 
     function logoutUser() {
@@ -882,24 +1140,53 @@
     }
 
     function allocateNumber() {
+      if (!pool.length) {
+        return showToast('Pool-এ কোনো নম্বর নেই! আগে Admin Panel থেকে নম্বর অ্যাড করুন।');
+      }
+
+      const selectedCode = document.getElementById('countrySelect').value;
       const rangeVal = document.getElementById('rangeInput').value.trim();
-      let rawNum;
-      if (pool.length) { rawNum = pool.shift(); savePool(); }
-      else { rawNum = rangeVal.replace(/X/gi, '') + Math.floor(1000 + Math.random() * 8999); }
+      const countryInfo = detectCountry(selectedCode || rangeVal);
+
+      const cleanPrefix = rangeVal.replace(/X/gi, '').replace(/\D/g, '');
+      const targetPrefix = cleanPrefix || (countryInfo ? countryInfo.code : '');
+
+      if (!targetPrefix) {
+        return showToast('দেশের কোড বা রেঞ্জ দিন (যেমন 880, 93, BD)');
+      }
+
+      const idx = pool.findIndex(n => String(n).replace(/\D/g, '').startsWith(targetPrefix));
+      if (idx === -1) {
+        return showToast(`"${targetPrefix}" রেঞ্জ/দেশের কোনো নম্বর Pool-এ নেই!`);
+      }
+
+      const rawNum = pool.splice(idx, 1)[0];
+      savePool();
+
+      const resolvedCountry = detectCountry(rawNum) || countryInfo;
       const displayNum = formatNumber(rawNum);
       const itemRate = getRateForNumber(rawNum);
+
       const item = {
         id: Date.now(),
         ownerEmail: currentUser?.email || '',
         rawNum: String(rawNum),
         number: displayNum,
         rate: itemRate,
-        country: String(rawNum).startsWith('880') || displayNum.startsWith('01') ? '🇧🇩 Bangladesh' : '🇦🇫 Afghanistan',
-        status: 'WAITING', otp: null, service: null, expiresAt: Date.now() + OTP_WAIT_MS, time: '5:00 left'
+        country: resolvedCountry ? `${resolvedCountry.flag} ${resolvedCountry.name}` : `🌐 +${targetPrefix}`,
+        status: 'WAITING',
+        otp: null,
+        service: null,
+        expiresAt: Date.now() + OTP_WAIT_MS,
+        time: '5:00 left'
       };
+
       allocated.unshift(item);
       copyText(displayNum);
-      renderNumbers(); renderPoolPreview(); renderAdminWaitingOtp(); updateStats();
+      renderNumbers();
+      renderPoolPreview();
+      renderAdminWaitingOtp();
+      updateStats();
       startOtpWatcher(item.id);
     }
 
@@ -999,13 +1286,6 @@
       `).join('') : '<p style="color:var(--muted);font-size:13px">কোনো WAITING নম্বর নেই।</p>';
     }
 
-    function sendManualOtp(itemId) {
-      const svc = document.getElementById('otpSvc_' + itemId)?.value.trim() || 'SMS';
-      const code = document.getElementById('otpCode_' + itemId)?.value.trim();
-      if (!code) return showToast('OTP কোড লিখুন');
-      markOtpReceived(itemId, svc, code);
-    }
-
     function renderNumbers() {
       const list = document.getElementById('numbersList');
       document.getElementById('numCount').textContent = allocated.length + ' shown';
@@ -1022,7 +1302,20 @@
       const preview = document.getElementById('poolPreview');
       if (pCount) pCount.textContent = pool.length;
       if (aCount) aCount.textContent = pool.length;
-      if (preview) preview.textContent = pool.length ? pool.join(', ') : 'Pool খালি (Range থেকে অটো জেনারেট হবে)';
+      if (preview) {
+        if (!pool.length) {
+          preview.textContent = 'Pool খালি — Admin Panel থেকে নম্বর অ্যাড না করা পর্যন্ত কোনো নম্বর আসবে না।';
+        } else {
+          const counts = {};
+          pool.forEach(n => {
+            const c = detectCountry(n);
+            const key = c ? `${c.flag} ${c.iso}` : '🌐 Other';
+            counts[key] = (counts[key] || 0) + 1;
+          });
+          const summary = Object.entries(counts).map(([k, v]) => `${k}: ${v}`).join(' | ');
+          preview.textContent = `${summary} — ${pool.join(', ')}`;
+        }
+      }
     }
 
     function updateStats() {
@@ -1059,6 +1352,16 @@
       renderPoolPreview();
       showToast(lines.length + 'টি নাম্বার Pool-এ যুক্ত হয়েছে');
     }
+
+    function clearPool() {
+      pool = [];
+      savePool();
+      renderPoolPreview();
+      showToast('Pool খালি করা হয়েছে');
+    }
+
+    populateCountrySelect();
+    renderPoolPreview();
   </script>
 </body>
 </html>
