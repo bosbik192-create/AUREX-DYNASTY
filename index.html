@@ -425,6 +425,34 @@
             <div style="font-size:32px;font-weight:900;margin-top:6px;color:var(--primary)" id="todayRev">৳0.0000</div>
           </div>
         </div>
+
+        <div class="card" id="referralCard" style="margin-top:12px">
+          <div class="row" style="margin-bottom:8px">
+            <div>
+              <h3>🎁 Referral Program</h3>
+              <div style="font-size:12px;color:var(--muted)">প্রতি রেফারে <b>৳20</b> বোনাস — রেফার করা ইউজার <b>৫০টি SMS</b> আনলেই পাবেন।</div>
+            </div>
+            <span class="badge b-ok" id="refBonusBadge">৳20 / 50 SMS</span>
+          </div>
+
+          <div class="row" style="margin:10px 0">
+            <input type="text" id="referralLinkInput" readonly style="flex:1;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:13px" />
+            <button class="btn btn-sm" onclick="copyReferralLink()">Copy Link</button>
+          </div>
+
+          <div class="grid-2" style="margin-top:8px">
+            <div class="num-card">
+              <div style="font-size:12px;color:var(--muted)">TOTAL REFERRALS</div>
+              <div style="font-size:22px;font-weight:800" id="refTotalCount">0</div>
+            </div>
+            <div class="num-card">
+              <div style="font-size:12px;color:var(--muted)">BONUS EARNED</div>
+              <div style="font-size:22px;font-weight:800;color:var(--success)" id="refEarnedAmt">৳0.0000</div>
+            </div>
+          </div>
+
+          <div id="referralListBox" style="margin-top:8px"></div>
+        </div>
       </section>
 
       <!-- Get Number -->
@@ -654,12 +682,15 @@
     const NOTICES_KEY = 'aurex_member_notices_v1';
     const BROADCAST_NOTICES_KEY = 'aurex_broadcast_notices_v1';
     const TODAY_OTP_LOG_KEY = 'aurex_today_otp_logs_v1';
+    const REF_KEY = 'aurex_referrals_v1';
     const SESSION_KEY = 'aurex_session_v1';
     const ADMIN_EMAIL = 'admin@gmail.com';
     const ADMIN_PASS = 'admin38wb';
 
     const MIN_WITHDRAW = 50;
     const MAX_WITHDRAW = 5000;
+    const REF_BONUS_AMOUNT = 20;
+    const REF_REQUIRED_SMS = 50;
     const OTP_WAIT_MS = 5 * 60 * 1000;
     const OTP_WEBHOOK_URL = 'https://jolly-pine-6040.bosbik192.workers.dev';
     const IVA_POLL_INTERVAL_MS = 12000;
@@ -729,6 +760,8 @@
     function saveNotices(list) { localStorage.setItem(NOTICES_KEY, JSON.stringify(list)); }
     function getBroadcastNotices() { return JSON.parse(localStorage.getItem(BROADCAST_NOTICES_KEY) || '[]'); }
     function saveBroadcastNotices(list) { localStorage.setItem(BROADCAST_NOTICES_KEY, JSON.stringify(list)); }
+    function getReferrals() { return JSON.parse(localStorage.getItem(REF_KEY) || '[]'); }
+    function saveReferrals(list) { localStorage.setItem(REF_KEY, JSON.stringify(list)); }
 
     function todayKey() {
       const d = new Date();
@@ -744,6 +777,120 @@
       t.style.display = 'block';
       clearTimeout(window._t);
       window._t = setTimeout(() => t.style.display = 'none', 3200);
+    }
+
+    function getRefCodeForEmail(email) {
+      return btoa(unescape(encodeURIComponent(String(email || '').toLowerCase())))
+        .replace(/=/g, '')
+        .slice(0, 10);
+    }
+
+    function getReferralParamFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      return (params.get('ref') || '').trim();
+    }
+
+    function buildMyReferralLink() {
+      if (!currentUser || currentUser.role === 'admin') return '';
+      const base = `${window.location.origin}${window.location.pathname}`;
+      return `${base}?ref=${encodeURIComponent(getRefCodeForEmail(currentUser.email))}`;
+    }
+
+    function copyReferralLink() {
+      const link = buildMyReferralLink();
+      if (!link) return showToast('মেম্বার অ্যাকাউন্ট থেকে লিংক কপি করুন');
+      copyText(link);
+    }
+
+    function attachReferralOnRegister(newEmail) {
+      const refCode = getReferralParamFromUrl();
+      if (!refCode) return;
+      const users = getUsers();
+      const referrer = users.find(u => getRefCodeForEmail(u.email) === refCode);
+      if (!referrer || referrer.email.toLowerCase() === newEmail.toLowerCase()) return;
+
+      const refs = getReferrals();
+      if (refs.some(r => r.referredEmail.toLowerCase() === newEmail.toLowerCase())) return;
+      refs.push({
+        id: Date.now(),
+        referrerEmail: referrer.email.toLowerCase(),
+        referredEmail: newEmail.toLowerCase(),
+        smsCount: 0,
+        bonusPaid: false,
+        createdAt: new Date().toLocaleString()
+      });
+      saveReferrals(refs);
+    }
+
+    function processReferralSmsMilestone(referredEmail, newSmsCount) {
+      if (!referredEmail) return;
+      const normEmail = referredEmail.toLowerCase();
+      const refs = getReferrals();
+      let updated = false;
+
+      for (const r of refs) {
+        if (r.referredEmail !== normEmail) continue;
+        r.smsCount = Math.max(Number(r.smsCount || 0), Number(newSmsCount || 0));
+        updated = true;
+
+        if (!r.bonusPaid && r.smsCount >= REF_REQUIRED_SMS) {
+          r.bonusPaid = true;
+          const users = getUsers().map(u => {
+            if (u.email.toLowerCase() === r.referrerEmail) {
+              const nextBal = +((Number(u.balance || 0) + REF_BONUS_AMOUNT).toFixed(4));
+              const nextRev = +((Number(u.todayRev || 0) + REF_BONUS_AMOUNT).toFixed(4));
+              if (currentUser?.email?.toLowerCase() === u.email.toLowerCase()) {
+                currentUser.balance = nextBal;
+                currentUser.todayRev = nextRev;
+              }
+              return { ...u, balance: nextBal, todayRev: nextRev };
+            }
+            return u;
+          });
+          saveUsers(users);
+          addMemberNotice(
+            r.referrerEmail,
+            'approved',
+            `আপনার রেফার (${r.referredEmail}) ৫০টি SMS পূর্ণ করেছে! আপনি ৳${REF_BONUS_AMOUNT} রেফার বোনাস পেয়েছেন।`
+          );
+        }
+      }
+
+      if (updated) saveReferrals(refs);
+    }
+
+    function renderReferralCard() {
+      const card = document.getElementById('referralCard');
+      if (!card || !currentUser || currentUser.role === 'admin') {
+        if (card) card.style.display = 'none';
+        return;
+      }
+      card.style.display = 'block';
+
+      const linkInput = document.getElementById('referralLinkInput');
+      if (linkInput) linkInput.value = buildMyReferralLink();
+
+      const mine = getReferrals().filter(r => r.referrerEmail === currentUser.email.toLowerCase());
+      const paidCount = mine.filter(r => r.bonusPaid).length;
+      const earned = paidCount * REF_BONUS_AMOUNT;
+
+      document.getElementById('refTotalCount').textContent = mine.length;
+      document.getElementById('refEarnedAmt').textContent = '৳' + earned.toFixed(4);
+
+      const listBox = document.getElementById('referralListBox');
+      if (!listBox) return;
+      listBox.innerHTML = mine.length ? mine.map(r => {
+        const count = Math.min(Number(r.smsCount || 0), REF_REQUIRED_SMS);
+        return `
+          <div class="num-card row">
+            <div>
+              <b>${esc(r.referredEmail)}</b>
+              <div style="font-size:12px;color:var(--muted)">SMS: ${count} / ${REF_REQUIRED_SMS}</div>
+            </div>
+            <span class="badge ${r.bonusPaid ? 'b-ok' : 'b-wait'}">${r.bonusPaid ? '৳20 Paid' : 'Pending 50 SMS'}</span>
+          </div>
+        `;
+      }).join('') : '<p style="color:var(--muted);font-size:12px;margin-top:6px">এখনো কোনো রেফার যুক্ত হয়নি।</p>';
     }
 
     function randomDigits(len) {
@@ -1048,6 +1195,7 @@
       if (users.some(u => u.email === email)) return showAuthMsg('এই জিমেইল ইতিমধ্যে আছে।', 'warn');
       users.push({ id: Date.now(), name, email, pass, status: 'pending', balance: 0, todayOtps: 0, todayRev: 0 });
       saveUsers(users);
+      attachReferralOnRegister(email);
       showAuthMsg('রিকোয়েস্ট পাঠানো হয়েছে। Approve করলে লগইন করতে পারবেন।', 'warn');
     }
 
@@ -1084,6 +1232,7 @@
       renderWithdraws();
       renderNoticeBoard();
       renderMemberNotices();
+      renderReferralCard();
       renderFakeSmsFeed();
       updateStats();
       renderPoolPreview();
@@ -1121,6 +1270,7 @@
       if (name === 'livesms') startAutoFakeSms();
       else stopAutoFakeSms();
       if (name === 'summary') updateStats();
+      if (name === 'dashboard') renderReferralCard();
       renderNoticeBoard();
       renderMemberNotices();
       toggleDrawer(false);
@@ -1631,6 +1781,7 @@
               currentUser.todayOtps = nextOtps;
               currentUser.todayRev = nextRev;
             }
+            processReferralSmsMilestone(u.email, nextOtps);
             return { ...u, balance: nextBal, todayOtps: nextOtps, todayRev: nextRev };
           }
           return u;
@@ -1693,6 +1844,7 @@
       const sumRec = document.getElementById('sumReceived');
       if (sumAlloc) sumAlloc.textContent = allocated.length;
       if (sumRec) sumRec.textContent = allocated.filter(x => x.status === 'OTP RECEIVED').length;
+      renderReferralCard();
     }
 
     function loadBulkFile(e) {
