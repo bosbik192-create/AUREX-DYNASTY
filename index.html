@@ -398,8 +398,13 @@
       <!-- Dashboard -->
       <section class="page active" id="page-dashboard">
         <div class="banner">
-          <div style="font-size:13px;opacity:0.9">Welcome, AUREX DYNASTY</div>
-          <div style="font-size:22px;font-weight:800;margin-top:4px" id="dashStats">Today: 0 OTPs • ৳0.0000</div>
+          <div class="row">
+            <div>
+              <div style="font-size:13px;opacity:0.9">Welcome, AUREX DYNASTY</div>
+              <div style="font-size:22px;font-weight:800;margin-top:4px" id="dashStats">Today: 0 OTPs • ৳0.0000</div>
+            </div>
+            <button class="btn btn-sm" onclick="syncStatsFromProxy()">↻ Stats</button>
+          </div>
         </div>
         <div class="grid-2">
           <div class="card">
@@ -421,7 +426,10 @@
               <h3 style="font-size:20px"># Get Number <span class="badge b-wait">✦ PREMIUM</span></h3>
               <div style="font-size:12px;color:var(--muted)">● Live · Pool: <b id="poolCountLabel">0</b> · Default: <b id="rateLabel">৳0.005</b></div>
             </div>
-            <button class="btn btn-sm" onclick="renderNumbers()">↻ Refresh</button>
+            <div class="row">
+              <button class="btn btn-sm" onclick="syncNumbersFromProxy()">⬇ Sync iVASMS</button>
+              <button class="btn btn-sm" onclick="renderNumbers()">↻ Refresh</button>
+            </div>
           </div>
 
           <div class="tabs">
@@ -612,7 +620,8 @@
     const MIN_WITHDRAW = 50;
     const MAX_WITHDRAW = 5000;
     const OTP_WAIT_MS = 5 * 60 * 1000;
-    const OTP_WEBHOOK_URL = '';
+    const OTP_WEBHOOK_URL = 'https://jolly-pine-6040.bosbik192.workers.dev';
+    const IVA_POLL_INTERVAL_MS = 12000; // 10 req/min rate-limit safe
 
     const COUNTRY_CODES = [
       { code: '880', iso: 'BD', name: 'Bangladesh', flag: '🇧🇩', len: 13 },
@@ -642,6 +651,9 @@
     let mode = 'RANGE';
     let selectedPayMethod = 'বিকাশ';
     let allocated = [];
+    let pollTimer = null;
+    let rateLimitUntil = 0;
+    const seenOtpFingerprints = new Set();
 
     function savePool() { localStorage.setItem(POOL_KEY, JSON.stringify(pool)); }
     function saveCustomRates() { localStorage.setItem(CUSTOM_RATES_KEY, JSON.stringify(customRates)); }
@@ -907,9 +919,11 @@
       renderPoolPreview();
       if (isAdmin) renderAdminPanelData();
       applyAdminOnlyView();
+      startGlobalOtpPoller();
     }
 
     function logoutUser() {
+      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
       currentUser = null;
       document.getElementById('appScreen').style.display = 'none';
       document.getElementById('authScreen').style.display = 'flex';
@@ -1200,7 +1214,7 @@
     }
 
     function allocateNumber() {
-      if (!pool.length) return showToast('Pool খালি! Admin Panel থেকে নম্বর অ্যাড করুন।');
+      if (!pool.length) return showToast('Pool খালি! Sync iVASMS বা Admin Panel থেকে নম্বর অ্যাড করুন।');
       const selectedCode = document.getElementById('countrySelect').value;
       const rangeVal = document.getElementById('rangeInput').value.trim();
       const countryInfo = detectCountry(selectedCode || rangeVal);
@@ -1232,35 +1246,111 @@
       renderNumbers();
       renderPoolPreview();
       updateStats();
-      startOtpWatcher(item.id);
     }
 
-    function startOtpWatcher(itemId) {
-      const interval = setInterval(async () => {
-        const target = allocated.find(x => x.id === itemId);
-        if (!target || target.status !== 'WAITING') { clearInterval(interval); return; }
-        const remainingMs = target.expiresAt - Date.now();
-        if (remainingMs <= 0) {
-          target.status = 'FAILED';
-          target.time = 'Expired (5m)';
-          clearInterval(interval);
-          renderNumbers();
-          return;
-        }
-        const sec = Math.ceil(remainingMs / 1000);
-        target.time = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')} left`;
-        if (OTP_WEBHOOK_URL) await checkRealOtpFromServer(target);
-        renderNumbers();
-      }, 2000);
+    function extractOtpCode(text) {
+      const m = String(text || '').match(/\b[A-Z]?-?\d{4,8}\b/);
+      return m ? m[0] : null;
     }
 
-    async function checkRealOtpFromServer(target) {
+    async function fetchProxyEndpoint(endpoint, params = {}) {
+      if (!OTP_WEBHOOK_URL) return null;
+      if (Date.now() < rateLimitUntil) return null;
+
+      const u = new URL(OTP_WEBHOOK_URL);
+      u.searchParams.set('endpoint', endpoint);
+      Object.entries(params).forEach(([k, v]) => {
+        if (v !== undefined && v !== null && v !== '') u.searchParams.set(k, String(v));
+      });
+
+      const res = await fetch(u.toString());
+      if (res.status === 429) {
+        const retryAfter = parseInt(res.headers.get('Retry-After') || '45', 10);
+        rateLimitUntil = Date.now() + Math.max(10, retryAfter) * 1000;
+        showToast(`Rate limit (429): ${retryAfter}s অপেক্ষা করুন`);
+        return null;
+      }
+      if (!res.ok) return null;
+      return await res.json();
+    }
+
+    async function syncNumbersFromProxy() {
       try {
-        const res = await fetch(`${OTP_WEBHOOK_URL}?number=${encodeURIComponent(target.rawNum)}`);
-        if (!res.ok) return;
-        const data = await res.json();
-        if (data && data.otp) markOtpReceived(target.id, data.service || 'SMS', data.otp);
-      } catch (_) {}
+        const data = await fetchProxyEndpoint('numbers', { per_page: 50, page: 1 });
+        const rows = Array.isArray(data?.data) ? data.data : [];
+        if (!rows.length) return showToast('iVASMS থেকে কোনো নম্বর পাওয়া যায়নি');
+
+        const existing = new Set(pool.map(n => String(n).replace(/\D/g, '')));
+        let added = 0;
+        for (const r of rows) {
+          const clean = String(r.number || '').replace(/\D/g, '');
+          if (clean && !existing.has(clean)) {
+            existing.add(clean);
+            pool.push(clean);
+            added++;
+          }
+        }
+        savePool();
+        renderPoolPreview();
+        updateStats();
+        showToast(added ? `${added}টি নতুন নম্বর Pool-এ যুক্ত হয়েছে` : 'Pool আগে থেকেই আপডেট আছে');
+      } catch (_) {
+        showToast('iVASMS Sync ব্যর্থ হয়েছে');
+      }
+    }
+
+    async function syncStatsFromProxy() {
+      try {
+        const data = await fetchProxyEndpoint('statistics');
+        const total = Number(data?.summary?.total_messages || 0);
+        const usd = Number(data?.summary?.earnings?.USD || 0);
+        showToast(`iVASMS: ${total} SMS • $${usd.toFixed(3)}`);
+      } catch (_) {
+        showToast('Stats লোড করা যায়নি');
+      }
+    }
+
+    function startGlobalOtpPoller() {
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(async () => {
+        let changed = false;
+        const now = Date.now();
+        for (const item of allocated) {
+          if (item.status === 'WAITING') {
+            const rem = item.expiresAt - now;
+            if (rem <= 0) {
+              item.status = 'FAILED';
+              item.time = 'Expired (5m)';
+              changed = true;
+            } else {
+              const sec = Math.ceil(rem / 1000);
+              item.time = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')} left`;
+              changed = true;
+            }
+          }
+        }
+
+        const waitingItems = allocated.filter(x => x.status === 'WAITING');
+        if (waitingItems.length && OTP_WEBHOOK_URL) {
+          try {
+            const payload = await fetchProxyEndpoint('messages', { per_page: 50 });
+            const messages = Array.isArray(payload?.data) ? payload.data : [];
+            for (const m of messages) {
+              const mNum = String(m.number || '').replace(/\D/g, '');
+              const match = waitingItems.find(w => w.rawNum === mNum);
+              if (!match) continue;
+              const fp = `${m.received_at || ''}|${mNum}|${m.source || ''}|${m.message || ''}`;
+              if (seenOtpFingerprints.has(fp)) continue;
+              seenOtpFingerprints.add(fp);
+              const code = extractOtpCode(m.message) || String(m.message || '').trim();
+              markOtpReceived(match.id, m.source || 'iVASMS', code);
+              changed = true;
+            }
+          } catch (_) {}
+        }
+
+        if (changed) renderNumbers();
+      }, IVA_POLL_INTERVAL_MS);
     }
 
     function markOtpReceived(itemId, service, code) {
