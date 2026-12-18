@@ -99,8 +99,47 @@
     .msg-ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
     .msg-err { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
 
+    /* Live RGB Ambient Background (Red, Yellow, Green, Blue) */
+    .live-bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(255, 59, 48, 0.36), transparent 45%),
+        radial-gradient(circle at 85% 25%, rgba(255, 204, 0, 0.36), transparent 45%),
+        radial-gradient(circle at 25% 85%, rgba(34, 197, 94, 0.36), transparent 48%),
+        radial-gradient(circle at 80% 80%, rgba(37, 99, 235, 0.38), transparent 48%);
+      background-size: 180% 180%;
+      animation: liveColorFloat 12s ease-in-out infinite alternate;
+      filter: blur(28px) saturate(1.35);
+    }
+
+    @keyframes liveColorFloat {
+      0% {
+        background-position: 0% 0%, 100% 0%, 0% 100%, 100% 100%;
+        transform: scale(1);
+      }
+      50% {
+        background-position: 60% 35%, 20% 70%, 80% 25%, 35% 85%;
+        transform: scale(1.06);
+      }
+      100% {
+        background-position: 100% 45%, 10% 20%, 55% 90%, 90% 15%;
+        transform: scale(1.02);
+      }
+    }
+
     /* App Layout */
-    .app { display: none; min-height: 100vh; }
+    .app { display: none; min-height: 100vh; position: relative; }
+    .app > .topbar,
+    .app > .marquee,
+    .app > .container {
+      position: relative;
+      z-index: 1;
+    }
+
     .topbar {
       position: sticky; top: 0; z-index: 30;
       display: flex; align-items: center; justify-content: space-between;
@@ -113,8 +152,11 @@
       background: var(--bg); border: 1px solid var(--border);
     }
     .marquee {
-      background: #eef2ff; color: #3730a3; padding: 8px 14px; font-size: 13px; font-weight: 600;
-      white-space: nowrap; overflow: hidden;
+      background: rgba(238, 242, 255, 0.92); color: #3730a3; padding: 8px 14px; font-size: 13px; font-weight: 600;
+      white-space: nowrap; overflow: hidden; border-bottom: 1px solid var(--border);
+    }
+    body.dark .marquee {
+      background: rgba(19, 26, 46, 0.92); color: #c7d2fe;
     }
 
     /* Sidebar */
@@ -142,8 +184,13 @@
     /* Content */
     .container { max-width: 840px; margin: 0 auto; padding: 16px; }
     .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border); border-radius: 18px;
       padding: 16px; margin-bottom: 14px;
+    }
+    body.dark .card {
+      background: rgba(19, 26, 46, 0.86);
     }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
     .banner {
@@ -236,6 +283,8 @@
 
   <!-- Main App -->
   <div class="app" id="appScreen">
+    <div class="live-bg-layer" aria-hidden="true"></div>
+
     <div class="drawer-backdrop" id="backdrop" onclick="toggleDrawer(false)"></div>
     <aside class="drawer" id="drawer">
       <div class="drawer-user">
@@ -276,7 +325,7 @@
     </header>
 
     <div class="marquee" id="marqueeRate">
-      AUREX DYNASTY OTP Panel — প্রতি নম্বর/রেঞ্জের আলাদা OTP রেট অনুযায়ী ব্যালেন্স যোগ হবে।
+      <span id="marqueeText">স্বাগতম AUREX DYNASTY OTP Panel-এ! DREAM • EARN • GROW</span>
     </div>
 
     <main class="container">
@@ -355,6 +404,14 @@
 
       <!-- Separate Admin Panel -->
       <section class="page" id="page-admin">
+        <div class="card">
+          <h3 style="margin-bottom:8px">Welcome Message (Top Bar)</h3>
+          <div class="row">
+            <input type="text" id="welcomeInput" placeholder="স্বাগত মেসেজ লিখুন..." style="flex:1;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text)" />
+            <button class="btn btn-sm btn-ok" onclick="saveWelcomeMsg()">Save</button>
+          </div>
+        </div>
+
         <div class="card">
           <h3 style="margin-bottom:8px">Default OTP Rate</h3>
           <div class="row">
@@ -452,6 +509,7 @@
     const CUSTOM_RATES_KEY = 'aurex_custom_rates_v1';
     const POOL_KEY = 'aurex_pool_v1';
     const WD_KEY = 'aurex_withdraws_v1';
+    const MSG_KEY = 'aurex_welcome_msg_v1';
     const ADMIN_EMAIL = 'admin@gmail.com';
     const ADMIN_PASS = 'admin38wb';
 
@@ -462,6 +520,7 @@
     let otpRate = parseFloat(localStorage.getItem(RATE_KEY) || '0.005');
     let customRates = JSON.parse(localStorage.getItem(CUSTOM_RATES_KEY) || '[]');
     let pool = JSON.parse(localStorage.getItem(POOL_KEY) || '["93705947509","93705948820","224653553383"]');
+    let welcomeMsg = localStorage.getItem(MSG_KEY) || 'স্বাগতম AUREX DYNASTY OTP Panel-এ! DREAM • EARN • GROW';
     let mode = 'RANGE';
     let selectedPayMethod = 'বিকাশ';
     let allocated = [];
@@ -597,6 +656,15 @@
       if (name === 'toprange') renderRates();
       if (name === 'payment') renderWithdraws();
       toggleDrawer(false);
+    }
+
+    function saveWelcomeMsg() {
+      const val = document.getElementById('welcomeInput').value.trim();
+      if (!val) return showToast('মেসেজ লিখুন');
+      welcomeMsg = val;
+      localStorage.setItem(MSG_KEY, welcomeMsg);
+      updateStats();
+      showToast('স্বাগত মেসেজ আপডেট হয়েছে');
     }
 
     function getRateForNumber(numStr) {
@@ -990,7 +1058,11 @@
       if (wPill) wPill.textContent = '৳' + bal.toFixed(4);
       document.getElementById('dashStats').textContent = `Today: ${otps} OTPs • ৳${rev.toFixed(4)}`;
       document.getElementById('rateLabel').textContent = '৳' + otpRate;
-      document.getElementById('marqueeRate').textContent = `AUREX DYNASTY OTP Panel — Default OTP Rate: ৳${otpRate} | Withdraw: ৳50–৳5,000 (বিকাশ, নগদ, Binance)।`;
+
+      const wInput = document.getElementById('welcomeInput');
+      if (wInput && document.activeElement !== wInput) wInput.value = welcomeMsg;
+      document.getElementById('marqueeRate').innerHTML =
+        `<span>${welcomeMsg} • Default Rate: ৳${otpRate} | Withdraw: ৳${MIN_WITHDRAW}–৳${MAX_WITHDRAW}</span>`;
 
       if (currentUser?.role === 'admin') {
         const pendingCount = getUsers().filter(u => u.status === 'pending').length;
