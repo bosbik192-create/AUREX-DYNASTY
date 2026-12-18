@@ -30,7 +30,6 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; }
 
-    /* Auth Page */
     .auth-wrap {
       min-height: 100vh;
       display: flex;
@@ -191,11 +190,6 @@
       font-weight: 800;
       animation: navRygbCycle 1.8s linear infinite;
     }
-    .app .drawer .nav-item:nth-of-type(2) { animation-delay: -0.3s; }
-    .app .drawer .nav-item:nth-of-type(3) { animation-delay: -0.6s; }
-    .app .drawer .nav-item:nth-of-type(4) { animation-delay: -0.9s; }
-    .app .drawer .nav-item:nth-of-type(5) { animation-delay: -1.2s; }
-    .app .drawer .nav-item:nth-of-type(6) { animation-delay: -1.5s; }
     .nav-item.active { outline: 2px solid #ffffff; }
     .nav-item.danger { color: #fff; }
 
@@ -212,6 +206,7 @@
       border-color: rgba(255, 255, 255, 0.14);
     }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; margin-bottom: 14px; }
     .banner {
       background: linear-gradient(135deg, #6d5dfc, #8b5cf6); color: #fff;
       border-radius: 18px; padding: 18px; margin-bottom: 14px;
@@ -247,6 +242,8 @@
       background: #f0fdf4; border: 1px solid #86efac; color: #14532d;
     }
     .otp-code { font-size: 20px; font-weight: 900; letter-spacing: 2px; margin: 4px 0; }
+    .admin-section { display: none; }
+    .admin-section.active { display: block; }
 
     .toast {
       position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
@@ -437,66 +434,61 @@
         </div>
       </section>
 
-      <!-- Separate Admin Panel -->
+      <!-- Clean Admin Panel (শুধুমাত্র ৫টি বাটন/সেকশন) -->
       <section class="page" id="page-admin">
         <div class="card">
-          <h3 style="margin-bottom:8px">Welcome Message (Top Bar)</h3>
-          <div class="row">
-            <input type="text" id="welcomeInput" placeholder="স্বাগত মেসেজ লিখুন..." style="flex:1;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text)" />
-            <button class="btn btn-sm btn-ok" onclick="saveWelcomeMsg()">Save</button>
+          <h3 style="margin-bottom:12px">Admin Control</h3>
+          <div class="admin-grid">
+            <button class="btn" id="btnSecBalance" onclick="openAdminSection('balance')">মেম্বার ব্যালেন্স +/-</button>
+            <button class="btn" id="btnSecAddNum" onclick="openAdminSection('addnum')">নম্বর অ্যাড</button>
+            <button class="btn" id="btnSecGmail" onclick="openAdminSection('gmail')">জিমেইল লগইন (<span id="gmailCountBtn">0</span>)</button>
+            <button class="btn" id="btnSecTodayOtp" onclick="openAdminSection('todayotp')">আজকের OTP (<span id="todayOtpCountBtn">0</span>)</button>
+            <button class="btn" id="btnSecCountryRate" onclick="openAdminSection('countryrate')">দেশভিত্তিক OTP রেট</button>
           </div>
         </div>
 
-        <div class="card">
-          <h3 style="margin-bottom:8px">Default OTP Rate</h3>
-          <div class="row">
-            <input type="number" step="0.001" id="otpRateInput" value="0.005" style="flex:1;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text)" />
-            <button class="btn btn-sm btn-ok" onclick="saveOtpRate()">Save Default</button>
-          </div>
+        <!-- ১. মেম্বারদের ব্যালেন্স অ্যাড ও কমানো -->
+        <div class="card admin-section active" id="sec-balance">
+          <h3 style="margin-bottom:10px">মেম্বারদের ব্যালেন্স অ্যাড ও কমানো</h3>
+          <div id="approvedList"></div>
         </div>
 
-        <div class="card">
-          <h3 style="margin-bottom:8px">নম্বর / রেঞ্জ অনুযায়ী আলাদা OTP রেট</h3>
-          <div class="row">
-            <input type="text" id="ratePrefixInput" placeholder="Number or Prefix (e.g. 93705947509 or 880)" style="flex:2;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text)" />
-            <input type="number" step="0.001" id="rateValueInput" placeholder="Rate (e.g. 0.015)" style="flex:1;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text)" />
-            <button class="btn btn-sm btn-ok" onclick="addCustomRate()">Set Rate</button>
-          </div>
-          <div id="customRatesList" style="margin-top:12px"></div>
-        </div>
-
-        <div class="card">
+        <!-- ২. নম্বর অ্যাড বাটন -->
+        <div class="card admin-section" id="sec-addnum">
           <div class="row" style="margin-bottom:8px">
-            <h3>Admin Bulk Number Upload (Live Pool)</h3>
+            <h3>নম্বর অ্যাড (Live Pool: <span id="adminPoolCount">0</span>)</h3>
             <button class="btn btn-sm btn-danger" onclick="clearPool()">Clear Pool</button>
           </div>
           <input type="file" id="bulkFile" accept=".txt,.csv" onchange="loadBulkFile(event)" style="margin-bottom:10px" />
           <textarea id="bulkText" rows="4" placeholder="93705947509&#10;8801711223344"></textarea>
-          <button class="btn" style="margin-top:10px" onclick="importBulkNumbers()">Add Numbers to Pool</button>
-          <div style="margin-top:12px">
-            <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px">Available Pool (<span id="adminPoolCount">0</span>)</div>
-            <div id="poolPreview" style="font-size:12px;color:var(--muted);word-break:break-all"></div>
+          <button class="btn" style="margin-top:10px" onclick="importBulkNumbers()">+ নম্বর অ্যাড</button>
+          <div id="poolPreview" style="margin-top:10px;font-size:12px;color:var(--muted);word-break:break-all"></div>
+        </div>
+
+        <!-- ৩. মেম্বারদের জিমেইল লগইন বাটন/লিস্ট -->
+        <div class="card admin-section" id="sec-gmail">
+          <h3 style="margin-bottom:10px">মেম্বারদের জিমেইল লগইন</h3>
+          <div id="gmailLoginList"></div>
+        </div>
+
+        <!-- ৪. আজকে কতগুলো নম্বরে কোড আসছে তা দেখা বাটন/লিস্ট -->
+        <div class="card admin-section" id="sec-todayotp">
+          <div class="row" style="margin-bottom:10px">
+            <h3>আজকে কোড আসছে এমন নম্বর</h3>
+            <span class="badge b-ok" id="todayOtpTotalBadge">0 টি নম্বর</span>
           </div>
+          <div id="todayOtpNumbersList"></div>
         </div>
 
-        <div class="card">
-          <h3 style="margin-bottom:10px">Live WAITING Numbers (Manual OTP Inject)</h3>
-          <div id="adminWaitingOtpList"></div>
-        </div>
-
-        <div class="card">
-          <h3 style="margin-bottom:10px">Pending Account Requests</h3>
-          <div id="pendingList"></div>
-        </div>
-
-        <div class="card">
-          <h3 style="margin-bottom:10px">Approved Users — Balance Add / Deduct</h3>
-          <div id="approvedList"></div>
-        </div>
-
-        <div class="card">
-          <h3 style="margin-bottom:10px">Withdraw Requests</h3>
-          <div id="adminWithdrawList"></div>
+        <!-- ৫. কোন দেশে একটা OTP-তে কত টাকা দিবে তার বাটন -->
+        <div class="card admin-section" id="sec-countryrate">
+          <h3 style="margin-bottom:10px">কোন দেশে একটা OTP-তে কত টাকা</h3>
+          <div class="row">
+            <select id="rateCountrySelect" class="country-select" style="flex:2;margin-bottom:0"></select>
+            <input type="number" step="0.001" id="rateValueInput" placeholder="টাকা (e.g. 0.015)" style="flex:1;padding:11px 12px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text)" />
+            <button class="btn btn-sm btn-ok" onclick="addCustomRate()">Save Rate</button>
+          </div>
+          <div id="customRatesList" style="margin-top:12px"></div>
         </div>
       </section>
 
@@ -546,7 +538,7 @@
     const CUSTOM_RATES_KEY = 'aurex_custom_rates_v1';
     const POOL_KEY = 'aurex_pool_v1';
     const WD_KEY = 'aurex_withdraws_v1';
-    const MSG_KEY = 'aurex_welcome_msg_v1';
+    const TODAY_OTP_LOG_KEY = 'aurex_today_otp_logs_v1';
     const ADMIN_EMAIL = 'admin@gmail.com';
     const ADMIN_PASS = 'admin38wb';
 
@@ -556,227 +548,43 @@
     const OTP_WEBHOOK_URL = '';
 
     const COUNTRY_CODES = [
-      { code: '1242', iso: 'BS', name: 'Bahamas', flag: '🇧🇸', len: 11 },
-      { code: '1246', iso: 'BB', name: 'Barbados', flag: '🇧🇧', len: 11 },
-      { code: '1264', iso: 'AI', name: 'Anguilla', flag: '🇦🇮', len: 11 },
-      { code: '1268', iso: 'AG', name: 'Antigua and Barbuda', flag: '🇦🇬', len: 11 },
-      { code: '1345', iso: 'KY', name: 'Cayman Islands', flag: '🇰🇾', len: 11 },
-      { code: '1441', iso: 'BM', name: 'Bermuda', flag: '🇧🇲', len: 11 },
-      { code: '1473', iso: 'GD', name: 'Grenada', flag: '🇬🇩', len: 11 },
-      { code: '1649', iso: 'TC', name: 'Turks and Caicos Islands', flag: '🇹🇨', len: 11 },
-      { code: '1664', iso: 'MS', name: 'Montserrat', flag: '🇲🇸', len: 11 },
-      { code: '1758', iso: 'LC', name: 'Saint Lucia', flag: '🇱🇨', len: 11 },
-      { code: '1767', iso: 'DM', name: 'Dominica', flag: '🇩🇲', len: 11 },
-      { code: '1784', iso: 'VC', name: 'Saint Vincent and the Grenadines', flag: '🇻🇨', len: 11 },
-      { code: '1809', iso: 'DO', name: 'Dominican Republic', flag: '🇩🇴', len: 11 },
-      { code: '1868', iso: 'TT', name: 'Trinidad and Tobago', flag: '🇹🇹', len: 11 },
-      { code: '1869', iso: 'KN', name: 'Saint Kitts and Nevis', flag: '🇰🇳', len: 11 },
-      { code: '1876', iso: 'JM', name: 'Jamaica', flag: '🇯🇲', len: 11 },
-      { code: '211', iso: 'SS', name: 'South Sudan', flag: '🇸🇸', len: 12 },
-      { code: '212', iso: 'MA', name: 'Morocco', flag: '🇲🇦', len: 12 },
-      { code: '213', iso: 'DZ', name: 'Algeria', flag: '🇩🇿', len: 12 },
-      { code: '216', iso: 'TN', name: 'Tunisia', flag: '🇹🇳', len: 11 },
-      { code: '218', iso: 'LY', name: 'Libya', flag: '🇱🇾', len: 12 },
-      { code: '220', iso: 'GM', name: 'Gambia', flag: '🇬🇲', len: 10 },
-      { code: '221', iso: 'SN', name: 'Senegal', flag: '🇸🇳', len: 12 },
-      { code: '222', iso: 'MR', name: 'Mauritania', flag: '🇲🇷', len: 11 },
-      { code: '223', iso: 'ML', name: 'Mali', flag: '🇲🇱', len: 11 },
-      { code: '224', iso: 'GN', name: 'Guinea', flag: '🇬🇳', len: 12 },
-      { code: '225', iso: 'CI', name: 'Cote d Ivoire', flag: '🇨🇮', len: 13 },
-      { code: '226', iso: 'BF', name: 'Burkina Faso', flag: '🇧🇫', len: 11 },
-      { code: '227', iso: 'NE', name: 'Niger', flag: '🇳🇪', len: 11 },
-      { code: '228', iso: 'TG', name: 'Togo', flag: '🇹🇬', len: 11 },
-      { code: '229', iso: 'BJ', name: 'Benin', flag: '🇧🇯', len: 11 },
-      { code: '230', iso: 'MU', name: 'Mauritius', flag: '🇲🇺', len: 11 },
-      { code: '231', iso: 'LR', name: 'Liberia', flag: '🇱🇷', len: 11 },
-      { code: '232', iso: 'SL', name: 'Sierra Leone', flag: '🇸🇱', len: 11 },
-      { code: '233', iso: 'GH', name: 'Ghana', flag: '🇬🇭', len: 12 },
-      { code: '234', iso: 'NG', name: 'Nigeria', flag: '🇳🇬', len: 13 },
-      { code: '235', iso: 'TD', name: 'Chad', flag: '🇹🇩', len: 11 },
-      { code: '236', iso: 'CF', name: 'Central African Republic', flag: '🇨🇫', len: 11 },
-      { code: '237', iso: 'CM', name: 'Cameroon', flag: '🇨🇲', len: 12 },
-      { code: '238', iso: 'CV', name: 'Cabo Verde', flag: '🇨🇻', len: 10 },
-      { code: '239', iso: 'ST', name: 'Sao Tome and Principe', flag: '🇸🇹', len: 10 },
-      { code: '240', iso: 'GQ', name: 'Equatorial Guinea', flag: '🇬🇶', len: 12 },
-      { code: '241', iso: 'GA', name: 'Gabon', flag: '🇬🇦', len: 11 },
-      { code: '242', iso: 'CG', name: 'Congo', flag: '🇨🇬', len: 12 },
-      { code: '243', iso: 'CD', name: 'DR Congo', flag: '🇨🇩', len: 12 },
-      { code: '244', iso: 'AO', name: 'Angola', flag: '🇦🇴', len: 12 },
-      { code: '245', iso: 'GW', name: 'Guinea-Bissau', flag: '🇬🇼', len: 10 },
-      { code: '248', iso: 'SC', name: 'Seychelles', flag: '🇸🇨', len: 10 },
-      { code: '249', iso: 'SD', name: 'Sudan', flag: '🇸🇩', len: 12 },
-      { code: '250', iso: 'RW', name: 'Rwanda', flag: '🇷🇼', len: 12 },
-      { code: '251', iso: 'ET', name: 'Ethiopia', flag: '🇪🇹', len: 12 },
-      { code: '252', iso: 'SO', name: 'Somalia', flag: '🇸🇴', len: 11 },
-      { code: '253', iso: 'DJ', name: 'Djibouti', flag: '🇩🇯', len: 11 },
-      { code: '254', iso: 'KE', name: 'Kenya', flag: '🇰🇪', len: 12 },
-      { code: '255', iso: 'TZ', name: 'Tanzania', flag: '🇹🇿', len: 12 },
-      { code: '256', iso: 'UG', name: 'Uganda', flag: '🇺🇬', len: 12 },
-      { code: '257', iso: 'BI', name: 'Burundi', flag: '🇧🇮', len: 11 },
-      { code: '258', iso: 'MZ', name: 'Mozambique', flag: '🇲🇿', len: 12 },
-      { code: '260', iso: 'ZM', name: 'Zambia', flag: '🇿🇲', len: 12 },
-      { code: '261', iso: 'MG', name: 'Madagascar', flag: '🇲🇬', len: 12 },
-      { code: '263', iso: 'ZW', name: 'Zimbabwe', flag: '🇿🇼', len: 12 },
-      { code: '264', iso: 'NA', name: 'Namibia', flag: '🇳🇦', len: 12 },
-      { code: '265', iso: 'MW', name: 'Malawi', flag: '🇲🇼', len: 12 },
-      { code: '266', iso: 'LS', name: 'Lesotho', flag: '🇱🇸', len: 11 },
-      { code: '267', iso: 'BW', name: 'Botswana', flag: '🇧🇼', len: 11 },
-      { code: '268', iso: 'SZ', name: 'Eswatini', flag: '🇸🇿', len: 11 },
-      { code: '269', iso: 'KM', name: 'Comoros', flag: '🇰🇲', len: 10 },
-      { code: '291', iso: 'ER', name: 'Eritrea', flag: '🇪🇷', len: 10 },
-      { code: '350', iso: 'GI', name: 'Gibraltar', flag: '🇬🇮', len: 11 },
-      { code: '351', iso: 'PT', name: 'Portugal', flag: '🇵🇹', len: 12 },
-      { code: '352', iso: 'LU', name: 'Luxembourg', flag: '🇱🇺', len: 12 },
-      { code: '353', iso: 'IE', name: 'Ireland', flag: '🇮🇪', len: 12 },
-      { code: '354', iso: 'IS', name: 'Iceland', flag: '🇮🇸', len: 10 },
-      { code: '355', iso: 'AL', name: 'Albania', flag: '🇦🇱', len: 12 },
-      { code: '356', iso: 'MT', name: 'Malta', flag: '🇲🇹', len: 11 },
-      { code: '357', iso: 'CY', name: 'Cyprus', flag: '🇨🇾', len: 11 },
-      { code: '358', iso: 'FI', name: 'Finland', flag: '🇫🇮', len: 12 },
-      { code: '359', iso: 'BG', name: 'Bulgaria', flag: '🇧🇬', len: 12 },
-      { code: '370', iso: 'LT', name: 'Lithuania', flag: '🇱🇹', len: 11 },
-      { code: '371', iso: 'LV', name: 'Latvia', flag: '🇱🇻', len: 11 },
-      { code: '372', iso: 'EE', name: 'Estonia', flag: '🇪🇪', len: 11 },
-      { code: '373', iso: 'MD', name: 'Moldova', flag: '🇲🇩', len: 11 },
-      { code: '374', iso: 'AM', name: 'Armenia', flag: '🇦🇲', len: 11 },
-      { code: '375', iso: 'BY', name: 'Belarus', flag: '🇧🇾', len: 12 },
-      { code: '376', iso: 'AD', name: 'Andorra', flag: '🇦🇩', len: 9 },
-      { code: '377', iso: 'MC', name: 'Monaco', flag: '🇲🇨', len: 11 },
-      { code: '378', iso: 'SM', name: 'San Marino', flag: '🇸🇲', len: 11 },
-      { code: '380', iso: 'UA', name: 'Ukraine', flag: '🇺🇦', len: 12 },
-      { code: '381', iso: 'RS', name: 'Serbia', flag: '🇷🇸', len: 12 },
-      { code: '382', iso: 'ME', name: 'Montenegro', flag: '🇲🇪', len: 11 },
-      { code: '383', iso: 'XK', name: 'Kosovo', flag: '🇽🇰', len: 11 },
-      { code: '385', iso: 'HR', name: 'Croatia', flag: '🇭🇷', len: 12 },
-      { code: '386', iso: 'SI', name: 'Slovenia', flag: '🇸🇮', len: 11 },
-      { code: '387', iso: 'BA', name: 'Bosnia and Herzegovina', flag: '🇧🇦', len: 11 },
-      { code: '389', iso: 'MK', name: 'North Macedonia', flag: '🇲🇰', len: 11 },
-      { code: '420', iso: 'CZ', name: 'Czechia', flag: '🇨🇿', len: 12 },
-      { code: '421', iso: 'SK', name: 'Slovakia', flag: '🇸🇰', len: 12 },
-      { code: '423', iso: 'LI', name: 'Liechtenstein', flag: '🇱🇮', len: 10 },
-      { code: '500', iso: 'FK', name: 'Falkland Islands', flag: '🇫🇰', len: 8 },
-      { code: '501', iso: 'BZ', name: 'Belize', flag: '🇧🇿', len: 10 },
-      { code: '502', iso: 'GT', name: 'Guatemala', flag: '🇬🇹', len: 11 },
-      { code: '503', iso: 'SV', name: 'El Salvador', flag: '🇸🇻', len: 11 },
-      { code: '504', iso: 'HN', name: 'Honduras', flag: '🇭🇳', len: 11 },
-      { code: '505', iso: 'NI', name: 'Nicaragua', flag: '🇳🇮', len: 11 },
-      { code: '506', iso: 'CR', name: 'Costa Rica', flag: '🇨🇷', len: 11 },
-      { code: '507', iso: 'PA', name: 'Panama', flag: '🇵🇦', len: 11 },
-      { code: '509', iso: 'HT', name: 'Haiti', flag: '🇭🇹', len: 11 },
-      { code: '591', iso: 'BO', name: 'Bolivia', flag: '🇧🇴', len: 11 },
-      { code: '592', iso: 'GY', name: 'Guyana', flag: '🇬🇾', len: 10 },
-      { code: '593', iso: 'EC', name: 'Ecuador', flag: '🇪🇨', len: 12 },
-      { code: '595', iso: 'PY', name: 'Paraguay', flag: '🇵🇾', len: 12 },
-      { code: '597', iso: 'SR', name: 'Suriname', flag: '🇸🇷', len: 10 },
-      { code: '598', iso: 'UY', name: 'Uruguay', flag: '🇺🇾', len: 11 },
-      { code: '670', iso: 'TL', name: 'Timor-Leste', flag: '🇹🇱', len: 11 },
-      { code: '673', iso: 'BN', name: 'Brunei', flag: '🇧🇳', len: 10 },
-      { code: '674', iso: 'NR', name: 'Nauru', flag: '🇳🇷', len: 10 },
-      { code: '675', iso: 'PG', name: 'Papua New Guinea', flag: '🇵🇬', len: 11 },
-      { code: '676', iso: 'TO', name: 'Tonga', flag: '🇹🇴', len: 8 },
-      { code: '677', iso: 'SB', name: 'Solomon Islands', flag: '🇸🇧', len: 8 },
-      { code: '678', iso: 'VU', name: 'Vanuatu', flag: '🇻🇺', len: 8 },
-      { code: '679', iso: 'FJ', name: 'Fiji', flag: '🇫🇯', len: 10 },
-      { code: '680', iso: 'PW', name: 'Palau', flag: '🇵🇼', len: 10 },
-      { code: '682', iso: 'CK', name: 'Cook Islands', flag: '🇨🇰', len: 8 },
-      { code: '685', iso: 'WS', name: 'Samoa', flag: '🇼🇸', len: 8 },
-      { code: '686', iso: 'KI', name: 'Kiribati', flag: '🇰🇮', len: 8 },
-      { code: '691', iso: 'FM', name: 'Micronesia', flag: '🇫🇲', len: 10 },
-      { code: '692', iso: 'MH', name: 'Marshall Islands', flag: '🇲🇭', len: 10 },
-      { code: '850', iso: 'KP', name: 'North Korea', flag: '🇰🇵', len: 11 },
-      { code: '852', iso: 'HK', name: 'Hong Kong', flag: '🇭🇰', len: 11 },
-      { code: '853', iso: 'MO', name: 'Macau', flag: '🇲🇴', len: 11 },
-      { code: '855', iso: 'KH', name: 'Cambodia', flag: '🇰🇭', len: 12 },
-      { code: '856', iso: 'LA', name: 'Laos', flag: '🇱🇦', len: 11 },
       { code: '880', iso: 'BD', name: 'Bangladesh', flag: '🇧🇩', len: 13 },
-      { code: '886', iso: 'TW', name: 'Taiwan', flag: '🇹🇼', len: 12 },
-      { code: '960', iso: 'MV', name: 'Maldives', flag: '🇲🇻', len: 10 },
-      { code: '961', iso: 'LB', name: 'Lebanon', flag: '🇱🇧', len: 11 },
-      { code: '962', iso: 'JO', name: 'Jordan', flag: '🇯🇴', len: 12 },
-      { code: '963', iso: 'SY', name: 'Syria', flag: '🇸🇾', len: 12 },
-      { code: '964', iso: 'IQ', name: 'Iraq', flag: '🇮🇶', len: 13 },
-      { code: '965', iso: 'KW', name: 'Kuwait', flag: '🇰🇼', len: 11 },
-      { code: '966', iso: 'SA', name: 'Saudi Arabia', flag: '🇸🇦', len: 12 },
-      { code: '967', iso: 'YE', name: 'Yemen', flag: '🇾🇪', len: 12 },
-      { code: '968', iso: 'OM', name: 'Oman', flag: '🇴🇲', len: 11 },
-      { code: '970', iso: 'PS', name: 'Palestine', flag: '🇵🇸', len: 12 },
-      { code: '971', iso: 'AE', name: 'United Arab Emirates', flag: '🇦🇪', len: 12 },
-      { code: '972', iso: 'IL', name: 'Israel', flag: '🇮🇱', len: 12 },
-      { code: '973', iso: 'BH', name: 'Bahrain', flag: '🇧🇭', len: 11 },
-      { code: '974', iso: 'QA', name: 'Qatar', flag: '🇶🇦', len: 11 },
-      { code: '975', iso: 'BT', name: 'Bhutan', flag: '🇧🇹', len: 11 },
-      { code: '976', iso: 'MN', name: 'Mongolia', flag: '🇲🇳', len: 11 },
+      { code: '93',  iso: 'AF', name: 'Afghanistan', flag: '🇦🇫', len: 11 },
+      { code: '91',  iso: 'IN', name: 'India', flag: '🇮🇳', len: 12 },
+      { code: '92',  iso: 'PK', name: 'Pakistan', flag: '🇵🇰', len: 12 },
       { code: '977', iso: 'NP', name: 'Nepal', flag: '🇳🇵', len: 13 },
-      { code: '992', iso: 'TJ', name: 'Tajikistan', flag: '🇹🇯', len: 12 },
-      { code: '993', iso: 'TM', name: 'Turkmenistan', flag: '🇹🇲', len: 11 },
-      { code: '994', iso: 'AZ', name: 'Azerbaijan', flag: '🇦🇿', len: 12 },
-      { code: '995', iso: 'GE', name: 'Georgia', flag: '🇬🇪', len: 12 },
-      { code: '996', iso: 'KG', name: 'Kyrgyzstan', flag: '🇰🇬', len: 12 },
-      { code: '998', iso: 'UZ', name: 'Uzbekistan', flag: '🇺🇿', len: 12 },
-      { code: '20', iso: 'EG', name: 'Egypt', flag: '🇪🇬', len: 12 },
-      { code: '27', iso: 'ZA', name: 'South Africa', flag: '🇿🇦', len: 11 },
-      { code: '30', iso: 'GR', name: 'Greece', flag: '🇬🇷', len: 12 },
-      { code: '31', iso: 'NL', name: 'Netherlands', flag: '🇳🇱', len: 11 },
-      { code: '32', iso: 'BE', name: 'Belgium', flag: '🇧🇪', len: 11 },
-      { code: '33', iso: 'FR', name: 'France', flag: '🇫🇷', len: 11 },
-      { code: '34', iso: 'ES', name: 'Spain', flag: '🇪🇸', len: 11 },
-      { code: '36', iso: 'HU', name: 'Hungary', flag: '🇭🇺', len: 11 },
-      { code: '39', iso: 'IT', name: 'Italy', flag: '🇮🇹', len: 12 },
-      { code: '40', iso: 'RO', name: 'Romania', flag: '🇷🇴', len: 11 },
-      { code: '41', iso: 'CH', name: 'Switzerland', flag: '🇨🇭', len: 11 },
-      { code: '43', iso: 'AT', name: 'Austria', flag: '🇦🇹', len: 12 },
-      { code: '44', iso: 'GB', name: 'United Kingdom', flag: '🇬🇧', len: 12 },
-      { code: '45', iso: 'DK', name: 'Denmark', flag: '🇩🇰', len: 10 },
-      { code: '46', iso: 'SE', name: 'Sweden', flag: '🇸🇪', len: 11 },
-      { code: '47', iso: 'NO', name: 'Norway', flag: '🇳🇴', len: 10 },
-      { code: '48', iso: 'PL', name: 'Poland', flag: '🇵🇱', len: 11 },
-      { code: '49', iso: 'DE', name: 'Germany', flag: '🇩🇪', len: 12 },
-      { code: '51', iso: 'PE', name: 'Peru', flag: '🇵🇪', len: 11 },
-      { code: '52', iso: 'MX', name: 'Mexico', flag: '🇲🇽', len: 12 },
-      { code: '53', iso: 'CU', name: 'Cuba', flag: '🇨🇺', len: 10 },
-      { code: '54', iso: 'AR', name: 'Argentina', flag: '🇦🇷', len: 12 },
-      { code: '55', iso: 'BR', name: 'Brazil', flag: '🇧🇷', len: 13 },
-      { code: '56', iso: 'CL', name: 'Chile', flag: '🇨🇱', len: 11 },
-      { code: '57', iso: 'CO', name: 'Colombia', flag: '🇨🇴', len: 12 },
-      { code: '58', iso: 'VE', name: 'Venezuela', flag: '🇻🇪', len: 12 },
-      { code: '60', iso: 'MY', name: 'Malaysia', flag: '🇲🇾', len: 11 },
-      { code: '61', iso: 'AU', name: 'Australia', flag: '🇦🇺', len: 11 },
-      { code: '62', iso: 'ID', name: 'Indonesia', flag: '🇮🇩', len: 12 },
-      { code: '63', iso: 'PH', name: 'Philippines', flag: '🇵🇭', len: 12 },
-      { code: '64', iso: 'NZ', name: 'New Zealand', flag: '🇳🇿', len: 11 },
-      { code: '65', iso: 'SG', name: 'Singapore', flag: '🇸🇬', len: 10 },
-      { code: '66', iso: 'TH', name: 'Thailand', flag: '🇹🇭', len: 11 },
-      { code: '81', iso: 'JP', name: 'Japan', flag: '🇯🇵', len: 12 },
-      { code: '82', iso: 'KR', name: 'South Korea', flag: '🇰🇷', len: 12 },
-      { code: '84', iso: 'VN', name: 'Vietnam', flag: '🇻🇳', len: 11 },
-      { code: '86', iso: 'CN', name: 'China', flag: '🇨🇳', len: 13 },
-      { code: '90', iso: 'TR', name: 'Turkey', flag: '🇹🇷', len: 12 },
-      { code: '91', iso: 'IN', name: 'India', flag: '🇮🇳', len: 12 },
-      { code: '92', iso: 'PK', name: 'Pakistan', flag: '🇵🇰', len: 12 },
-      { code: '93', iso: 'AF', name: 'Afghanistan', flag: '🇦🇫', len: 11 },
-      { code: '94', iso: 'LK', name: 'Sri Lanka', flag: '🇱🇰', len: 11 },
-      { code: '95', iso: 'MM', name: 'Myanmar', flag: '🇲🇲', len: 11 },
-      { code: '98', iso: 'IR', name: 'Iran', flag: '🇮🇷', len: 12 },
-      { code: '1', iso: 'US', name: 'USA / Canada', flag: '🇺🇸', len: 11 },
-      { code: '7', iso: 'RU', name: 'Russia / Kazakhstan', flag: '🇷🇺', len: 11 }
+      { code: '855', iso: 'KH', name: 'Cambodia', flag: '🇰🇭', len: 12 },
+      { code: '224', iso: 'GN', name: 'Guinea', flag: '🇬🇳', len: 12 },
+      { code: '39',  iso: 'IT', name: 'Italy', flag: '🇮🇹', len: 12 },
+      { code: '44',  iso: 'GB', name: 'United Kingdom', flag: '🇬🇧', len: 12 },
+      { code: '1',   iso: 'US', name: 'USA / Canada', flag: '🇺🇸', len: 11 },
+      { code: '7',   iso: 'RU', name: 'Russia / Kazakhstan', flag: '🇷🇺', len: 11 },
+      { code: '966', iso: 'SA', name: 'Saudi Arabia', flag: '🇸🇦', len: 12 },
+      { code: '971', iso: 'AE', name: 'United Arab Emirates', flag: '🇦🇪', len: 12 },
+      { code: '62',  iso: 'ID', name: 'Indonesia', flag: '🇮🇩', len: 12 },
+      { code: '60',  iso: 'MY', name: 'Malaysia', flag: '🇲🇾', len: 11 },
+      { code: '49',  iso: 'DE', name: 'Germany', flag: '🇩🇪', len: 12 },
+      { code: '33',  iso: 'FR', name: 'France', flag: '🇫🇷', len: 11 }
     ];
 
     let currentUser = null;
     let otpRate = parseFloat(localStorage.getItem(RATE_KEY) || '0.005');
     let customRates = JSON.parse(localStorage.getItem(CUSTOM_RATES_KEY) || '[]');
-    // ডিফল্টভাবে Pool একদম খালি থাকবে; Admin Panel থেকে নম্বর অ্যাড না করা পর্যন্ত কোনো নম্বর আসবে না
     let pool = JSON.parse(localStorage.getItem(POOL_KEY) || '[]');
-    let welcomeMsg = localStorage.getItem(MSG_KEY) || 'স্বাগতম AUREX DYNASTY OTP Panel-এ! DREAM • EARN • GROW';
+    let todayOtpLogs = JSON.parse(localStorage.getItem(TODAY_OTP_LOG_KEY) || '[]');
     let mode = 'RANGE';
     let selectedPayMethod = 'বিকাশ';
     let allocated = [];
 
     function savePool() { localStorage.setItem(POOL_KEY, JSON.stringify(pool)); }
     function saveCustomRates() { localStorage.setItem(CUSTOM_RATES_KEY, JSON.stringify(customRates)); }
+    function saveTodayOtpLogs() { localStorage.setItem(TODAY_OTP_LOG_KEY, JSON.stringify(todayOtpLogs)); }
     function getUsers() { return JSON.parse(localStorage.getItem(DB_KEY) || '[]'); }
     function saveUsers(list) { localStorage.setItem(DB_KEY, JSON.stringify(list)); }
     function getWithdraws() { return JSON.parse(localStorage.getItem(WD_KEY) || '[]'); }
     function saveWithdraws(list) { localStorage.setItem(WD_KEY, JSON.stringify(list)); }
+
+    function todayKey() { return new Date().toISOString().slice(0, 10); }
 
     function showToast(msg) {
       const t = document.getElementById('toast');
@@ -786,24 +594,24 @@
       window._t = setTimeout(() => t.style.display = 'none', 2600);
     }
 
-    function populateCountrySelect() {
-      const select = document.getElementById('countrySelect');
-      if (!select) return;
+    function populateCountrySelects() {
       const sorted = [...COUNTRY_CODES].sort((a, b) => a.name.localeCompare(b.name));
-      select.innerHTML =
-        '<option value="">Auto (Range / Prefix থেকে দেশ ধরবে)</option>' +
-        sorted.map(c => `<option value="${c.code}">${c.flag} ${c.name} (+${c.code})</option>`).join('');
+      const getSel = document.getElementById('countrySelect');
+      const rateSel = document.getElementById('rateCountrySelect');
+      if (getSel) {
+        getSel.innerHTML = '<option value="">Auto (Range / Prefix থেকে দেশ ধরবে)</option>' +
+          sorted.map(c => `<option value="${c.code}">${c.flag} ${c.name} (+${c.code})</option>`).join('');
+      }
+      if (rateSel) {
+        rateSel.innerHTML = sorted.map(c => `<option value="${c.code}">${c.flag} ${c.name} (+${c.code})</option>`).join('');
+      }
     }
 
     function detectCountry(input) {
       const raw = String(input || '').trim();
       const upper = raw.toUpperCase();
-
-      const byName = COUNTRY_CODES.find(
-        c => c.iso === upper || c.name.toUpperCase() === upper || upper.includes(c.name.toUpperCase())
-      );
+      const byName = COUNTRY_CODES.find(c => c.iso === upper || c.name.toUpperCase() === upper);
       if (byName) return byName;
-
       const digits = raw.replace(/\D/g, '');
       const sorted = [...COUNTRY_CODES].sort((a, b) => b.code.length - a.code.length);
       for (const c of sorted) {
@@ -814,10 +622,15 @@
 
     function onCountrySelectChange() {
       const code = document.getElementById('countrySelect').value;
-      const input = document.getElementById('rangeInput');
       if (!code) return;
-      const c = COUNTRY_CODES.find(x => x.code === code);
-      if (c) input.value = c.code + 'XXX';
+      document.getElementById('rangeInput').value = code + 'XXX';
+    }
+
+    function openAdminSection(sec) {
+      document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById('sec-' + sec);
+      if (target) target.classList.add('active');
+      renderAdminPanelData();
     }
 
     function showAuthMsg(text, type) {
@@ -844,37 +657,26 @@
       const name = document.getElementById('regName').value.trim();
       const email = document.getElementById('regEmail').value.trim().toLowerCase();
       const pass = document.getElementById('regPass').value;
-
       if (!name || !email || !pass) return showAuthMsg('সব ঘর পূরণ করুন।', 'err');
-      if (email === ADMIN_EMAIL) return showAuthMsg('এই ইমেইল দিয়ে নতুন অ্যাকাউন্ট খোলা যাবে না।', 'err');
-
+      if (email === ADMIN_EMAIL) return showAuthMsg('এই ইমেইল দিয়ে অ্যাকাউন্ট খোলা যাবে না।', 'err');
       const users = getUsers();
-      if (users.some(u => u.email === email)) return showAuthMsg('এই ইমেইলে ইতিমধ্যে রিকোয়েস্ট বা অ্যাকাউন্ট আছে।', 'warn');
-
+      if (users.some(u => u.email === email)) return showAuthMsg('এই জিমেইল ইতিমধ্যে আছে।', 'warn');
       users.push({ id: Date.now(), name, email, pass, status: 'pending', balance: 0, todayOtps: 0, todayRev: 0 });
       saveUsers(users);
-
-      document.getElementById('regName').value = '';
-      document.getElementById('regEmail').value = '';
-      document.getElementById('regPass').value = '';
-      showAuthMsg('রিকোয়েস্ট অ্যাডমিনের কাছে পাঠানো হয়েছে। Approve করলে লগইন করতে পারবেন।', 'warn');
+      showAuthMsg('রিকোয়েস্ট পাঠানো হয়েছে। Approve করলে লগইন করতে পারবেন।', 'warn');
     }
 
     function loginUser() {
       const email = document.getElementById('loginEmail').value.trim().toLowerCase();
       const pass = document.getElementById('loginPass').value;
-
       if (email === ADMIN_EMAIL && pass === ADMIN_PASS) {
         currentUser = { name: 'Super Admin', email, role: 'admin', balance: 0, todayOtps: 0, todayRev: 0 };
         enterApp();
         return;
       }
-
-      const users = getUsers();
-      const found = users.find(u => u.email === email && u.pass === pass);
+      const found = getUsers().find(u => u.email === email && u.pass === pass);
       if (!found) return showAuthMsg('ইমেইল বা পাসওয়ার্ড সঠিক নয়।', 'err');
-      if (found.status !== 'approved') return showAuthMsg('আপনার অ্যাকাউন্ট এখনো Pending আছে।', 'warn');
-
+      if (found.status !== 'approved') return showAuthMsg('আপনার অ্যাকাউন্ট Pending আছে।', 'warn');
       currentUser = { ...found, role: 'user' };
       enterApp();
     }
@@ -884,20 +686,17 @@
       document.getElementById('appScreen').style.display = 'block';
       document.getElementById('menuName').textContent = currentUser.name;
       document.getElementById('avatarLetter').textContent = currentUser.name.charAt(0).toUpperCase();
-
       const isAdmin = currentUser.role === 'admin';
       document.getElementById('menuRole').textContent = isAdmin ? 'Admin Panel' : 'Approved User';
       document.getElementById('adminGroup').style.display = isAdmin ? 'block' : 'none';
       document.getElementById('navAdmin').style.display = isAdmin ? 'flex' : 'none';
-      document.getElementById('otpRateInput').value = otpRate;
-
-      populateCountrySelect();
+      populateCountrySelects();
       renderNumbers();
       renderRates();
       renderWithdraws();
       updateStats();
       renderPoolPreview();
-      if (isAdmin) { renderAdminUsers(); renderAdminWaitingOtp(); }
+      if (isAdmin) renderAdminPanelData();
     }
 
     function logoutUser() {
@@ -919,101 +718,58 @@
       document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
       if (el) el.classList.add('active');
       document.getElementById('topTitle').textContent = name.toUpperCase();
-      if (name === 'admin') { renderAdminUsers(); renderPoolPreview(); renderRates(); renderWithdraws(); renderAdminWaitingOtp(); }
+      if (name === 'admin') renderAdminPanelData();
       if (name === 'toprange') renderRates();
       if (name === 'payment') renderWithdraws();
       toggleDrawer(false);
     }
 
-    function saveWelcomeMsg() {
-      const val = document.getElementById('welcomeInput').value.trim();
-      if (!val) return showToast('মেসেজ লিখুন');
-      welcomeMsg = val;
-      localStorage.setItem(MSG_KEY, welcomeMsg);
-      updateStats();
-      showToast('স্বাগত মেসেজ আপডেট হয়েছে');
-    }
-
-    function getRateForNumber(numStr) {
-      const clean = String(numStr).replace(/\D/g, '');
-      const exact = customRates.find(r => r.prefix === clean);
-      if (exact) return Number(exact.rate);
-      const matched = customRates
-        .filter(r => clean.startsWith(r.prefix))
-        .sort((a, b) => b.prefix.length - a.prefix.length)[0];
-      return matched ? Number(matched.rate) : Number(otpRate);
-    }
-
-    function saveOtpRate() {
-      const val = parseFloat(document.getElementById('otpRateInput').value);
-      if (isNaN(val) || val < 0) return showToast('সঠিক রেট দিন');
-      otpRate = val;
-      localStorage.setItem(RATE_KEY, String(otpRate));
-      updateStats();
-      showToast('Default Rate saved: ৳' + otpRate);
-    }
-
-    function addCustomRate() {
-      const prefix = document.getElementById('ratePrefixInput').value.replace(/\D/g, '').trim();
-      const rate = parseFloat(document.getElementById('rateValueInput').value);
-      if (!prefix || isNaN(rate) || rate < 0) return showToast('সঠিক নম্বর/প্রিফিক্স ও রেট দিন');
-      customRates = customRates.filter(r => r.prefix !== prefix);
-      customRates.push({ prefix, rate });
-      saveCustomRates();
-      document.getElementById('ratePrefixInput').value = '';
-      document.getElementById('rateValueInput').value = '';
-      renderRates();
-      showToast(`${prefix} এর রেট ৳${rate} সেট হয়েছে`);
-    }
-
-    function removeCustomRate(prefix) {
-      customRates = customRates.filter(r => r.prefix !== prefix);
-      saveCustomRates();
-      renderRates();
-    }
-
-    function renderRates() {
-      const html = customRates.length ? customRates.map(r => `
-        <div class="num-card row">
-          <div><b>#${r.prefix}</b> <span class="badge b-ok">৳${Number(r.rate).toFixed(4)} / OTP</span></div>
-          ${currentUser?.role === 'admin' ? `<button class="btn btn-sm btn-danger" onclick="removeCustomRate('${r.prefix}')">Delete</button>` : ''}
-        </div>
-      `).join('') : `<div class="num-card">Default Rate: <b>৳${Number(otpRate).toFixed(4)}</b> / OTP</div>`;
-      const adminBox = document.getElementById('customRatesList');
-      const pubBox = document.getElementById('publicRatesList');
-      if (adminBox) adminBox.innerHTML = html;
-      if (pubBox) pubBox.innerHTML = html;
-    }
-
-    function renderAdminUsers() {
+    function renderAdminPanelData() {
       const users = getUsers();
       const pending = users.filter(u => u.status === 'pending');
       const approved = users.filter(u => u.status === 'approved');
       document.getElementById('pendingBadge').textContent = pending.length;
+      document.getElementById('gmailCountBtn').textContent = users.length;
 
-      document.getElementById('pendingList').innerHTML = pending.length ? pending.map(u => `
-        <div class="num-card row">
-          <div><b>${u.name}</b> <span class="badge b-wait">PENDING</span><div style="font-size:12px;color:var(--muted)">${u.email}</div></div>
-          <div class="row">
-            <button class="btn btn-sm btn-ok" onclick="setUserStatus(${u.id}, 'approved')">Approve</button>
-            <button class="btn btn-sm btn-danger" onclick="deleteUser(${u.id})">Reject</button>
-          </div>
-        </div>
-      `).join('') : '<p style="color:var(--muted);font-size:13px">কোনো Pending রিকোয়েস্ট নেই।</p>';
+      const todayLogs = todayOtpLogs.filter(x => x.date === todayKey());
+      document.getElementById('todayOtpCountBtn').textContent = todayLogs.length;
+      document.getElementById('todayOtpTotalBadge').textContent = todayLogs.length + ' টি নম্বর';
 
+      // ১. ব্যালেন্স অ্যাড/কমানো
       document.getElementById('approvedList').innerHTML = approved.length ? approved.map(u => `
         <div class="num-card">
           <div class="row">
-            <div><b>${u.name}</b> <span class="badge b-ok">APPROVED</span><div style="font-size:12px;color:var(--muted)">${u.email} • Balance: <b>৳${Number(u.balance || 0).toFixed(4)}</b></div></div>
-            <button class="btn btn-sm btn-danger" onclick="deleteUser(${u.id})">Remove</button>
+            <div><b>${u.email}</b> <span style="font-size:12px;color:var(--muted)">(${u.name}) • ৳${Number(u.balance || 0).toFixed(4)}</span></div>
           </div>
           <div class="row" style="margin-top:10px">
-            <input type="number" step="0.005" id="balAmt_${u.id}" placeholder="Amount (e.g. 5)" style="flex:1;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text)" />
+            <input type="number" step="0.005" id="balAmt_${u.id}" placeholder="Amount" style="flex:1;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text)" />
             <button class="btn btn-sm btn-ok" onclick="adjustUserBalance(${u.id}, 'add')">+ Add</button>
             <button class="btn btn-sm btn-danger" onclick="adjustUserBalance(${u.id}, 'sub')">- Deduct</button>
           </div>
         </div>
-      `).join('') : '<p style="color:var(--muted);font-size:13px">এখনো কোনো Approved ইউজার নেই।</p>';
+      `).join('') : '<p style="color:var(--muted);font-size:13px">কোনো মেম্বার নেই।</p>';
+
+      // ৩. জিমেইল লগইন লিস্ট
+      document.getElementById('gmailLoginList').innerHTML = users.length ? users.map(u => `
+        <div class="num-card row">
+          <div><b>${u.email}</b> <span class="badge ${u.status === 'approved' ? 'b-ok' : 'b-wait'}">${u.status.toUpperCase()}</span></div>
+          <div class="row">
+            ${u.status !== 'approved' ? `<button class="btn btn-sm btn-ok" onclick="setUserStatus(${u.id}, 'approved')">Approve</button>` : ''}
+            <button class="btn btn-sm btn-danger" onclick="deleteUser(${u.id})">Delete</button>
+          </div>
+        </div>
+      `).join('') : '<p style="color:var(--muted);font-size:13px">কোনো জিমেইল লগইন নেই।</p>';
+
+      // ৪. আজকের OTP নম্বর
+      document.getElementById('todayOtpNumbersList').innerHTML = todayLogs.length ? todayLogs.map(x => `
+        <div class="num-card row">
+          <div><b>${x.number}</b> <span style="font-size:12px;color:var(--muted)">• OTP: ${x.otp} • ${x.userEmail || 'Guest'}</span></div>
+          <span class="badge b-ok">+৳${Number(x.rate || otpRate).toFixed(4)}</span>
+        </div>
+      `).join('') : '<p style="color:var(--muted);font-size:13px">আজকে এখনো কোনো নম্বরে কোড আসেনি।</p>';
+
+      renderPoolPreview();
+      renderRates();
     }
 
     function adjustUserBalance(id, type) {
@@ -1031,21 +787,64 @@
       });
       saveUsers(users);
       input.value = '';
-      renderAdminUsers();
+      renderAdminPanelData();
       updateStats();
       showToast(type === 'add' ? `৳${amt} যোগ হয়েছে` : `৳${amt} কমানো হয়েছে`);
     }
 
     function setUserStatus(id, status) {
       saveUsers(getUsers().map(u => u.id === id ? { ...u, status } : u));
-      renderAdminUsers();
-      showToast('Account Approved!');
+      renderAdminPanelData();
+      showToast('Approved!');
     }
 
     function deleteUser(id) {
       saveUsers(getUsers().filter(u => u.id !== id));
-      renderAdminUsers();
-      showToast('User removed');
+      renderAdminPanelData();
+      showToast('Deleted');
+    }
+
+    function getRateForNumber(numStr) {
+      const clean = String(numStr).replace(/\D/g, '');
+      const matched = customRates
+        .filter(r => clean.startsWith(r.prefix))
+        .sort((a, b) => b.prefix.length - a.prefix.length)[0];
+      return matched ? Number(matched.rate) : Number(otpRate);
+    }
+
+    function addCustomRate() {
+      const prefix = document.getElementById('rateCountrySelect').value;
+      const rate = parseFloat(document.getElementById('rateValueInput').value);
+      if (!prefix || isNaN(rate) || rate < 0) return showToast('সঠিক রেট দিন');
+      customRates = customRates.filter(r => r.prefix !== prefix);
+      customRates.push({ prefix, rate });
+      saveCustomRates();
+      document.getElementById('rateValueInput').value = '';
+      renderAdminPanelData();
+      showToast(`+${prefix} এর রেট ৳${rate} সেট হয়েছে`);
+    }
+
+    function removeCustomRate(prefix) {
+      customRates = customRates.filter(r => r.prefix !== prefix);
+      saveCustomRates();
+      renderAdminPanelData();
+    }
+
+    function renderRates() {
+      const html = customRates.length ? customRates.map(r => {
+        const c = COUNTRY_CODES.find(x => x.code === r.prefix);
+        const label = c ? `${c.flag} ${c.name} (+${r.prefix})` : `+${r.prefix}`;
+        return `
+          <div class="num-card row">
+            <div><b>${label}</b> <span class="badge b-ok">৳${Number(r.rate).toFixed(4)} / OTP</span></div>
+            ${currentUser?.role === 'admin' ? `<button class="btn btn-sm btn-danger" onclick="removeCustomRate('${r.prefix}')">Delete</button>` : ''}
+          </div>
+        `;
+      }).join('') : `<div class="num-card">Default Rate: <b>৳${Number(otpRate).toFixed(4)}</b> / OTP</div>`;
+      const adminBox = document.getElementById('customRatesList');
+      const pubBox = document.getElementById('publicRatesList');
+      if (adminBox) adminBox.innerHTML = html;
+      if (pubBox) pubBox.innerHTML = html;
     }
 
     function selectPayMethod(method, el) {
@@ -1085,7 +884,6 @@
     function renderWithdraws() {
       const all = getWithdraws();
       const userBox = document.getElementById('withdrawHistoryList');
-      const adminBox = document.getElementById('adminWithdrawList');
       const balPill = document.getElementById('withdrawBalPill');
       if (balPill) balPill.textContent = '৳' + Number(currentUser?.balance || 0).toFixed(4);
       if (userBox) {
@@ -1095,34 +893,6 @@
           return `<div class="num-card row"><div><b>${w.method} • ${w.number}</b><div style="font-size:12px;color:var(--muted)">৳${Number(w.amount).toFixed(4)} • ${w.time}</div></div><span class="badge ${cls}">${w.status.toUpperCase()}</span></div>`;
         }).join('') : '<p style="color:var(--muted);font-size:13px">কোনো উইথড্র হিস্টোরি নেই।</p>';
       }
-      if (adminBox && currentUser?.role === 'admin') {
-        adminBox.innerHTML = all.length ? all.map(w => `
-          <div class="num-card row">
-            <div><b>${w.name}</b> (${w.email})<div style="font-size:12px;color:var(--muted)">${w.method} ${w.number} • <b>৳${Number(w.amount).toFixed(4)}</b></div></div>
-            ${w.status === 'pending' ? `<div class="row"><button class="btn btn-sm btn-ok" onclick="decideWithdraw(${w.id}, 'approved')">Approve</button><button class="btn btn-sm btn-danger" onclick="decideWithdraw(${w.id}, 'rejected')">Reject</button></div>` : `<span class="badge ${w.status === 'approved' ? 'b-ok' : 'b-fail'}">${w.status.toUpperCase()}</span>`}
-          </div>
-        `).join('') : '<p style="color:var(--muted);font-size:13px">কোনো উইথড্র রিকোয়েস্ট নেই।</p>';
-      }
-    }
-
-    function decideWithdraw(id, status) {
-      const list = getWithdraws();
-      const target = list.find(w => w.id === id);
-      if (!target || target.status !== 'pending') return;
-      target.status = status;
-      saveWithdraws(list);
-      if (status === 'rejected') {
-        saveUsers(getUsers().map(u => {
-          if (u.email === target.email) {
-            const refund = +((Number(u.balance || 0) + Number(target.amount)).toFixed(4));
-            if (currentUser?.email === u.email) currentUser.balance = refund;
-            return { ...u, balance: refund };
-          }
-          return u;
-        }));
-      }
-      renderWithdraws(); renderAdminUsers(); updateStats();
-      showToast(status === 'approved' ? 'Withdraw Approved' : 'Rejected & Balance Refunded');
     }
 
     function copyText(txt) { navigator.clipboard?.writeText(txt); showToast('Copied: ' + txt); }
@@ -1140,33 +910,20 @@
     }
 
     function allocateNumber() {
-      if (!pool.length) {
-        return showToast('Pool-এ কোনো নম্বর নেই! আগে Admin Panel থেকে নম্বর অ্যাড করুন।');
-      }
-
+      if (!pool.length) return showToast('Pool খালি! Admin Panel থেকে নম্বর অ্যাড করুন।');
       const selectedCode = document.getElementById('countrySelect').value;
       const rangeVal = document.getElementById('rangeInput').value.trim();
       const countryInfo = detectCountry(selectedCode || rangeVal);
-
       const cleanPrefix = rangeVal.replace(/X/gi, '').replace(/\D/g, '');
       const targetPrefix = cleanPrefix || (countryInfo ? countryInfo.code : '');
-
-      if (!targetPrefix) {
-        return showToast('দেশের কোড বা রেঞ্জ দিন (যেমন 880, 93, BD)');
-      }
-
+      if (!targetPrefix) return showToast('দেশের কোড বা রেঞ্জ দিন');
       const idx = pool.findIndex(n => String(n).replace(/\D/g, '').startsWith(targetPrefix));
-      if (idx === -1) {
-        return showToast(`"${targetPrefix}" রেঞ্জ/দেশের কোনো নম্বর Pool-এ নেই!`);
-      }
-
+      if (idx === -1) return showToast(`"${targetPrefix}" এর নম্বর Pool-এ নেই!`);
       const rawNum = pool.splice(idx, 1)[0];
       savePool();
-
       const resolvedCountry = detectCountry(rawNum) || countryInfo;
       const displayNum = formatNumber(rawNum);
       const itemRate = getRateForNumber(rawNum);
-
       const item = {
         id: Date.now(),
         ownerEmail: currentUser?.email || '',
@@ -1180,12 +937,10 @@
         expiresAt: Date.now() + OTP_WAIT_MS,
         time: '5:00 left'
       };
-
       allocated.unshift(item);
       copyText(displayNum);
       renderNumbers();
       renderPoolPreview();
-      renderAdminWaitingOtp();
       updateStats();
       startOtpWatcher(item.id);
     }
@@ -1194,25 +949,17 @@
       const interval = setInterval(async () => {
         const target = allocated.find(x => x.id === itemId);
         if (!target || target.status !== 'WAITING') { clearInterval(interval); return; }
-
         const remainingMs = target.expiresAt - Date.now();
         if (remainingMs <= 0) {
           target.status = 'FAILED';
           target.time = 'Expired (5m)';
           clearInterval(interval);
           renderNumbers();
-          renderAdminWaitingOtp();
-          showToast(`${target.number} — ৫ মিনিটে কোড আসেনি, Failed`);
           return;
         }
-
         const sec = Math.ceil(remainingMs / 1000);
         target.time = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')} left`;
-
-        if (OTP_WEBHOOK_URL) {
-          await checkRealOtpFromServer(target);
-        }
-
+        if (OTP_WEBHOOK_URL) await checkRealOtpFromServer(target);
         renderNumbers();
       }, 2000);
     }
@@ -1222,22 +969,22 @@
         const res = await fetch(`${OTP_WEBHOOK_URL}?number=${encodeURIComponent(target.rawNum)}`);
         if (!res.ok) return;
         const data = await res.json();
-        if (data && data.otp) {
-          markOtpReceived(target.id, data.service || 'SMS', data.otp);
-        }
+        if (data && data.otp) markOtpReceived(target.id, data.service || 'SMS', data.otp);
       } catch (_) {}
     }
 
     function markOtpReceived(itemId, service, code) {
       const target = allocated.find(x => x.id === itemId);
       if (!target || target.status !== 'WAITING') return;
-
       target.status = 'OTP RECEIVED';
       target.service = service || 'SMS';
       target.otp = String(code).trim();
       target.time = 'Received';
 
       const reward = Number(target.rate || otpRate);
+      todayOtpLogs.unshift({ date: todayKey(), number: target.number, otp: target.otp, rate: reward, userEmail: target.ownerEmail });
+      saveTodayOtpLogs();
+
       if (target.ownerEmail && target.ownerEmail !== ADMIN_EMAIL) {
         const users = getUsers().map(u => {
           if (u.email === target.ownerEmail) {
@@ -1262,28 +1009,8 @@
 
       updateStats();
       renderNumbers();
-      renderAdminUsers();
-      renderAdminWaitingOtp();
-      showToast(`OTP Received: ${target.otp} (+৳${reward})`);
-    }
-
-    function renderAdminWaitingOtp() {
-      const box = document.getElementById('adminWaitingOtpList');
-      if (!box || currentUser?.role !== 'admin') return;
-      const waiting = allocated.filter(x => x.status === 'WAITING');
-      box.innerHTML = waiting.length ? waiting.map(item => `
-        <div class="num-card">
-          <div class="row" style="margin-bottom:8px">
-            <div><b>${item.number}</b> <span class="badge b-wait">${item.time}</span></div>
-            <span style="font-size:12px;color:var(--muted)">${item.ownerEmail || 'Guest'}</span>
-          </div>
-          <div class="row">
-            <input type="text" id="otpSvc_${item.id}" placeholder="Service (e.g. Facebook)" style="flex:1;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text)" />
-            <input type="text" id="otpCode_${item.id}" placeholder="OTP Code" style="flex:1;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text)" />
-            <button class="btn btn-sm btn-ok" onclick="sendManualOtp(${item.id})">Send OTP</button>
-          </div>
-        </div>
-      `).join('') : '<p style="color:var(--muted);font-size:13px">কোনো WAITING নম্বর নেই।</p>';
+      if (currentUser?.role === 'admin') renderAdminPanelData();
+      showToast(`OTP Received: ${target.otp}`);
     }
 
     function renderNumbers() {
@@ -1302,20 +1029,7 @@
       const preview = document.getElementById('poolPreview');
       if (pCount) pCount.textContent = pool.length;
       if (aCount) aCount.textContent = pool.length;
-      if (preview) {
-        if (!pool.length) {
-          preview.textContent = 'Pool খালি — Admin Panel থেকে নম্বর অ্যাড না করা পর্যন্ত কোনো নম্বর আসবে না।';
-        } else {
-          const counts = {};
-          pool.forEach(n => {
-            const c = detectCountry(n);
-            const key = c ? `${c.flag} ${c.iso}` : '🌐 Other';
-            counts[key] = (counts[key] || 0) + 1;
-          });
-          const summary = Object.entries(counts).map(([k, v]) => `${k}: ${v}`).join(' | ');
-          preview.textContent = `${summary} — ${pool.join(', ')}`;
-        }
-      }
+      if (preview) preview.textContent = pool.length ? pool.join(', ') : 'Pool খালি — নম্বর অ্যাড করুন।';
     }
 
     function updateStats() {
@@ -1329,9 +1043,7 @@
       if (wPill) wPill.textContent = '৳' + bal.toFixed(4);
       document.getElementById('dashStats').textContent = `Today: ${otps} OTPs • ৳${rev.toFixed(4)}`;
       document.getElementById('rateLabel').textContent = '৳' + otpRate;
-      const wInput = document.getElementById('welcomeInput');
-      if (wInput && document.activeElement !== wInput) wInput.value = welcomeMsg;
-      document.getElementById('marqueeRate').innerHTML = `<span>${welcomeMsg} • Default Rate: ৳${otpRate} | Withdraw: ৳${MIN_WITHDRAW}–৳${MAX_WITHDRAW}</span>`;
+      document.getElementById('marqueeRate').innerHTML = `<span>AUREX DYNASTY OTP Panel • Default Rate: ৳${otpRate} | Withdraw: ৳${MIN_WITHDRAW}–৳${MAX_WITHDRAW}</span>`;
       if (currentUser?.role === 'admin') document.getElementById('pendingBadge').textContent = getUsers().filter(u => u.status === 'pending').length;
     }
 
@@ -1350,7 +1062,7 @@
       savePool();
       document.getElementById('bulkText').value = '';
       renderPoolPreview();
-      showToast(lines.length + 'টি নাম্বার Pool-এ যুক্ত হয়েছে');
+      showToast(lines.length + 'টি নম্বর যুক্ত হয়েছে');
     }
 
     function clearPool() {
@@ -1360,7 +1072,7 @@
       showToast('Pool খালি করা হয়েছে');
     }
 
-    populateCountrySelect();
+    populateCountrySelects();
     renderPoolPreview();
   </script>
 </body>
