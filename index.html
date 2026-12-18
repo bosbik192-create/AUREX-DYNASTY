@@ -477,6 +477,14 @@
           <h3 style="margin-bottom:12px">Range Wise OTP Rates</h3>
           <div id="publicRatesList"></div>
         </div>
+
+        <div class="card">
+          <div class="row" style="margin-bottom:10px">
+            <h3>Auto Ranges</h3>
+            <span class="badge b-ok" id="autoRangeCountBadge">0 Ranges</span>
+          </div>
+          <div id="autoRangesList"></div>
+        </div>
       </section>
 
       <!-- Summary -->
@@ -536,7 +544,7 @@
             <button class="btn btn-sm btn-danger" onclick="clearPool()">Clear Pool</button>
           </div>
           <input type="file" id="bulkFile" accept=".txt,.csv" onchange="loadBulkFile(event)" style="margin-bottom:10px" />
-          <textarea id="bulkText" rows="4" placeholder="93705947509&#10;8801711223344"></textarea>
+          <textarea id="bulkText" rows="4" placeholder="39350160123&#10;8801711223344"></textarea>
           <button class="btn" style="margin-top:10px" onclick="importBulkNumbers()">+ নম্বর অ্যাড</button>
           <div id="poolPreview" style="margin-top:10px;font-size:12px;color:var(--muted);word-break:break-all"></div>
         </div>
@@ -674,6 +682,14 @@
       { code: '49',  iso: 'DE', name: 'Germany', flag: '🇩🇪', len: 12 },
       { code: '33',  iso: 'FR', name: 'France', flag: '🇫🇷', len: 11 }
     ];
+
+    const AUTO_RANGE_SUFFIXES = {
+      '880': ['17XXX', '18XXX', '19XXX'],
+      '93':  ['70XXX', '76XXX', '78XXX'],
+      '91':  ['98XXX', '97XXX', '88XXX'],
+      '92':  ['30XXX', '31XXX', '34XXX'],
+      '39':  ['350160XXX']
+    };
 
     let currentUser = null;
     let otpRate = parseFloat(localStorage.getItem(RATE_KEY) || '0.005');
@@ -1061,6 +1077,7 @@
       populateCountrySelects();
       renderNumbers();
       renderRates();
+      renderAutoRanges();
       renderWithdraws();
       renderNoticeBoard();
       renderMemberNotices();
@@ -1096,7 +1113,7 @@
       if (el) el.classList.add('active');
       document.getElementById('topTitle').textContent = currentUser?.role === 'admin' ? 'ADMIN CONTROL' : name.toUpperCase();
       if (name === 'admin') renderAdminPanelData();
-      if (name === 'toprange') renderRates();
+      if (name === 'toprange') { renderRates(); renderAutoRanges(); }
       if (name === 'payment') renderWithdraws();
       if (name === 'livesms') startAutoFakeSms();
       else stopAutoFakeSms();
@@ -1176,6 +1193,7 @@
 
       renderPoolPreview();
       renderRates();
+      renderAutoRanges();
       renderWithdraws();
     }
 
@@ -1252,6 +1270,79 @@
       const pubBox = document.getElementById('publicRatesList');
       if (adminBox) adminBox.innerHTML = html;
       if (pubBox) pubBox.innerHTML = html;
+    }
+
+    function numberToRange(rawNum) {
+      const digits = String(rawNum || '').replace(/\D/g, '');
+      if (digits.length >= 6) {
+        return digits.slice(0, -3) + 'XXX';
+      }
+      return digits ? digits + 'XXX' : '';
+    }
+
+    function getAutoRanges() {
+      const seen = new Set();
+      const rows = [];
+
+      for (const raw of pool) {
+        const range = numberToRange(raw);
+        if (!range || seen.has(range)) continue;
+        seen.add(range);
+
+        const country = detectCountry(raw);
+        rows.push({
+          range,
+          prefix: country ? country.code : range.replace(/\D/g, '').slice(0, 3),
+          country: country ? `${country.flag} ${country.name}` : '🌐 Pool Range',
+          rate: getRateForNumber(raw)
+        });
+      }
+
+      if (!rows.length) {
+        for (const c of COUNTRY_CODES) {
+          const suffixes = AUTO_RANGE_SUFFIXES[c.code] || ['00XXX'];
+          for (const suf of suffixes) {
+            const range = `${c.code}${suf}`;
+            if (seen.has(range)) continue;
+            seen.add(range);
+            rows.push({
+              range,
+              prefix: c.code,
+              country: `${c.flag} ${c.name}`,
+              rate: getRateForNumber(c.code)
+            });
+          }
+        }
+      }
+
+      return rows;
+    }
+
+    function copyAutoRange(rangeStr, prefix) {
+      const rangeInput = document.getElementById('rangeInput');
+      const countrySelect = document.getElementById('countrySelect');
+      if (rangeInput) rangeInput.value = rangeStr;
+      if (countrySelect && prefix) countrySelect.value = prefix;
+      copyText(rangeStr);
+    }
+
+    function renderAutoRanges() {
+      const box = document.getElementById('autoRangesList');
+      const badge = document.getElementById('autoRangeCountBadge');
+      if (!box) return;
+
+      const ranges = getAutoRanges();
+      if (badge) badge.textContent = `${ranges.length} Ranges`;
+
+      box.innerHTML = ranges.map(r => `
+        <div class="num-card row">
+          <div>
+            <b>${esc(r.range)}</b>
+            <div style="font-size:12px;color:var(--muted)">${esc(r.country)} • ৳${Number(r.rate).toFixed(4)} / OTP</div>
+          </div>
+          <button class="btn btn-sm" onclick="copyAutoRange('${esc(r.range)}', '${esc(r.prefix)}')">Copy</button>
+        </div>
+      `).join('');
     }
 
     function selectPayMethod(method, el) {
@@ -1404,6 +1495,7 @@
       copyText(displayNum);
       renderNumbers();
       renderPoolPreview();
+      renderAutoRanges();
       updateStats();
     }
 
@@ -1451,6 +1543,7 @@
         }
         savePool();
         renderPoolPreview();
+        renderAutoRanges();
         updateStats();
         showToast(added ? `${added}টি নতুন নম্বর Pool-এ যুক্ত হয়েছে` : 'Pool আগে থেকেই আপডেট আছে');
       } catch (_) {
@@ -1622,6 +1715,7 @@
       savePool();
       document.getElementById('bulkText').value = '';
       renderPoolPreview();
+      renderAutoRanges();
       updateStats();
       showToast(added ? `${added}টি নতুন নম্বর যুক্ত হয়েছে` : 'সব নম্বর আগেই Pool-এ আছে');
     }
@@ -1630,6 +1724,7 @@
       pool = [];
       savePool();
       renderPoolPreview();
+      renderAutoRanges();
       updateStats();
       showToast('Pool খালি করা হয়েছে');
     }
@@ -1654,6 +1749,7 @@
 
     populateCountrySelects();
     renderPoolPreview();
+    renderAutoRanges();
     restoreSession();
   </script>
 </body>
