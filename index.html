@@ -127,26 +127,75 @@
       z-index: 0;
       pointer-events: none;
       overflow: hidden;
-      background:
-        radial-gradient(circle at 12% 18%, rgba(255, 0, 0, 0.92), transparent 52%),
-        radial-gradient(circle at 88% 20%, rgba(255, 230, 0, 0.92), transparent 52%),
-        radial-gradient(circle at 20% 88%, rgba(0, 255, 102, 0.92), transparent 55%),
-        radial-gradient(circle at 85% 85%, rgba(0, 102, 255, 0.95), transparent 55%);
-      background-size: 220% 220%;
-      animation: liveColorFloat 3.2s ease-in-out infinite alternate;
-      filter: blur(18px) saturate(2.4) contrast(1.25);
+      background-size: 200% 200%;
+      animation: liveColorFloat 16s steps(4, end) infinite;
+      filter: blur(16px) saturate(2.55) contrast(1.22);
     }
 
     @keyframes liveColorFloat {
-      0% { background-position: 0% 0%, 100% 0%, 0% 100%, 100% 100%; transform: scale(1); }
-      50% { background-position: 60% 35%, 20% 70%, 80% 25%, 35% 85%; transform: scale(1.06); }
-      100% { background-position: 100% 45%, 10% 20%, 55% 90%, 90% 15%; transform: scale(1.02); }
+      0%, 24% {
+        background:
+          radial-gradient(circle at 12% 18%, rgba(255, 0, 0, 0.96), transparent 54%),
+          radial-gradient(circle at 88% 20%, rgba(255, 220, 0, 0.95), transparent 54%),
+          radial-gradient(circle at 20% 88%, rgba(255, 0, 128, 0.90), transparent 56%),
+          radial-gradient(circle at 85% 85%, rgba(255, 115, 0, 0.92), transparent 56%);
+      }
+      25%, 49% {
+        background:
+          radial-gradient(circle at 15% 22%, rgba(0, 255, 102, 0.96), transparent 54%),
+          radial-gradient(circle at 86% 18%, rgba(0, 229, 255, 0.95), transparent 54%),
+          radial-gradient(circle at 22% 86%, rgba(16, 185, 129, 0.92), transparent 56%),
+          radial-gradient(circle at 84% 88%, rgba(0, 102, 255, 0.94), transparent 56%);
+      }
+      50%, 74% {
+        background:
+          radial-gradient(circle at 14% 20%, rgba(139, 92, 246, 0.96), transparent 54%),
+          radial-gradient(circle at 88% 24%, rgba(255, 0, 102, 0.94), transparent 54%),
+          radial-gradient(circle at 20% 85%, rgba(255, 196, 0, 0.94), transparent 56%),
+          radial-gradient(circle at 86% 84%, rgba(0, 210, 255, 0.92), transparent 56%);
+      }
+      75%, 100% {
+        background:
+          radial-gradient(circle at 18% 18%, rgba(0, 102, 255, 0.96), transparent 54%),
+          radial-gradient(circle at 85% 22%, rgba(255, 230, 0, 0.95), transparent 54%),
+          radial-gradient(circle at 18% 88%, rgba(0, 255, 102, 0.94), transparent 56%),
+          radial-gradient(circle at 88% 85%, rgba(255, 0, 0, 0.94), transparent 56%);
+      }
+    }
+
+    .flower-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .falling-flower {
+      position: absolute;
+      top: -28px;
+      font-size: 13px;
+      opacity: 0.9;
+      animation: flowerFall linear infinite;
+    }
+
+    @keyframes flowerFall {
+      0% {
+        transform: translate3d(0, -28px, 0) rotate(0deg);
+        opacity: 0;
+      }
+      12% { opacity: 0.95; }
+      88% { opacity: 0.9; }
+      100% {
+        transform: translate3d(var(--drift, 36px), 106vh, 0) rotate(360deg);
+        opacity: 0;
+      }
     }
 
     .app { display: none; min-height: 100vh; position: relative; }
     .app > .topbar,
     .app > .marquee,
-    .app > .container { position: relative; z-index: 1; }
+    .app > .container { position: relative; z-index: 2; }
 
     .topbar {
       position: sticky; top: 0; z-index: 30;
@@ -262,6 +311,22 @@
     }
     .toggles { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 14px; font-size: 14px; font-weight: 600; }
 
+    .ref-link-btn {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
     .num-card { border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 10px; background: var(--card); }
     .badge { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; }
     .b-wait { background: #fef3c7; color: #92400e; }
@@ -325,6 +390,7 @@
   <!-- Main App -->
   <div class="app" id="appScreen">
     <div class="live-bg-layer" aria-hidden="true"></div>
+    <div class="flower-layer" id="flowerLayer" aria-hidden="true"></div>
 
     <div class="drawer-backdrop" id="backdrop" onclick="toggleDrawer(false)"></div>
     <aside class="drawer" id="drawer">
@@ -416,7 +482,7 @@
           </div>
 
           <div class="row" style="margin:10px 0">
-            <input type="text" id="referralLinkInput" readonly style="flex:1;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:13px" />
+            <button type="button" class="ref-link-btn" id="referralLinkBtn" onclick="copyReferralLink()" title="ক্লিক করে রেফার লিংক কপি করুন">🔗 রেফার লিংক</button>
             <button class="btn btn-sm" onclick="copyReferralLink()">📋 Copy Link</button>
           </div>
 
@@ -753,6 +819,25 @@
     const seenOtpFingerprints = new Set();
     let fakeSmsFeed = [];
 
+    function initFallingFlowers() {
+      const layer = document.getElementById('flowerLayer');
+      if (!layer || layer.dataset.init) return;
+      layer.dataset.init = '1';
+      const flowers = ['🌸', '🌺', '🌼', '🌷'];
+      for (let i = 0; i < 22; i++) {
+        const el = document.createElement('span');
+        el.className = 'falling-flower';
+        el.textContent = flowers[i % flowers.length];
+        el.style.left = (Math.random() * 100) + '%';
+        el.style.fontSize = (11 + Math.random() * 6) + 'px';
+        el.style.setProperty('--drift', ((Math.random() * 80) - 40) + 'px');
+        const dur = 7 + Math.random() * 7;
+        el.style.animationDuration = dur + 's';
+        el.style.animationDelay = (-Math.random() * dur) + 's';
+        layer.appendChild(el);
+      }
+    }
+
     function esc(str) {
       return String(str ?? '')
         .replace(/&/g, '&amp;')
@@ -978,8 +1063,12 @@
       const card = document.getElementById('referralCard');
       if (!card || !currentUser || currentUser.role === 'admin') { if (card) card.style.display = 'none'; return; }
       card.style.display = 'block';
-      const linkInput = document.getElementById('referralLinkInput');
-      if (linkInput) linkInput.value = buildMyReferralLink();
+      const linkBtn = document.getElementById('referralLinkBtn');
+      const link = buildMyReferralLink();
+      if (linkBtn) {
+        linkBtn.textContent = '🔗 ' + link;
+        linkBtn.title = link;
+      }
       const mine = getReferrals().filter(r => r.referrerEmail === currentUser.email.toLowerCase());
       const paidCount = mine.filter(r => r.bonusPaid).length;
       document.getElementById('refTotalCount').textContent = mine.length;
@@ -1182,6 +1271,7 @@
     }
 
     function enterApp() {
+      initFallingFlowers();
       document.getElementById('authScreen').style.display = 'none';
       document.getElementById('appScreen').style.display = 'block';
       const isAdmin = currentUser.role === 'admin';
@@ -1452,7 +1542,6 @@
       return removePlus ? n : '+' + n;
     }
 
-    // MiahSMS: Allocate Number via POST /api/getnum
     async function allocateNumber() {
       const key = getMiahApiKey();
       if (!key) return showToast('⚠️ অ্যাডমিন প্যানেলে MiahSMS API Key সেট করা নেই');
@@ -1510,7 +1599,6 @@
       return m ? m[0] : null;
     }
 
-    // MiahSMS: Sync Live Ranges via GET /api/liveaccess
     async function syncRangesFromMiahSMS() {
       const key = getMiahApiKey();
       if (!key) return showToast('⚠️ অ্যাডমিন প্যানেলে MiahSMS API Key সেট করা নেই');
@@ -1548,7 +1636,6 @@
       }
     }
 
-    // MiahSMS: Auto Poll GET /api/live-console & GET /api/success-otp-info
     function startGlobalOtpPoller() {
       if (pollTimer) clearInterval(pollTimer);
       pollTimer = setInterval(async () => {
