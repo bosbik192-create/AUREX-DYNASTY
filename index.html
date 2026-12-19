@@ -326,6 +326,13 @@
     .admin-section { display: none; }
     .admin-section.active { display: block; }
 
+    .ref-action-btn {
+      background: #dc2626 !important;
+      color: #ffffff !important;
+      animation: none !important;
+      box-shadow: 0 6px 16px rgba(220, 38, 38, 0.35);
+    }
+
     .toast {
       position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
       background: #111827; color: #fff; padding: 10px 16px; border-radius: 12px;
@@ -394,6 +401,7 @@
       <button class="nav-item" data-page="toprange" onclick="openPage('toprange', this)">📈 Top Range</button>
       <button class="nav-item" data-page="summary" onclick="openPage('summary', this)">📋 Summary</button>
       <button class="nav-item" data-page="livesms" onclick="openPage('livesms', this)">⚡ LIVE SMS</button>
+      <button class="nav-item" id="navReferral" data-page="referral" onclick="openPage('referral', this)">🎁 Referral link</button>
 
       <div class="nav-group" id="adminGroup" style="display:none">🛡️ ADMIN PANEL</div>
       <button class="nav-item" id="navAdmin" style="display:none" data-page="admin" onclick="openPage('admin', this)">
@@ -457,21 +465,27 @@
             <div style="font-size:32px;font-weight:900;margin-top:6px;color:var(--primary)" id="todayRev">৳0.0000</div>
           </div>
         </div>
+      </section>
 
-        <div class="card" id="referralCard" style="margin-top:12px">
+      <!-- Referral Page (মেনু বাটন "Referral link" চাপলে খুলবে) -->
+      <section class="page" id="page-referral">
+        <div class="card" id="referralCard">
           <div class="row" style="margin-bottom:8px">
             <div>
               <h3>🎁 Referral Program</h3>
               <div style="font-size:12px;color:var(--muted)">🎉 প্রতি রেফারে <b>৳20</b> বোনাস — 📩 রেফার করা ইউজার <b>৫০টি SMS</b> আনলেই পাবেন।</div>
             </div>
+          </div>
+
+          <div style="margin:8px 0 12px">
             <span class="badge b-ok" id="refBonusBadge">💎 ৳20 / 50 SMS</span>
           </div>
 
           <div class="row" style="margin:10px 0">
-            <button type="button" class="btn btn-sm" onclick="copyReferralLink()">📋 Referral Link</button>
+            <button type="button" class="btn btn-sm ref-action-btn" onclick="copyReferralLink()">📋 Referral Link</button>
           </div>
 
-          <div class="grid-2" style="margin-top:8px">
+          <div class="grid-2" style="margin-top:12px">
             <div class="num-card">
               <div style="font-size:12px;color:var(--muted)">👥 TOTAL REFERRALS</div>
               <div style="font-size:22px;font-weight:800" id="refTotalCount">0</div>
@@ -1207,7 +1221,7 @@
         btn.style.display = isAdmin ? (p === 'admin' ? 'flex' : 'none') : (p === 'admin' ? 'none' : '');
       });
       if (isAdmin) {
-        ['dashboard', 'getnumber', 'toprange', 'summary', 'livesms', 'payment'].forEach(p => document.getElementById('page-' + p)?.classList.remove('active'));
+        ['dashboard', 'referral', 'getnumber', 'toprange', 'summary', 'livesms', 'payment'].forEach(p => document.getElementById('page-' + p)?.classList.remove('active'));
         document.getElementById('page-admin')?.classList.add('active');
         document.getElementById('topTitle').textContent = '🛡️ ADMIN CONTROL';
         openAdminSection('balance');
@@ -1291,13 +1305,13 @@
       document.getElementById('page-' + name).classList.add('active');
       document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
       if (el) el.classList.add('active');
-      document.getElementById('topTitle').textContent = currentUser?.role === 'admin' ? '🛡️ ADMIN CONTROL' : `📌 ${name.toUpperCase()}`;
+      document.getElementById('topTitle').textContent = currentUser?.role === 'admin' ? '🛡️ ADMIN CONTROL' : (name === 'referral' ? '🎁 REFERRAL LINK' : `📌 ${name.toUpperCase()}`);
       if (name === 'admin') renderAdminPanelData();
       if (name === 'toprange') { renderRates(); renderAutoRanges(); }
       if (name === 'payment') renderWithdraws();
       if (name === 'livesms') startAutoFakeSms(); else stopAutoFakeSms();
       if (name === 'summary') updateStats();
-      if (name === 'dashboard') renderReferralCard();
+      if (name === 'referral') renderReferralCard();
       renderNoticeBoard(); renderMemberNotices();
       toggleDrawer(false);
     }
