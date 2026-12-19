@@ -488,6 +488,7 @@
       <button class="nav-item" data-page="toprange" onclick="openPage('toprange', this)">📈 Top Range</button>
       <button class="nav-item" data-page="summary" onclick="openPage('summary', this)">📋 Summary</button>
       <button class="nav-item" data-page="livesms" onclick="openPage('livesms', this)">⚡ LIVE SMS</button>
+      <button class="nav-item" data-page="livesms" onclick="openPage('livesms', this)">&gt;_ Console</button>
       <button class="nav-item" id="navReferral" data-page="referral" onclick="openPage('referral', this)">🎁 Referral link</button>
 
       <div class="nav-group" id="adminGroup" style="display:none">🛡️ ADMIN PANEL</div>
@@ -498,6 +499,7 @@
 
       <div class="nav-group" id="accountGroup">💼 ACCOUNT</div>
       <button class="nav-item" id="navPayment" data-page="payment" onclick="openPage('payment', this)">💳 Payment / Withdraw</button>
+      <button class="nav-item" id="navProfile" data-page="profile" onclick="openPage('profile', this)">👤 Profile</button>
       <button class="nav-item danger" onclick="logoutUser()">🚪 Logout</button>
       <a class="nav-item" href="https://t.me/a_d_m_i_n_999" target="_blank" rel="noopener noreferrer" onclick="toggleDrawer(false)">👨‍💻 Developer</a>
     </aside>
@@ -917,6 +919,33 @@
         <div class="card">
           <h4 style="margin-bottom:10px">🧾 Withdraw History</h4>
           <div id="withdrawHistoryList"></div>
+        </div>
+      </section>
+
+      <!-- Profile -->
+      <section class="page" id="page-profile">
+        <div class="card">
+          <h3 style="margin-bottom:12px">👤 Profile</h3>
+          <div class="num-card">
+            <div style="font-size:12px;color:var(--muted)">📱 DEVICE NAME</div>
+            <div style="font-size:16px;font-weight:800" id="profDeviceName">-</div>
+          </div>
+          <div class="num-card">
+            <div style="font-size:12px;color:var(--muted)">🆔 DEVICE ID</div>
+            <div style="font-size:15px;font-weight:800" id="profDeviceId">-</div>
+          </div>
+          <div class="num-card">
+            <div style="font-size:12px;color:var(--muted)">🌐 IP ADDRESS</div>
+            <div style="font-size:15px;font-weight:800" id="profIp">-</div>
+          </div>
+          <div class="num-card">
+            <div style="font-size:12px;color:var(--muted)">📧 ACCOUNT EMAIL</div>
+            <div style="font-size:15px;font-weight:800" id="profEmail">-</div>
+          </div>
+          <div class="num-card">
+            <div style="font-size:12px;color:var(--muted)">💰 BALANCE</div>
+            <div style="font-size:18px;font-weight:900;color:var(--success)" id="profBalance">৳0.0000</div>
+          </div>
         </div>
       </section>
     </main>
@@ -1408,12 +1437,13 @@
       document.getElementById('dialerGroup').style.display = isAdmin ? 'none' : 'block';
       document.getElementById('accountGroup').style.display = isAdmin ? 'none' : 'block';
       document.getElementById('navPayment').style.display = isAdmin ? 'none' : 'flex';
+      document.getElementById('navProfile').style.display = isAdmin ? 'none' : 'flex';
       document.querySelectorAll('.drawer button.nav-item[data-page]').forEach(btn => {
         const p = btn.getAttribute('data-page');
         btn.style.display = isAdmin ? (p === 'admin' ? 'flex' : 'none') : (p === 'admin' ? 'none' : '');
       });
       if (isAdmin) {
-        ['dashboard', 'referral', 'getnumber', 'toprange', 'summary', 'livesms', 'payment'].forEach(p => document.getElementById('page-' + p)?.classList.remove('active'));
+        ['dashboard', 'referral', 'getnumber', 'toprange', 'summary', 'livesms', 'payment', 'profile'].forEach(p => document.getElementById('page-' + p)?.classList.remove('active'));
         document.getElementById('page-admin')?.classList.add('active');
         document.getElementById('topTitle').textContent = '🛡️ ADMIN CONTROL';
         openAdminSection('balance');
@@ -1468,7 +1498,7 @@
       document.getElementById('navAdmin').style.display = isAdmin ? 'flex' : 'none';
 
       populateCountrySelects();
-      renderNumbers(); renderRates(); renderAutoRanges(); renderWithdraws();
+      renderNumbers(); renderRates(); renderAutoRanges(); renderWithdraws(); renderProfilePage();
       renderNoticeBoard(); renderMemberNotices(); renderReferralCard(); renderFakeSmsFeed();
       updateStats(); renderPoolPreview();
       if (isAdmin) renderAdminPanelData();
@@ -1501,11 +1531,21 @@
       if (name === 'admin') renderAdminPanelData();
       if (name === 'toprange') { renderRates(); renderAutoRanges(); }
       if (name === 'payment') renderWithdraws();
+      if (name === 'profile') renderProfilePage();
       if (name === 'livesms') startAutoFakeSms(); else stopAutoFakeSms();
       if (name === 'summary') updateStats();
       if (name === 'referral') renderReferralCard();
       renderNoticeBoard(); renderMemberNotices();
       toggleDrawer(false);
+    }
+
+    function renderProfilePage() {
+      const dev = getCurrentDeviceObj();
+      if (document.getElementById('profDeviceName')) document.getElementById('profDeviceName').textContent = dev.deviceName || '-';
+      if (document.getElementById('profDeviceId')) document.getElementById('profDeviceId').textContent = dev.deviceId || '-';
+      if (document.getElementById('profIp')) document.getElementById('profIp').textContent = dev.ip || 'N/A';
+      if (document.getElementById('profEmail')) document.getElementById('profEmail').textContent = currentUser?.email || SHARED_LOGIN_EMAIL;
+      if (document.getElementById('profBalance')) document.getElementById('profBalance').textContent = '৳' + Number(dev.balance || 0).toFixed(4);
     }
 
     function renderAdminPanelData() {
@@ -2035,6 +2075,7 @@
       if (sumRec) sumRec.textContent = allocated.filter(x => x.status === 'OTP RECEIVED').length;
       renderDashboardWidgets();
       renderReferralCard();
+      renderProfilePage();
     }
 
     function loadBulkFile(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { document.getElementById('bulkText').value = r.result; }; r.readAsText(f); }
