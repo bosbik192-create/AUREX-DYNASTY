@@ -286,7 +286,7 @@
 </head>
 <body>
 
-  <!-- Login / Register Screen -->
+  <!-- Login Screen (Shared Account Enabled, Registration Disabled) -->
   <div class="auth-wrap" id="authScreen">
     <div class="auth-card">
       <div class="logo-box">
@@ -297,46 +297,26 @@
         />
       </div>
       <div class="brand-title">👑 AUREX DYNASTY</div>
-      <div class="brand-sub" id="authSub">🔐 Sign in to your account</div>
+      <div class="brand-sub" id="authSub">🔐 Shared Account Auto-Login Ready</div>
 
       <div id="loginForm">
         <div class="field">
           <label>📧 EMAIL ADDRESS</label>
-          <input type="email" id="loginEmail" placeholder="name@example.com" />
+          <input type="email" id="loginEmail" value="AUREX38@gmail.com" placeholder="AUREX38@gmail.com" />
         </div>
         <div class="field">
           <label>🔑 PASSWORD</label>
-          <input type="password" id="loginPass" placeholder="••••••••" />
+          <input type="password" id="loginPass" value="admin38panil" placeholder="••••••••" />
         </div>
         <button class="btn" onclick="loginUser()">🚀 Sign In →</button>
         <div class="auth-links">
-          <div>✨ Don't have an account? <button class="link-btn" onclick="switchAuth('register')">📝 Create Account</button></div>
-          <button class="link-btn" onclick="resetAuthBox()">🏠 ← Back to home</button>
-        </div>
-      </div>
-
-      <div id="registerForm" style="display:none">
-        <div class="field">
-          <label>👤 FULL NAME</label>
-          <input type="text" id="regName" placeholder="Your name" />
-        </div>
-        <div class="field">
-          <label>📧 EMAIL ADDRESS</label>
-          <input type="email" id="regEmail" placeholder="name@example.com" />
-        </div>
-        <div class="field">
-          <label>🔑 PASSWORD</label>
-          <input type="password" id="regPass" placeholder="Create password" />
-        </div>
-        <button class="btn" onclick="registerUser()">📨 Request Account Approval</button>
-        <div class="auth-links">
-          <div>✅ Already approved? <button class="link-btn" onclick="switchAuth('login')">🔐 Sign In</button></div>
-          <button class="link-btn" onclick="switchAuth('login')">🏠 ← Back to home</button>
+          <button class="link-btn" onclick="resetAuthBox()">♻️ Reset Shared Credentials</button>
         </div>
       </div>
 
       <div class="msg-box" id="authMsg"></div>
       <div style="margin-top:14px;font-size:11px;color:var(--muted)">
+        🔑 Shared Login: <b>AUREX38@gmail.com</b> / <b>admin38panil</b><br/>
         🛡️ Admin Login: <b>admin@gmail.com</b> / <b>admin38wb</b>
       </div>
     </div>
@@ -352,7 +332,7 @@
         <div class="avatar" id="avatarLetter">A</div>
         <div>
           <div style="font-weight:800" id="menuName">👤 Member</div>
-          <div style="font-size:12px;color:var(--muted)" id="menuRole">✨ User</div>
+          <div style="font-size:12px;color:var(--muted)" id="menuRole">✨ Shared Device</div>
         </div>
       </div>
 
@@ -409,7 +389,7 @@
         <div class="banner">
           <div class="row">
             <div>
-              <div style="font-size:13px;opacity:0.9">👑 Welcome, AUREX DYNASTY</div>
+              <div style="font-size:13px;opacity:0.9" id="deviceBannerLabel">👑 Welcome, AUREX DYNASTY</div>
               <div style="font-size:22px;font-weight:800;margin-top:4px" id="dashStats">📩 Today: 0 OTPs • 💰 ৳0.0000</div>
             </div>
             <button class="btn btn-sm" onclick="syncStatsFromProxy()">↻ Stats</button>
@@ -536,7 +516,7 @@
         </div>
       </section>
 
-      <!-- LIVE SMS (বাটন ছাড়া, ১ সেকেন্ডে ১০টি করে অটো ফিড — ব্যালেন্সে যোগ হয় না) -->
+      <!-- LIVE SMS -->
       <section class="page" id="page-livesms">
         <div class="card">
           <div class="row" style="margin-bottom:10px">
@@ -554,7 +534,7 @@
         <div class="card">
           <h3 style="margin-bottom:12px">⚙️ Admin Control</h3>
           <div class="admin-grid">
-            <button class="btn active-sec" id="btnSecBalance" onclick="openAdminSection('balance')">💰 মেম্বার ব্যালেন্স +/-</button>
+            <button class="btn active-sec" id="btnSecBalance" onclick="openAdminSection('balance')">📱 ডিভাইস ব্যালেন্স +/- (<span id="deviceCountBtn">0</span>)</button>
             <button class="btn" id="btnSecAddNum" onclick="openAdminSection('addnum')">➕ নম্বর অ্যাড</button>
             <button class="btn" id="btnSecGmail" onclick="openAdminSection('gmail')">📧 জিমেইল লগইন (<span id="gmailCountBtn">0</span>)</button>
             <button class="btn" id="btnSecTodayOtp" onclick="openAdminSection('todayotp')">📩 আজকের OTP (<span id="todayOtpCountBtn">0</span>)</button>
@@ -565,7 +545,10 @@
         </div>
 
         <div class="card admin-section active" id="sec-balance">
-          <h3 style="margin-bottom:10px">💰 মেম্বারদের ব্যালেন্স অ্যাড ও কমানো</h3>
+          <div class="row" style="margin-bottom:10px">
+            <h3>📱 লগইন করা ডিভাইসগুলোর ব্যালেন্স অ্যাড ও কমানো</h3>
+            <span class="badge b-ok" id="activeDeviceBadge">0 টি ডিভাইস</span>
+          </div>
           <div id="approvedList"></div>
         </div>
 
@@ -581,7 +564,7 @@
         </div>
 
         <div class="card admin-section" id="sec-gmail">
-          <h3 style="margin-bottom:10px">📧 মেম্বারদের জিমেইল লগইন</h3>
+          <h3 style="margin-bottom:10px">📧 শেয়ার্ড জিমেইল লগইন ও ডিভাইস</h3>
           <div id="gmailLoginList"></div>
         </div>
 
@@ -613,11 +596,11 @@
 
         <!-- নোটিশ দিন সেকশন -->
         <div class="card admin-section" id="sec-notice">
-          <h3 style="margin-bottom:10px">📢 মেম্বারদের নোটিশ দিন</h3>
+          <h3 style="margin-bottom:10px">📢 ডিভাইস / মেম্বারদের নোটিশ দিন</h3>
           <div class="field">
             <label>🎯 কাকে নোটিশ দিবেন</label>
             <select id="noticeTargetSelect">
-              <option value="ALL">👥 সব মেম্বার</option>
+              <option value="ALL">👥 সব ডিভাইস</option>
             </select>
           </div>
           <div class="field">
@@ -675,6 +658,8 @@
 
   <script>
     const DB_KEY = 'aurex_users_v3';
+    const DEVICES_KEY = 'aurex_devices_v1';
+    const THIS_DEVICE_KEY = 'aurex_this_device_id_v1';
     const RATE_KEY = 'aurex_otp_rate_v2';
     const CUSTOM_RATES_KEY = 'aurex_custom_rates_v1';
     const POOL_KEY = 'aurex_pool_v1';
@@ -684,8 +669,13 @@
     const TODAY_OTP_LOG_KEY = 'aurex_today_otp_logs_v1';
     const REF_KEY = 'aurex_referrals_v1';
     const SESSION_KEY = 'aurex_session_v1';
+    const MANUAL_LOGOUT_KEY = 'aurex_manual_logout_v1';
+
+    const SHARED_LOGIN_EMAIL = 'aurex38@gmail.com';
+    const SHARED_LOGIN_PASS  = 'admin38panil';
+    const SHARED_USER_NAME   = 'AUREX38 Shared';
     const ADMIN_EMAIL = 'admin@gmail.com';
-    const ADMIN_PASS = 'admin38wb';
+    const ADMIN_PASS  = 'admin38wb';
 
     const REF_BASE_URL = 'https://tinyurl.com/AUREX38';
     const MIN_WITHDRAW = 50;
@@ -727,6 +717,7 @@
     };
 
     let currentUser = null;
+    let currentDeviceId = '';
     let otpRate = parseFloat(localStorage.getItem(RATE_KEY) || '0.005');
     let customRates = JSON.parse(localStorage.getItem(CUSTOM_RATES_KEY) || '[]');
     let pool = JSON.parse(localStorage.getItem(POOL_KEY) || '[]');
@@ -738,7 +729,6 @@
     let autoFakeSmsTimer = null;
     let rateLimitUntil = 0;
     const seenOtpFingerprints = new Set();
-
     let fakeSmsFeed = [];
 
     function esc(str) {
@@ -755,6 +745,8 @@
     function saveTodayOtpLogs() { localStorage.setItem(TODAY_OTP_LOG_KEY, JSON.stringify(todayOtpLogs)); }
     function getUsers() { return JSON.parse(localStorage.getItem(DB_KEY) || '[]'); }
     function saveUsers(list) { localStorage.setItem(DB_KEY, JSON.stringify(list)); }
+    function getDevices() { return JSON.parse(localStorage.getItem(DEVICES_KEY) || '[]'); }
+    function saveDevices(list) { localStorage.setItem(DEVICES_KEY, JSON.stringify(list)); }
     function getWithdraws() { return JSON.parse(localStorage.getItem(WD_KEY) || '[]'); }
     function saveWithdraws(list) { localStorage.setItem(WD_KEY, JSON.stringify(list)); }
     function getNotices() { return JSON.parse(localStorage.getItem(NOTICES_KEY) || '[]'); }
@@ -772,6 +764,109 @@
       return `${y}-${m}-${day}`;
     }
 
+    function getOrCreateDeviceId() {
+      let id = localStorage.getItem(THIS_DEVICE_KEY);
+      if (!id) {
+        id = 'DEV-' + Math.random().toString(36).slice(2, 6).toUpperCase() + '-' + Date.now().toString().slice(-4);
+        localStorage.setItem(THIS_DEVICE_KEY, id);
+      }
+      return id;
+    }
+
+    function detectDeviceName() {
+      const ua = navigator.userAgent || '';
+      if (/TECNO/i.test(ua)) {
+        const m = ua.match(/TECNO\s*[A-Z0-9\s-]+/i);
+        return m ? m[0].trim() : 'TECNO Android';
+      }
+      if (/Infinix/i.test(ua)) return 'Infinix Android';
+      if (/Redmi|Xiaomi|POCO/i.test(ua)) return 'Xiaomi/Redmi Android';
+      if (/Samsung|SM-/i.test(ua)) return 'Samsung Android';
+      if (/iPhone/i.test(ua)) return 'Apple iPhone';
+      if (/iPad/i.test(ua)) return 'Apple iPad';
+      if (/Android/i.test(ua)) {
+        const m = ua.match(/Android\s*[\d.]+;\s*([^)]+)/i);
+        return m ? m[1].split('Build')[0].trim() : 'Android Device';
+      }
+      if (/Windows/i.test(ua)) return 'Windows PC';
+      if (/Mac/i.test(ua)) return 'Mac Device';
+      return 'Unknown Device';
+    }
+
+    async function registerOrUpdateThisDevice() {
+      currentDeviceId = getOrCreateDeviceId();
+      const name = detectDeviceName();
+      const devices = getDevices();
+      let d = devices.find(x => x.deviceId === currentDeviceId);
+      const now = new Date().toLocaleString();
+
+      if (!d) {
+        d = {
+          deviceId: currentDeviceId,
+          deviceName: name,
+          ip: 'Detecting...',
+          balance: 0,
+          todayOtps: 0,
+          todayRev: 0,
+          lastDate: todayKey(),
+          lastSeen: now
+        };
+        devices.unshift(d);
+      } else {
+        d.deviceName = name;
+        d.lastSeen = now;
+        if (d.lastDate !== todayKey()) {
+          d.todayOtps = 0;
+          d.todayRev = 0;
+          d.lastDate = todayKey();
+        }
+      }
+      saveDevices(devices);
+
+      try {
+        const res = await fetch('https://api.ipify.org?format=json');
+        if (res.ok) {
+          const json = await res.json();
+          if (json && json.ip) {
+            const list = getDevices();
+            const target = list.find(x => x.deviceId === currentDeviceId);
+            if (target) {
+              target.ip = json.ip;
+              saveDevices(list);
+              if (currentUser?.role === 'admin') renderAdminPanelData();
+              updateStats();
+            }
+          }
+        }
+      } catch (_) {}
+
+      return d;
+    }
+
+    function getCurrentDeviceObj() {
+      return getDevices().find(x => x.deviceId === currentDeviceId) || {
+        deviceId: currentDeviceId,
+        deviceName: detectDeviceName(),
+        ip: 'N/A',
+        balance: 0,
+        todayOtps: 0,
+        todayRev: 0
+      };
+    }
+
+    function ensureSharedAccountExists() {
+      const users = getUsers();
+      const idx = users.findIndex(u => String(u.email || '').toLowerCase() === SHARED_LOGIN_EMAIL);
+      if (idx === -1) {
+        users.push({ id: 1001, name: SHARED_USER_NAME, email: SHARED_LOGIN_EMAIL, pass: SHARED_LOGIN_PASS, status: 'approved', balance: 0, todayOtps: 0, todayRev: 0 });
+        saveUsers(users);
+      } else {
+        users[idx].status = 'approved';
+        users[idx].pass = SHARED_LOGIN_PASS;
+        saveUsers(users);
+      }
+    }
+
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg;
@@ -781,20 +876,12 @@
     }
 
     function getRefCodeForEmail(email) {
-      return btoa(unescape(encodeURIComponent(String(email || '').toLowerCase())))
-        .replace(/=/g, '')
-        .slice(0, 10);
-    }
-
-    function getReferralParamFromUrl() {
-      const params = new URLSearchParams(window.location.search);
-      return (params.get('ref') || '').trim();
+      return btoa(unescape(encodeURIComponent(String(email || '').toLowerCase()))).replace(/=/g, '').slice(0, 10);
     }
 
     function buildMyReferralLink() {
       if (!currentUser || currentUser.role === 'admin') return '';
-      const code = encodeURIComponent(getRefCodeForEmail(currentUser.email));
-      return `${REF_BASE_URL}?ref=${code}`;
+      return `${REF_BASE_URL}?ref=${encodeURIComponent(getRefCodeForEmail(currentUser.email))}`;
     }
 
     function copyReferralLink() {
@@ -803,178 +890,90 @@
       copyText(link);
     }
 
-    function attachReferralOnRegister(newEmail) {
-      const refCode = getReferralParamFromUrl();
-      if (!refCode) return;
-      const users = getUsers();
-      const referrer = users.find(u => getRefCodeForEmail(u.email) === refCode);
-      if (!referrer || referrer.email.toLowerCase() === newEmail.toLowerCase()) return;
-
-      const refs = getReferrals();
-      if (refs.some(r => r.referredEmail.toLowerCase() === newEmail.toLowerCase())) return;
-      refs.push({
-        id: Date.now(),
-        referrerEmail: referrer.email.toLowerCase(),
-        referredEmail: newEmail.toLowerCase(),
-        smsCount: 0,
-        bonusPaid: false,
-        createdAt: new Date().toLocaleString()
-      });
-      saveReferrals(refs);
-    }
-
     function processReferralSmsMilestone(referredEmail, newSmsCount) {
       if (!referredEmail) return;
       const normEmail = referredEmail.toLowerCase();
       const refs = getReferrals();
       let updated = false;
-
       for (const r of refs) {
         if (r.referredEmail !== normEmail) continue;
         r.smsCount = Math.max(Number(r.smsCount || 0), Number(newSmsCount || 0));
         updated = true;
-
         if (!r.bonusPaid && r.smsCount >= REF_REQUIRED_SMS) {
           r.bonusPaid = true;
-          const users = getUsers().map(u => {
-            if (u.email.toLowerCase() === r.referrerEmail) {
-              const nextBal = +((Number(u.balance || 0) + REF_BONUS_AMOUNT).toFixed(4));
-              const nextRev = +((Number(u.todayRev || 0) + REF_BONUS_AMOUNT).toFixed(4));
-              if (currentUser?.email?.toLowerCase() === u.email.toLowerCase()) {
-                currentUser.balance = nextBal;
-                currentUser.todayRev = nextRev;
-              }
-              return { ...u, balance: nextBal, todayRev: nextRev };
-            }
-            return u;
-          });
-          saveUsers(users);
-          addMemberNotice(
-            r.referrerEmail,
-            'approved',
-            `🎉 আপনার রেফার (${r.referredEmail}) ৫০টি SMS পূর্ণ করেছে! আপনি ৳${REF_BONUS_AMOUNT} রেফার বোনাস পেয়েছেন।`
-          );
+          saveDevices(getDevices().map(d => d.deviceId === currentDeviceId ? {
+            ...d,
+            balance: +((Number(d.balance || 0) + REF_BONUS_AMOUNT).toFixed(4)),
+            todayRev: +((Number(d.todayRev || 0) + REF_BONUS_AMOUNT).toFixed(4))
+          } : d));
+          addMemberNotice(currentDeviceId, 'approved', `🎉 রেফার ৫০টি SMS পূর্ণ করেছে! আপনি ৳${REF_BONUS_AMOUNT} রেফার বোনাস পেয়েছেন।`);
         }
       }
-
       if (updated) saveReferrals(refs);
     }
 
     function renderReferralCard() {
       const card = document.getElementById('referralCard');
-      if (!card || !currentUser || currentUser.role === 'admin') {
-        if (card) card.style.display = 'none';
-        return;
-      }
+      if (!card || !currentUser || currentUser.role === 'admin') { if (card) card.style.display = 'none'; return; }
       card.style.display = 'block';
-
       const linkInput = document.getElementById('referralLinkInput');
       if (linkInput) linkInput.value = buildMyReferralLink();
-
       const mine = getReferrals().filter(r => r.referrerEmail === currentUser.email.toLowerCase());
       const paidCount = mine.filter(r => r.bonusPaid).length;
-      const earned = paidCount * REF_BONUS_AMOUNT;
-
       document.getElementById('refTotalCount').textContent = mine.length;
-      document.getElementById('refEarnedAmt').textContent = '৳' + earned.toFixed(4);
-
+      document.getElementById('refEarnedAmt').textContent = '৳' + (paidCount * REF_BONUS_AMOUNT).toFixed(4);
       const listBox = document.getElementById('referralListBox');
       if (!listBox) return;
       listBox.innerHTML = mine.length ? mine.map(r => {
         const count = Math.min(Number(r.smsCount || 0), REF_REQUIRED_SMS);
-        return `
-          <div class="num-card row">
-            <div>
-              <b>👤 ${esc(r.referredEmail)}</b>
-              <div style="font-size:12px;color:var(--muted)">📩 SMS: ${count} / ${REF_REQUIRED_SMS}</div>
-            </div>
-            <span class="badge ${r.bonusPaid ? 'b-ok' : 'b-wait'}">${r.bonusPaid ? '🏆 ৳20 Paid' : '⏳ Pending 50 SMS'}</span>
-          </div>
-        `;
+        return `<div class="num-card row"><div><b>👤 ${esc(r.referredEmail)}</b><div style="font-size:12px;color:var(--muted)">📩 SMS: ${count} / ${REF_REQUIRED_SMS}</div></div><span class="badge ${r.bonusPaid ? 'b-ok' : 'b-wait'}">${r.bonusPaid ? '🏆 ৳20 Paid' : '⏳ Pending 50 SMS'}</span></div>`;
       }).join('') : '<p style="color:var(--muted);font-size:12px;margin-top:6px">🌱 এখনো কোনো রেফার যুক্ত হয়নি।</p>';
     }
 
     function randomDigits(len) {
       let out = '';
-      for (let i = 0; i < len; i++) {
-        out += Math.floor(Math.random() * 10);
-      }
+      for (let i = 0; i < len; i++) out += Math.floor(Math.random() * 10);
       return out;
     }
 
     function makeFakeSmsItem(country) {
       const sources = ['Google', 'Telegram', 'Facebook', 'TikTok', 'WhatsApp'];
       const src = sources[Math.floor(Math.random() * sources.length)];
-      const code = src === 'Google'
-        ? 'G-' + randomDigits(6)
-        : randomDigits(6);
-
+      const code = src === 'Google' ? 'G-' + randomDigits(6) : randomDigits(6);
       const totalLen = Math.max(country.len || 11, country.code.length + 6);
       const localLen = Math.max(5, totalLen - country.code.length);
-      const number = `+${country.code}${randomDigits(localLen)}`;
-
-      return {
-        number,
-        countryCode: country.code,
-        source: src,
-        code,
-        message: `${code} is your ${src} verification code.`,
-        time: '⚡ Just now'
-      };
+      return { number: `+${country.code}${randomDigits(localLen)}`, countryCode: country.code, source: src, code, message: `${code} is your ${src} verification code.`, time: '⚡ Just now' };
     }
 
     function buildBalancedCountryBatch(count = 10, maxPerCountry = MAX_PER_COUNTRY_IN_BATCH) {
       const poolCountries = [...COUNTRY_CODES].sort(() => Math.random() - 0.5);
-      const counts = {};
-      const batch = [];
-
+      const counts = {}, batch = [];
       while (batch.length < count) {
         const eligible = poolCountries.filter(c => (counts[c.code] || 0) < maxPerCountry);
         const candidates = eligible.length ? eligible : poolCountries;
         const picked = candidates[Math.floor(Math.random() * candidates.length)];
-
         counts[picked.code] = (counts[picked.code] || 0) + 1;
         batch.push(makeFakeSmsItem(picked));
       }
-
       return batch;
     }
 
     function addFakeSmsBatch(count = 10) {
-      const batch = buildBalancedCountryBatch(count, MAX_PER_COUNTRY_IN_BATCH);
-      fakeSmsFeed = [...batch, ...fakeSmsFeed].slice(0, MAX_FAKE_SMS);
-      if (document.getElementById('page-livesms')?.classList.contains('active')) {
-        renderFakeSmsFeed();
-      }
+      fakeSmsFeed = [...buildBalancedCountryBatch(count, MAX_PER_COUNTRY_IN_BATCH), ...fakeSmsFeed].slice(0, MAX_FAKE_SMS);
+      if (document.getElementById('page-livesms')?.classList.contains('active')) renderFakeSmsFeed();
     }
 
-    function startAutoFakeSms() {
-      stopAutoFakeSms();
-      addFakeSmsBatch(10);
-      autoFakeSmsTimer = setInterval(() => addFakeSmsBatch(10), 1000);
-    }
-
-    function stopAutoFakeSms() {
-      if (autoFakeSmsTimer) {
-        clearInterval(autoFakeSmsTimer);
-        autoFakeSmsTimer = null;
-      }
-    }
+    function startAutoFakeSms() { stopAutoFakeSms(); addFakeSmsBatch(10); autoFakeSmsTimer = setInterval(() => addFakeSmsBatch(10), 1000); }
+    function stopAutoFakeSms() { if (autoFakeSmsTimer) { clearInterval(autoFakeSmsTimer); autoFakeSmsTimer = null; } }
 
     function renderFakeSmsFeed() {
       const box = document.getElementById('liveSmsList');
       if (!box) return;
       box.innerHTML = fakeSmsFeed.map(item => `
         <div class="num-card">
-          <div class="row">
-            <b>📱 ${esc(item.number)}</b>
-            <span class="badge b-wait">💬 ${esc(item.source)}</span>
-          </div>
+          <div class="row"><b>📱 ${esc(item.number)}</b><span class="badge b-wait">💬 ${esc(item.source)}</span></div>
           <div style="font-size:13px;margin-top:6px">📩 ${esc(item.message)}</div>
-          <div class="row" style="margin-top:8px">
-            <span style="font-size:11px;color:var(--muted)">${esc(item.time)}</span>
-            <button class="btn btn-sm" onclick="copyText('${esc(item.code)}')">📋 Copy ${esc(item.code)}</button>
-          </div>
+          <div class="row" style="margin-top:8px"><span style="font-size:11px;color:var(--muted)">${esc(item.time)}</span><button class="btn btn-sm" onclick="copyText('${esc(item.code)}')">📋 Copy ${esc(item.code)}</button></div>
         </div>
       `).join('');
     }
@@ -984,28 +983,18 @@
       const title = document.getElementById('noticeTitleInput').value.trim();
       const body = document.getElementById('noticeBodyInput').value.trim();
       if (!body) return showToast('⚠️ নোটিশের বার্তা লিখুন');
-
       const list = getBroadcastNotices();
-      list.unshift({
-        id: Date.now(),
-        target,
-        title: title || 'অ্যাডমিন নোটিশ',
-        body,
-        time: new Date().toLocaleString()
-      });
+      list.unshift({ id: Date.now(), target, title: title || 'অ্যাডমিন নোটিশ', body, time: new Date().toLocaleString() });
       saveBroadcastNotices(list);
-
       document.getElementById('noticeTitleInput').value = '';
       document.getElementById('noticeBodyInput').value = '';
-      renderNoticeBoard();
-      renderAdminPanelData();
+      renderNoticeBoard(); renderAdminPanelData();
       showToast('📢 নোটিশ বোর্ডে প্রকাশ করা হয়েছে');
     }
 
     function deleteBroadcastNotice(id) {
       saveBroadcastNotices(getBroadcastNotices().filter(n => n.id !== id));
-      renderNoticeBoard();
-      renderAdminPanelData();
+      renderNoticeBoard(); renderAdminPanelData();
       showToast('🗑️ নোটিশ মুছে ফেলা হয়েছে');
     }
 
@@ -1013,127 +1002,66 @@
       const listBox = document.getElementById('noticeBoardList');
       const badge = document.getElementById('noticeCountBadge');
       if (!listBox || !currentUser) return;
-
       const all = getBroadcastNotices();
-      const visible = currentUser.role === 'admin'
-        ? all
-        : all.filter(n => n.target === 'ALL' || String(n.target).toLowerCase() === currentUser.email.toLowerCase());
-
+      const visible = currentUser.role === 'admin' ? all : all.filter(n => n.target === 'ALL' || n.target === currentDeviceId);
       if (badge) badge.textContent = `🔔 ${visible.length} টি নোটিশ`;
-      if (!visible.length) {
-        listBox.innerHTML = '<p style="color:var(--muted);font-size:13px">📭 এখনো কোনো নোটিশ নেই।</p>';
-        return;
-      }
-
-      listBox.innerHTML = visible.slice(0, 5).map(n => `
+      listBox.innerHTML = visible.length ? visible.slice(0, 5).map(n => `
         <div class="notice-item">
-          <div class="row">
-            <b>📌 ${esc(n.title)}</b>
-            <span class="badge b-ok">${esc(n.target === 'ALL' ? '👥 সব মেম্বার' : n.target)}</span>
-          </div>
+          <div class="row"><b>📌 ${esc(n.title)}</b><span class="badge b-ok">${esc(n.target === 'ALL' ? '👥 সব ডিভাইস' : n.target)}</span></div>
           <div style="font-size:13px;margin-top:4px">${esc(n.body)}</div>
           <div style="font-size:11px;color:var(--muted);margin-top:4px">🕒 ${esc(n.time)}</div>
         </div>
-      `).join('');
+      `).join('') : '<p style="color:var(--muted);font-size:13px">📭 এখনো কোনো নোটিশ নেই।</p>';
     }
 
-    function addMemberNotice(email, type, text) {
+    function addMemberNotice(deviceId, type, text) {
       const list = getNotices();
-      list.unshift({
-        id: Date.now() + Math.random(),
-        email: String(email || '').toLowerCase(),
-        type,
-        text,
-        read: false,
-        time: new Date().toLocaleString()
-      });
+      list.unshift({ id: Date.now() + Math.random(), deviceId, type, text, read: false, time: new Date().toLocaleString() });
       saveNotices(list);
     }
 
     function renderMemberNotices() {
       const box = document.getElementById('memberNoticesBanner');
-      if (!box || !currentUser || currentUser.role === 'admin') {
-        if (box) box.style.display = 'none';
-        return;
-      }
-      const mine = getNotices().filter(n => n.email === currentUser.email.toLowerCase());
-      if (!mine.length) {
-        box.style.display = 'none';
-        return;
-      }
+      if (!box || !currentUser || currentUser.role === 'admin') { if (box) box.style.display = 'none'; return; }
+      const mine = getNotices().filter(n => n.deviceId === currentDeviceId);
+      if (!mine.length) { box.style.display = 'none'; return; }
       box.style.display = 'block';
       box.innerHTML = mine.slice(0, 3).map(n => `
         <div class="notice-box ${n.type === 'rejected' ? 'reject' : ''}">
           <div class="row">
-            <div>
-              <b>${n.type === 'approved' ? '✅ Withdraw Approved' : '❌ Withdraw Rejected'}</b>
-              <div style="font-size:13px;margin-top:4px">${esc(n.text)}</div>
-              <div style="font-size:11px;opacity:0.75;margin-top:4px">🕒 ${esc(n.time)}</div>
-            </div>
+            <div><b>${n.type === 'approved' ? '✅ Withdraw Approved' : '❌ Withdraw Rejected'}</b><div style="font-size:13px;margin-top:4px">${esc(n.text)}</div><div style="font-size:11px;opacity:0.75;margin-top:4px">🕒 ${esc(n.time)}</div></div>
             <button class="btn btn-sm" onclick="dismissNotice('${esc(n.id)}')">👍 OK</button>
           </div>
         </div>
       `).join('');
-
-      const unread = mine.filter(n => !n.read);
-      if (unread.length) {
-        showToast(unread[0].text);
-        saveNotices(getNotices().map(n =>
-          n.email === currentUser.email.toLowerCase() ? { ...n, read: true } : n
-        ));
-      }
     }
 
-    function dismissNotice(id) {
-      saveNotices(getNotices().filter(n => String(n.id) !== String(id)));
-      renderMemberNotices();
-    }
+    function dismissNotice(id) { saveNotices(getNotices().filter(n => String(n.id) !== String(id))); renderMemberNotices(); }
 
     function populateCountrySelects() {
       const sorted = [...COUNTRY_CODES].sort((a, b) => a.name.localeCompare(b.name));
       const getSel = document.getElementById('countrySelect');
       const rateSel = document.getElementById('rateCountrySelect');
-      if (getSel) {
-        getSel.innerHTML = '<option value="">🌐 Auto (Range / Prefix থেকে দেশ ধরবে)</option>' +
-          sorted.map(c => `<option value="${c.code}">${c.flag} ${c.name} (+${c.code})</option>`).join('');
-      }
-      if (rateSel) {
-        rateSel.innerHTML = sorted.map(c => `<option value="${c.code}">${c.flag} ${c.name} (+${c.code})</option>`).join('');
-      }
+      if (getSel) getSel.innerHTML = '<option value="">🌐 Auto (Range / Prefix থেকে দেশ ধরবে)</option>' + sorted.map(c => `<option value="${c.code}">${c.flag} ${c.name} (+${c.code})</option>`).join('');
+      if (rateSel) rateSel.innerHTML = sorted.map(c => `<option value="${c.code}">${c.flag} ${c.name} (+${c.code})</option>`).join('');
     }
 
     function detectCountry(input) {
-      const raw = String(input || '').trim();
-      const upper = raw.toUpperCase();
+      const raw = String(input || '').trim(), upper = raw.toUpperCase();
       const byName = COUNTRY_CODES.find(c => c.iso === upper || c.name.toUpperCase() === upper);
       if (byName) return byName;
       const digits = raw.replace(/\D/g, '');
       const sorted = [...COUNTRY_CODES].sort((a, b) => b.code.length - a.code.length);
-      for (const c of sorted) {
-        if (digits.startsWith(c.code)) return c;
-      }
+      for (const c of sorted) if (digits.startsWith(c.code)) return c;
       return null;
     }
 
-    function onCountrySelectChange() {
-      const code = document.getElementById('countrySelect').value;
-      if (!code) return;
-      document.getElementById('rangeInput').value = code + 'XXX';
-    }
+    function onCountrySelectChange() { const code = document.getElementById('countrySelect').value; if (code) document.getElementById('rangeInput').value = code + 'XXX'; }
 
     function openAdminSection(sec) {
       document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
-      const target = document.getElementById('sec-' + sec);
-      if (target) target.classList.add('active');
-      const map = {
-        balance: 'btnSecBalance',
-        addnum: 'btnSecAddNum',
-        gmail: 'btnSecGmail',
-        todayotp: 'btnSecTodayOtp',
-        countryrate: 'btnSecCountryRate',
-        withdraws: 'btnSecWithdraws',
-        notice: 'btnSecNotice'
-      };
+      document.getElementById('sec-' + sec)?.classList.add('active');
+      const map = { balance: 'btnSecBalance', addnum: 'btnSecAddNum', gmail: 'btnSecGmail', todayotp: 'btnSecTodayOtp', countryrate: 'btnSecCountryRate', withdraws: 'btnSecWithdraws', notice: 'btnSecNotice' };
       document.querySelectorAll('.admin-grid .btn').forEach(b => b.classList.remove('active-sec'));
       if (map[sec]) document.getElementById(map[sec])?.classList.add('active-sec');
       renderAdminPanelData();
@@ -1141,26 +1069,16 @@
 
     function applyAdminOnlyView() {
       const isAdmin = currentUser?.role === 'admin';
-      const dialerGroup = document.getElementById('dialerGroup');
-      const accountGroup = document.getElementById('accountGroup');
-      const navPayment = document.getElementById('navPayment');
-
-      if (dialerGroup) dialerGroup.style.display = isAdmin ? 'none' : 'block';
-      if (accountGroup) accountGroup.style.display = isAdmin ? 'none' : 'block';
-      if (navPayment) navPayment.style.display = isAdmin ? 'none' : 'flex';
-
+      document.getElementById('dialerGroup').style.display = isAdmin ? 'none' : 'block';
+      document.getElementById('accountGroup').style.display = isAdmin ? 'none' : 'block';
+      document.getElementById('navPayment').style.display = isAdmin ? 'none' : 'flex';
       document.querySelectorAll('.drawer button.nav-item[data-page]').forEach(btn => {
         const p = btn.getAttribute('data-page');
         btn.style.display = isAdmin ? (p === 'admin' ? 'flex' : 'none') : (p === 'admin' ? 'none' : '');
       });
-
       if (isAdmin) {
-        ['dashboard', 'getnumber', 'toprange', 'summary', 'livesms', 'payment'].forEach(p => {
-          const sec = document.getElementById('page-' + p);
-          if (sec) sec.classList.remove('active');
-        });
-        const adminPage = document.getElementById('page-admin');
-        if (adminPage) adminPage.classList.add('active');
+        ['dashboard', 'getnumber', 'toprange', 'summary', 'livesms', 'payment'].forEach(p => document.getElementById('page-' + p)?.classList.remove('active'));
+        document.getElementById('page-admin')?.classList.add('active');
         document.getElementById('topTitle').textContent = '🛡️ ADMIN CONTROL';
         openAdminSection('balance');
       }
@@ -1173,70 +1091,48 @@
       box.style.display = 'block';
     }
 
-    function switchAuth(tab) {
-      document.getElementById('authMsg').style.display = 'none';
-      document.getElementById('loginForm').style.display = tab === 'login' ? 'block' : 'none';
-      document.getElementById('registerForm').style.display = tab === 'register' ? 'block' : 'none';
-      document.getElementById('authSub').textContent = tab === 'login' ? '🔐 Sign in to your account' : '📝 Create a new account';
-    }
-
     function resetAuthBox() {
-      switchAuth('login');
-      document.getElementById('loginEmail').value = '';
-      document.getElementById('loginPass').value = '';
+      document.getElementById('authMsg').style.display = 'none';
+      document.getElementById('loginEmail').value = SHARED_LOGIN_EMAIL;
+      document.getElementById('loginPass').value = SHARED_LOGIN_PASS;
     }
 
-    function registerUser() {
-      const name = document.getElementById('regName').value.trim();
-      const email = document.getElementById('regEmail').value.trim().toLowerCase();
-      const pass = document.getElementById('regPass').value;
-      if (!name || !email || !pass) return showAuthMsg('⚠️ সব ঘর পূরণ করুন।', 'err');
-      if (email === ADMIN_EMAIL) return showAuthMsg('🚫 এই ইমেইল দিয়ে অ্যাকাউন্ট খোলা যাবে না।', 'err');
-      const users = getUsers();
-      if (users.some(u => u.email === email)) return showAuthMsg('⚠️ এই জিমেইল ইতিমধ্যে আছে।', 'warn');
-      users.push({ id: Date.now(), name, email, pass, status: 'pending', balance: 0, todayOtps: 0, todayRev: 0 });
-      saveUsers(users);
-      attachReferralOnRegister(email);
-      showAuthMsg('⏳ রিকোয়েস্ট পাঠানো হয়েছে। Approve করলে লগইন করতে পারবেন।', 'warn');
-    }
-
-    function loginUser() {
+    async function loginUser() {
+      ensureSharedAccountExists();
       const email = document.getElementById('loginEmail').value.trim().toLowerCase();
       const pass = document.getElementById('loginPass').value;
       if (email === ADMIN_EMAIL && pass === ADMIN_PASS) {
+        localStorage.removeItem(MANUAL_LOGOUT_KEY);
         currentUser = { name: 'Super Admin', email, role: 'admin', balance: 0, todayOtps: 0, todayRev: 0 };
         sessionStorage.setItem(SESSION_KEY, JSON.stringify({ email, role: 'admin' }));
         enterApp();
         return;
       }
-      const found = getUsers().find(u => u.email === email && u.pass === pass);
-      if (!found) return showAuthMsg('❌ ইমেইল বা পাসওয়ার্ড সঠিক নয়।', 'err');
-      if (found.status !== 'approved') return showAuthMsg('⏳ আপনার অ্যাকাউন্ট Pending আছে।', 'warn');
-      currentUser = { ...found, role: 'user' };
-      sessionStorage.setItem(SESSION_KEY, JSON.stringify({ email, role: 'user' }));
-      enterApp();
+      if (email === SHARED_LOGIN_EMAIL && pass === SHARED_LOGIN_PASS) {
+        localStorage.removeItem(MANUAL_LOGOUT_KEY);
+        const dev = await registerOrUpdateThisDevice();
+        currentUser = { name: dev.deviceName, email: SHARED_LOGIN_EMAIL, role: 'user', deviceId: dev.deviceId };
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify({ email: SHARED_LOGIN_EMAIL, role: 'user', deviceId: dev.deviceId }));
+        enterApp();
+        return;
+      }
+      showAuthMsg('❌ শুধুমাত্র নির্ধারিত Shared Login (AUREX38@gmail.com / admin38panil) অথবা Admin Login সাপোর্টেড।', 'err');
     }
 
     function enterApp() {
       document.getElementById('authScreen').style.display = 'none';
       document.getElementById('appScreen').style.display = 'block';
-      document.getElementById('menuName').textContent = currentUser.name;
-      document.getElementById('avatarLetter').textContent = currentUser.name.charAt(0).toUpperCase();
       const isAdmin = currentUser.role === 'admin';
-      document.getElementById('menuRole').textContent = isAdmin ? '🛡️ Admin Panel' : '✅ Approved User';
+      const dev = getCurrentDeviceObj();
+      document.getElementById('menuName').textContent = isAdmin ? 'Super Admin' : dev.deviceName;
+      document.getElementById('avatarLetter').textContent = (document.getElementById('menuName').textContent || 'A').charAt(0).toUpperCase();
+      document.getElementById('menuRole').textContent = isAdmin ? '🛡️ Admin Panel' : `🆔 ${currentDeviceId}`;
       document.getElementById('adminGroup').style.display = isAdmin ? 'block' : 'none';
       document.getElementById('navAdmin').style.display = isAdmin ? 'flex' : 'none';
       populateCountrySelects();
-      renderNumbers();
-      renderRates();
-      renderAutoRanges();
-      renderWithdraws();
-      renderNoticeBoard();
-      renderMemberNotices();
-      renderReferralCard();
-      renderFakeSmsFeed();
-      updateStats();
-      renderPoolPreview();
+      renderNumbers(); renderRates(); renderAutoRanges(); renderWithdraws();
+      renderNoticeBoard(); renderMemberNotices(); renderReferralCard(); renderFakeSmsFeed();
+      updateStats(); renderPoolPreview();
       if (isAdmin) renderAdminPanelData();
       applyAdminOnlyView();
       startGlobalOtpPoller();
@@ -1246,16 +1142,15 @@
       if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
       stopAutoFakeSms();
       sessionStorage.removeItem(SESSION_KEY);
+      localStorage.setItem(MANUAL_LOGOUT_KEY, '1');
       currentUser = null;
+      resetAuthBox();
       document.getElementById('appScreen').style.display = 'none';
       document.getElementById('authScreen').style.display = 'flex';
       openPage('dashboard');
     }
 
-    function toggleDrawer(open) {
-      document.getElementById('drawer').classList.toggle('open', open);
-      document.getElementById('backdrop').classList.toggle('open', open);
-    }
+    function toggleDrawer(open) { document.getElementById('drawer').classList.toggle('open', open); document.getElementById('backdrop').classList.toggle('open', open); }
 
     function openPage(name, el) {
       if (currentUser?.role === 'admin' && name !== 'admin') name = 'admin';
@@ -1268,126 +1163,87 @@
       if (name === 'admin') renderAdminPanelData();
       if (name === 'toprange') { renderRates(); renderAutoRanges(); }
       if (name === 'payment') renderWithdraws();
-      if (name === 'livesms') startAutoFakeSms();
-      else stopAutoFakeSms();
+      if (name === 'livesms') startAutoFakeSms(); else stopAutoFakeSms();
       if (name === 'summary') updateStats();
       if (name === 'dashboard') renderReferralCard();
-      renderNoticeBoard();
-      renderMemberNotices();
+      renderNoticeBoard(); renderMemberNotices();
       toggleDrawer(false);
     }
 
     function renderAdminPanelData() {
-      const users = getUsers();
-      const pending = users.filter(u => u.status === 'pending');
-      const approved = users.filter(u => u.status === 'approved');
+      const devices = getDevices();
       const withdraws = getWithdraws();
       const pendingWd = withdraws.filter(w => w.status === 'pending').length;
+      const todayLogs = todayOtpLogs.filter(x => x.date === todayKey());
 
-      document.getElementById('pendingBadge').textContent = pending.length;
-      document.getElementById('gmailCountBtn').textContent = users.length;
+      document.getElementById('deviceCountBtn').textContent = devices.length;
+      document.getElementById('activeDeviceBadge').textContent = `📱 ${devices.length} টি ডিভাইস`;
+      document.getElementById('pendingBadge').textContent = pendingWd;
+      document.getElementById('gmailCountBtn').textContent = devices.length;
       document.getElementById('withdrawPendingBtn').textContent = pendingWd;
       document.getElementById('withdrawPendingBadge').textContent = `⏳ ${pendingWd} Pending`;
+      document.getElementById('todayOtpCountBtn').textContent = todayLogs.length;
+      document.getElementById('todayOtpTotalBadge').textContent = `📱 ${todayLogs.length} টি নম্বর`;
 
       const targetSel = document.getElementById('noticeTargetSelect');
       if (targetSel) {
         const curVal = targetSel.value || 'ALL';
-        targetSel.innerHTML = '<option value="ALL">👥 সব মেম্বার</option>' +
-          users.map(u => `<option value="${esc(u.email)}">👤 ${esc(u.email)}</option>`).join('');
+        targetSel.innerHTML = '<option value="ALL">👥 সব ডিভাইস</option>' + devices.map(d => `<option value="${esc(d.deviceId)}">📱 ${esc(d.deviceName)} (${esc(d.deviceId)})</option>`).join('');
         targetSel.value = curVal;
       }
 
       const broadcasts = getBroadcastNotices();
-      const histBox = document.getElementById('adminNoticeHistory');
-      if (histBox) {
-        histBox.innerHTML = broadcasts.length ? broadcasts.map(n => `
-          <div class="num-card row">
-            <div>
-              <b>📌 ${esc(n.title)}</b> <span class="badge b-ok">${esc(n.target === 'ALL' ? '👥 সব মেম্বার' : n.target)}</span>
-              <div style="font-size:12px;color:var(--muted)">${esc(n.body)}</div>
-            </div>
-            <button class="btn btn-sm btn-danger" onclick="deleteBroadcastNotice(${n.id})">🗑️ Delete</button>
-          </div>
-        `).join('') : '<p style="color:var(--muted);font-size:13px">📭 কোনো পাঠানো নোটিশ নেই।</p>';
-      }
+      document.getElementById('adminNoticeHistory').innerHTML = broadcasts.length ? broadcasts.map(n => `
+        <div class="num-card row"><div><b>📌 ${esc(n.title)}</b> <span class="badge b-ok">${esc(n.target)}</span><div style="font-size:12px;color:var(--muted)">${esc(n.body)}</div></div><button class="btn btn-sm btn-danger" onclick="deleteBroadcastNotice(${n.id})">🗑️ Delete</button></div>
+      `).join('') : '<p style="color:var(--muted);font-size:13px">📭 কোনো পাঠানো নোটিশ নেই।</p>';
 
-      const todayLogs = todayOtpLogs.filter(x => x.date === todayKey());
-      document.getElementById('todayOtpCountBtn').textContent = todayLogs.length;
-      document.getElementById('todayOtpTotalBadge').textContent = `📱 ${todayLogs.length} টি নম্বর`;
-
-      document.getElementById('approvedList').innerHTML = approved.length ? approved.map(u => `
+      document.getElementById('approvedList').innerHTML = devices.length ? devices.map(d => `
         <div class="num-card">
           <div class="row">
-            <div><b>👤 ${esc(u.email)}</b> <span style="font-size:12px;color:var(--muted)">(${esc(u.name)}) • 💰 ৳${Number(u.balance || 0).toFixed(4)}</span></div>
+            <div>
+              <b>📱 ${esc(d.deviceName)}</b> <span class="badge b-ok">🆔 ${esc(d.deviceId)}</span>
+              <div style="font-size:12px;color:var(--muted);margin-top:4px">🌐 IP: <b>${esc(d.ip || 'N/A')}</b> • 📩 আজকের OTP: <b>${Number(d.todayOtps || 0)}</b> • 💰 ব্যালেন্স: <b>৳${Number(d.balance || 0).toFixed(4)}</b></div>
+              <div style="font-size:11px;color:var(--muted);margin-top:2px">🕒 সর্বশেষ লগইন: ${esc(d.lastSeen || '')}</div>
+            </div>
           </div>
           <div class="row" style="margin-top:10px">
-            <input type="number" step="0.005" id="balAmt_${u.id}" placeholder="Amount" style="flex:1;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text)" />
-            <button class="btn btn-sm btn-ok" onclick="adjustUserBalance(${u.id}, 'add')">➕ Add</button>
-            <button class="btn btn-sm btn-danger" onclick="adjustUserBalance(${u.id}, 'sub')">➖ Deduct</button>
+            <input type="number" step="0.01" id="devBalAmt_${esc(d.deviceId)}" placeholder="Amount" style="flex:1;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text)" />
+            <button class="btn btn-sm btn-ok" onclick="adjustDeviceBalance('${esc(d.deviceId)}', 'add')">➕ Add</button>
+            <button class="btn btn-sm btn-danger" onclick="adjustDeviceBalance('${esc(d.deviceId)}', 'sub')">➖ Deduct</button>
           </div>
         </div>
-      `).join('') : '<p style="color:var(--muted);font-size:13px">👥 কোনো মেম্বার নেই।</p>';
+      `).join('') : '<p style="color:var(--muted);font-size:13px">📱 কোনো ডিভাইস নেই।</p>';
 
-      document.getElementById('gmailLoginList').innerHTML = users.length ? users.map(u => `
-        <div class="num-card row">
-          <div><b>📧 ${esc(u.email)}</b> <span class="badge ${u.status === 'approved' ? 'b-ok' : 'b-wait'}">${u.status === 'approved' ? '✅ APPROVED' : '⏳ PENDING'}</span></div>
-          <div class="row">
-            ${u.status !== 'approved' ? `<button class="btn btn-sm btn-ok" onclick="setUserStatus(${u.id}, 'approved')">✅ Approve</button>` : ''}
-            <button class="btn btn-sm btn-danger" onclick="deleteUser(${u.id})">🗑️ Delete</button>
-          </div>
-        </div>
-      `).join('') : '<p style="color:var(--muted);font-size:13px">📧 কোনো জিমেইল লগইন নেই।</p>';
+      document.getElementById('gmailLoginList').innerHTML = devices.length ? devices.map(d => `
+        <div class="num-card row"><div><b>📧 ${esc(SHARED_LOGIN_EMAIL)}</b> • 📱 ${esc(d.deviceName)} <span class="badge b-ok">🆔 ${esc(d.deviceId)}</span></div><span style="font-size:12px;color:var(--muted)">🌐 ${esc(d.ip || 'N/A')}</span></div>
+      `).join('') : '<p style="color:var(--muted);font-size:13px">📧 কোনো লগইন নেই।</p>';
 
       document.getElementById('todayOtpNumbersList').innerHTML = todayLogs.length ? todayLogs.map(x => `
-        <div class="num-card row">
-          <div><b>📱 ${esc(x.number)}</b> <span style="font-size:12px;color:var(--muted)">• 🔐 OTP: ${esc(x.otp)} • 👤 ${esc(x.userEmail || 'Guest')}</span></div>
-          <span class="badge b-ok">💚 +৳${Number(x.rate || otpRate).toFixed(4)}</span>
-        </div>
+        <div class="num-card row"><div><b>📱 ${esc(x.number)}</b> <span style="font-size:12px;color:var(--muted)">• 🔐 OTP: ${esc(x.otp)} • 🆔 ${esc(x.deviceId || 'N/A')}</span></div><span class="badge b-ok">💚 +৳${Number(x.rate || otpRate).toFixed(4)}</span></div>
       `).join('') : '<p style="color:var(--muted);font-size:13px">📭 আজকে এখনো কোনো নম্বরে কোড আসেনি।</p>';
 
-      renderPoolPreview();
-      renderRates();
-      renderAutoRanges();
-      renderWithdraws();
+      renderPoolPreview(); renderRates(); renderAutoRanges(); renderWithdraws();
     }
 
-    function adjustUserBalance(id, type) {
-      const input = document.getElementById('balAmt_' + id);
+    function adjustDeviceBalance(deviceId, type) {
+      const input = document.getElementById('devBalAmt_' + deviceId);
       const amt = parseFloat(input.value);
       if (isNaN(amt) || amt <= 0) return showToast('⚠️ সঠিক অ্যামাউন্ট লিখুন');
-      const users = getUsers().map(u => {
-        if (u.id === id) {
-          const cur = Number(u.balance || 0);
-          const nextBal = type === 'add' ? +(cur + amt).toFixed(4) : Math.max(0, +(cur - amt).toFixed(4));
-          if (currentUser?.email === u.email) currentUser.balance = nextBal;
-          return { ...u, balance: nextBal };
+      saveDevices(getDevices().map(d => {
+        if (d.deviceId === deviceId) {
+          const cur = Number(d.balance || 0);
+          return { ...d, balance: type === 'add' ? +(cur + amt).toFixed(4) : Math.max(0, +(cur - amt).toFixed(4)) };
         }
-        return u;
-      });
-      saveUsers(users);
+        return d;
+      }));
       input.value = '';
-      renderAdminPanelData();
-      updateStats();
+      renderAdminPanelData(); updateStats();
       showToast(type === 'add' ? `💰 ৳${amt} যোগ হয়েছে` : `➖ ৳${amt} কমানো হয়েছে`);
-    }
-
-    function setUserStatus(id, status) {
-      saveUsers(getUsers().map(u => u.id === id ? { ...u, status } : u));
-      renderAdminPanelData();
-      showToast('✅ Approved!');
-    }
-
-    function deleteUser(id) {
-      saveUsers(getUsers().filter(u => u.id !== id));
-      renderAdminPanelData();
-      showToast('🗑️ Deleted');
     }
 
     function getRateForNumber(numStr) {
       const clean = String(numStr).replace(/\D/g, '');
-      const matched = customRates
-        .filter(r => clean.startsWith(r.prefix))
-        .sort((a, b) => b.prefix.length - a.prefix.length)[0];
+      const matched = customRates.filter(r => clean.startsWith(r.prefix)).sort((a, b) => b.prefix.length - a.prefix.length)[0];
       return matched ? Number(matched.rate) : Number(otpRate);
     }
 
@@ -1403,228 +1259,140 @@
       showToast(`💹 +${prefix} এর রেট ৳${rate} সেট হয়েছে`);
     }
 
-    function removeCustomRate(prefix) {
-      customRates = customRates.filter(r => r.prefix !== prefix);
-      saveCustomRates();
-      renderAdminPanelData();
-    }
+    function removeCustomRate(prefix) { customRates = customRates.filter(r => r.prefix !== prefix); saveCustomRates(); renderAdminPanelData(); }
 
     function renderRates() {
       const html = customRates.length ? customRates.map(r => {
         const c = COUNTRY_CODES.find(x => x.code === r.prefix);
-        const label = c ? `${c.flag} ${c.name} (+${r.prefix})` : `🌍 +${r.prefix}`;
-        return `
-          <div class="num-card row">
-            <div><b>${esc(label)}</b> <span class="badge b-ok">💵 ৳${Number(r.rate).toFixed(4)} / OTP</span></div>
-            ${currentUser?.role === 'admin' ? `<button class="btn btn-sm btn-danger" onclick="removeCustomRate('${esc(r.prefix)}')">🗑️ Delete</button>` : ''}
-          </div>
-        `;
+        return `<div class="num-card row"><div><b>${esc(c ? `${c.flag} ${c.name} (+${r.prefix})` : `🌍 +${r.prefix}`)}</b> <span class="badge b-ok">💵 ৳${Number(r.rate).toFixed(4)} / OTP</span></div>${currentUser?.role === 'admin' ? `<button class="btn btn-sm btn-danger" onclick="removeCustomRate('${esc(r.prefix)}')">🗑️ Delete</button>` : ''}</div>`;
       }).join('') : `<div class="num-card">💵 Default Rate: <b>৳${Number(otpRate).toFixed(4)}</b> / OTP</div>`;
-      const adminBox = document.getElementById('customRatesList');
-      const pubBox = document.getElementById('publicRatesList');
-      if (adminBox) adminBox.innerHTML = html;
-      if (pubBox) pubBox.innerHTML = html;
+      const a = document.getElementById('customRatesList'), p = document.getElementById('publicRatesList');
+      if (a) a.innerHTML = html;
+      if (p) p.innerHTML = html;
     }
 
     function numberToRange(rawNum) {
       const digits = String(rawNum || '').replace(/\D/g, '');
-      if (digits.length >= 6) {
-        return digits.slice(0, -3) + 'XXX';
-      }
-      return digits ? digits + 'XXX' : '';
+      return digits.length >= 6 ? digits.slice(0, -3) + 'XXX' : (digits ? digits + 'XXX' : '');
     }
 
     function getAutoRanges() {
-      const seen = new Set();
-      const rows = [];
-
+      const seen = new Set(), rows = [];
       for (const raw of pool) {
         const range = numberToRange(raw);
         if (!range || seen.has(range)) continue;
         seen.add(range);
-
         const country = detectCountry(raw);
-        rows.push({
-          range,
-          prefix: country ? country.code : range.replace(/\D/g, '').slice(0, 3),
-          country: country ? `${country.flag} ${country.name}` : '🌐 Pool Range',
-          rate: getRateForNumber(raw)
-        });
+        rows.push({ range, prefix: country ? country.code : range.replace(/\D/g, '').slice(0, 3), country: country ? `${country.flag} ${country.name}` : '🌐 Pool Range', rate: getRateForNumber(raw) });
       }
-
       if (!rows.length) {
         for (const c of COUNTRY_CODES) {
-          const suffixes = AUTO_RANGE_SUFFIXES[c.code] || ['00XXX'];
-          for (const suf of suffixes) {
+          for (const suf of (AUTO_RANGE_SUFFIXES[c.code] || ['00XXX'])) {
             const range = `${c.code}${suf}`;
             if (seen.has(range)) continue;
             seen.add(range);
-            rows.push({
-              range,
-              prefix: c.code,
-              country: `${c.flag} ${c.name}`,
-              rate: getRateForNumber(c.code)
-            });
+            rows.push({ range, prefix: c.code, country: `${c.flag} ${c.name}`, rate: getRateForNumber(c.code) });
           }
         }
       }
-
       return rows;
     }
 
     function copyAutoRange(rangeStr, prefix) {
-      const rangeInput = document.getElementById('rangeInput');
-      const countrySelect = document.getElementById('countrySelect');
+      const rangeInput = document.getElementById('rangeInput'), countrySelect = document.getElementById('countrySelect');
       if (rangeInput) rangeInput.value = rangeStr;
       if (countrySelect && prefix) countrySelect.value = prefix;
       copyText(rangeStr);
     }
 
     function renderAutoRanges() {
-      const box = document.getElementById('autoRangesList');
-      const badge = document.getElementById('autoRangeCountBadge');
+      const box = document.getElementById('autoRangesList'), badge = document.getElementById('autoRangeCountBadge');
       if (!box) return;
-
       const ranges = getAutoRanges();
       if (badge) badge.textContent = `📊 ${ranges.length} Ranges`;
-
-      box.innerHTML = ranges.map(r => `
-        <div class="num-card row">
-          <div>
-            <b>🎯 ${esc(r.range)}</b>
-            <div style="font-size:12px;color:var(--muted)">${esc(r.country)} • 💵 ৳${Number(r.rate).toFixed(4)} / OTP</div>
-          </div>
-          <button class="btn btn-sm" onclick="copyAutoRange('${esc(r.range)}', '${esc(r.prefix)}')">📋 Copy</button>
-        </div>
-      `).join('');
+      box.innerHTML = ranges.map(r => `<div class="num-card row"><div><b>🎯 ${esc(r.range)}</b><div style="font-size:12px;color:var(--muted)">${esc(r.country)} • 💵 ৳${Number(r.rate).toFixed(4)} / OTP</div></div><button class="btn btn-sm" onclick="copyAutoRange('${esc(r.range)}', '${esc(r.prefix)}')">📋 Copy</button></div>`).join('');
     }
 
     function selectPayMethod(method, el) {
       selectedPayMethod = method;
       document.querySelectorAll('#payMethodButtons .tab').forEach(b => b.classList.remove('active'));
       if (el) el.classList.add('active');
-      const label = document.getElementById('payAccountLabel');
-      const input = document.getElementById('payNumber');
+      const label = document.getElementById('payAccountLabel'), input = document.getElementById('payNumber');
       if (method === 'Binance') { label.textContent = '🪙 Binance Pay ID / Email'; input.placeholder = 'Pay ID or Email'; }
       else { label.textContent = `📲 ${method} নম্বর`; input.placeholder = '01XXXXXXXXX'; }
     }
 
     function submitWithdraw() {
-      if (!currentUser) return showToast('⚠️ আগে লগইন করুন');
-      const method = selectedPayMethod;
+      if (!currentUser || currentUser.role === 'admin') return showToast('⚠️ আগে লগইন করুন');
+      const dev = getCurrentDeviceObj();
       const number = document.getElementById('payNumber').value.trim();
       const amount = parseFloat(document.getElementById('payAmount').value);
-      if (method === 'Binance') { if (!number || number.length < 5) return showToast('⚠️ সঠিক Binance Pay ID বা Email দিন'); }
+      if (selectedPayMethod === 'Binance') { if (!number || number.length < 5) return showToast('⚠️ সঠিক Binance Pay ID বা Email দিন'); }
       else { if (!/^01\d{9}$/.test(number)) return showToast('⚠️ সঠিক ১১ সংখ্যার নম্বর দিন'); }
       if (isNaN(amount) || amount < MIN_WITHDRAW) return showToast(`⚠️ সর্বনিম্ন উইথড্র ৳${MIN_WITHDRAW}`);
       if (amount > MAX_WITHDRAW) return showToast(`⚠️ সর্বোচ্চ উইথড্র ৳${MAX_WITHDRAW}`);
-      const curBal = Number(currentUser.balance || 0);
-      if (amount > curBal) return showToast('❌ পর্যাপ্ত ব্যালেন্স নেই');
-      const nextBal = +(curBal - amount).toFixed(4);
-      currentUser.balance = nextBal;
-      if (currentUser.role === 'user') saveUsers(getUsers().map(u => u.email === currentUser.email ? { ...u, balance: nextBal } : u));
+      if (amount > Number(dev.balance || 0)) return showToast('❌ পর্যাপ্ত ব্যালেন্স নেই');
+      saveDevices(getDevices().map(d => d.deviceId === currentDeviceId ? { ...d, balance: +((Number(d.balance || 0) - amount).toFixed(4)) } : d));
       const list = getWithdraws();
-      list.unshift({ id: Date.now(), email: currentUser.email, name: currentUser.name, method, number, amount, status: 'pending', time: new Date().toLocaleString() });
+      list.unshift({ id: Date.now(), deviceId: currentDeviceId, deviceName: dev.deviceName, email: SHARED_LOGIN_EMAIL, method: selectedPayMethod, number, amount, status: 'pending', time: new Date().toLocaleString() });
       saveWithdraws(list);
       document.getElementById('payNumber').value = '';
       document.getElementById('payAmount').value = '';
-      updateStats();
-      renderWithdraws();
+      updateStats(); renderWithdraws();
       showToast('📤 Withdraw request পাঠানো হয়েছে');
     }
 
     function renderWithdraws() {
-      const all = getWithdraws();
-      const userBox = document.getElementById('withdrawHistoryList');
-      const adminBox = document.getElementById('adminWithdrawList');
+      const all = getWithdraws(), dev = getCurrentDeviceObj();
       const balPill = document.getElementById('withdrawBalPill');
-      if (balPill) balPill.textContent = '💰 ৳' + Number(currentUser?.balance || 0).toFixed(4);
+      if (balPill) balPill.textContent = '💰 ৳' + Number(dev.balance || 0).toFixed(4);
+      const userBox = document.getElementById('withdrawHistoryList');
       if (userBox) {
-        const mine = currentUser?.role === 'admin' ? all : all.filter(w => w.email === currentUser?.email);
-        userBox.innerHTML = mine.length ? mine.map(w => {
-          const cls = w.status === 'approved' ? 'b-ok' : (w.status === 'rejected' ? 'b-fail' : 'b-wait');
-          const icon = w.status === 'approved' ? '✅' : (w.status === 'rejected' ? '❌' : '⏳');
-          return `<div class="num-card row"><div><b>💳 ${esc(w.method)} • ${esc(w.number)}</b><div style="font-size:12px;color:var(--muted)">💵 ৳${Number(w.amount).toFixed(4)} • 🕒 ${esc(w.time)}</div></div><span class="badge ${cls}">${icon} ${w.status.toUpperCase()}</span></div>`;
-        }).join('') : '<p style="color:var(--muted);font-size:13px">📭 কোনো উইথড্র হিস্টোরি নেই।</p>';
+        const mine = currentUser?.role === 'admin' ? all : all.filter(w => w.deviceId === currentDeviceId);
+        userBox.innerHTML = mine.length ? mine.map(w => `<div class="num-card row"><div><b>💳 ${esc(w.method)} • ${esc(w.number)}</b><div style="font-size:12px;color:var(--muted)">💵 ৳${Number(w.amount).toFixed(4)} • 🕒 ${esc(w.time)}</div></div><span class="badge ${w.status === 'approved' ? 'b-ok' : (w.status === 'rejected' ? 'b-fail' : 'b-wait')}">${w.status.toUpperCase()}</span></div>`).join('') : '<p style="color:var(--muted);font-size:13px">📭 কোনো উইথড্র হিস্টোরি নেই।</p>';
       }
+      const adminBox = document.getElementById('adminWithdrawList');
       if (adminBox && currentUser?.role === 'admin') {
         adminBox.innerHTML = all.length ? all.map(w => `
           <div class="num-card row">
-            <div>
-              <b>👤 ${esc(w.email)}</b> <span style="font-size:12px;color:var(--muted)">(${esc(w.name)})</span>
-              <div style="font-size:12px;color:var(--muted)">💳 ${esc(w.method)} ${esc(w.number)} • <b>💵 ৳${Number(w.amount).toFixed(4)}</b> • 🕒 ${esc(w.time)}</div>
-            </div>
-            ${w.status === 'pending'
-              ? `<div class="row">
-                   <button class="btn btn-sm btn-ok" onclick="decideWithdraw(${w.id}, 'approved')">✅ Approve</button>
-                   <button class="btn btn-sm btn-danger" onclick="decideWithdraw(${w.id}, 'rejected')">❌ Reject</button>
-                 </div>`
-              : `<span class="badge ${w.status === 'approved' ? 'b-ok' : 'b-fail'}">${w.status === 'approved' ? '✅' : '❌'} ${w.status.toUpperCase()}</span>`}
+            <div><b>📱 ${esc(w.deviceName || w.deviceId)}</b> <span style="font-size:12px;color:var(--muted)">(${esc(w.deviceId)})</span><div style="font-size:12px;color:var(--muted)">💳 ${esc(w.method)} ${esc(w.number)} • <b>💵 ৳${Number(w.amount).toFixed(4)}</b> • 🕒 ${esc(w.time)}</div></div>
+            ${w.status === 'pending' ? `<div class="row"><button class="btn btn-sm btn-ok" onclick="decideWithdraw(${w.id}, 'approved')">✅ Approve</button><button class="btn btn-sm btn-danger" onclick="decideWithdraw(${w.id}, 'rejected')">❌ Reject</button></div>` : `<span class="badge ${w.status === 'approved' ? 'b-ok' : 'b-fail'}">${w.status.toUpperCase()}</span>`}
           </div>
         `).join('') : '<p style="color:var(--muted);font-size:13px">📭 কোনো উইথড্র রিকোয়েস্ট নেই।</p>';
       }
     }
 
     function decideWithdraw(id, status) {
-      const list = getWithdraws();
-      const target = list.find(w => w.id === id);
+      const list = getWithdraws(), target = list.find(w => w.id === id);
       if (!target || target.status !== 'pending') return;
       target.status = status;
       saveWithdraws(list);
-
       const amtText = '৳' + Number(target.amount).toFixed(4);
       if (status === 'approved') {
-        addMemberNotice(
-          target.email,
-          'approved',
-          `আপনার ${amtText} (${target.method} - ${target.number}) উইথড্র Approve করা হয়েছে!`
-        );
-        showToast('✅ Withdraw Approved ও মেম্বারকে নোটিশ পাঠানো হয়েছে');
+        addMemberNotice(target.deviceId, 'approved', `আপনার ${amtText} (${target.method} - ${target.number}) উইথড্র Approve করা হয়েছে!`);
+        showToast('✅ Withdraw Approved');
       } else {
-        const users = getUsers();
-        const found = users.find(u => u.email === target.email);
-        if (found) {
-          saveUsers(users.map(u => {
-            if (u.email === target.email) {
-              const refund = +((Number(u.balance || 0) + Number(target.amount)).toFixed(4));
-              if (currentUser?.email === u.email) currentUser.balance = refund;
-              return { ...u, balance: refund };
-            }
-            return u;
-          }));
-        }
-        addMemberNotice(
-          target.email,
-          'rejected',
-          `আপনার ${amtText} (${target.method} - ${target.number}) উইথড্র Reject করা হয়েছে এবং ব্যালেন্স ফেরত দেওয়া হয়েছে।`
-        );
-        showToast('❌ Withdraw Rejected ও নোটিশ পাঠানো হয়েছে');
+        saveDevices(getDevices().map(d => d.deviceId === target.deviceId ? { ...d, balance: +((Number(d.balance || 0) + Number(target.amount)).toFixed(4)) } : d));
+        addMemberNotice(target.deviceId, 'rejected', `আপনার ${amtText} (${target.method} - ${target.number}) উইথড্র Reject করা হয়েছে এবং ব্যালেন্স ফেরত দেওয়া হয়েছে।`);
+        showToast('❌ Withdraw Rejected');
       }
-      renderAdminPanelData();
-      updateStats();
+      renderAdminPanelData(); updateStats();
     }
 
     function copyText(txt) { navigator.clipboard?.writeText(txt); showToast('📋 Copied: ' + txt); }
-    function setMode(m) {
-      mode = m;
-      document.getElementById('tabRange').classList.toggle('active', m === 'RANGE');
-      document.getElementById('tabAccess').classList.toggle('active', m === 'ACCESS');
-    }
+    function setMode(m) { mode = m; document.getElementById('tabRange').classList.toggle('active', m === 'RANGE'); document.getElementById('tabAccess').classList.toggle('active', m === 'ACCESS'); }
     function formatNumber(raw) {
       let n = String(raw).replace(/\D/g, '');
-      const removePlus = document.getElementById('removePlus').checked;
-      const national = document.getElementById('nationalFmt').checked;
+      const removePlus = document.getElementById('removePlus').checked, national = document.getElementById('nationalFmt').checked;
       if (national && n.startsWith('880')) n = '0' + n.slice(3);
       return removePlus ? n : '+' + n;
     }
 
     function allocateNumber() {
       if (!pool.length) return showToast('⚠️ Pool খালি! Sync iVASMS বা Admin Panel থেকে নম্বর অ্যাড করুন।');
-      const selectedCode = document.getElementById('countrySelect').value;
-      const rangeVal = document.getElementById('rangeInput').value.trim();
+      const selectedCode = document.getElementById('countrySelect').value, rangeVal = document.getElementById('rangeInput').value.trim();
       const countryInfo = detectCountry(selectedCode || rangeVal);
-      const cleanPrefix = rangeVal.replace(/X/gi, '').replace(/\D/g, '');
-      const targetPrefix = cleanPrefix || (countryInfo ? countryInfo.code : '');
+      const targetPrefix = rangeVal.replace(/X/gi, '').replace(/\D/g, '') || (countryInfo ? countryInfo.code : '');
       if (!targetPrefix) return showToast('⚠️ দেশের কোড বা রেঞ্জ দিন');
       const idx = pool.findIndex(n => String(n).replace(/\D/g, '').startsWith(targetPrefix));
       if (idx === -1) return showToast(`❌ "${targetPrefix}" এর নম্বর Pool-এ নেই!`);
@@ -1632,52 +1400,21 @@
       savePool();
       const resolvedCountry = detectCountry(rawNum) || countryInfo;
       const displayNum = formatNumber(rawNum);
-      const itemRate = getRateForNumber(rawNum);
-      const item = {
-        id: Date.now(),
-        ownerEmail: currentUser?.email || '',
-        rawNum: String(rawNum),
-        number: displayNum,
-        rate: itemRate,
-        country: resolvedCountry ? `${resolvedCountry.flag} ${resolvedCountry.name}` : `🌐 +${targetPrefix}`,
-        status: 'WAITING',
-        otp: null,
-        service: null,
-        expiresAt: Date.now() + OTP_WAIT_MS,
-        time: '⏳ 5:00 left'
-      };
-      allocated.unshift(item);
+      allocated.unshift({ id: Date.now(), deviceId: currentDeviceId, ownerEmail: SHARED_LOGIN_EMAIL, rawNum: String(rawNum), number: displayNum, rate: getRateForNumber(rawNum), country: resolvedCountry ? `${resolvedCountry.flag} ${resolvedCountry.name}` : `🌐 +${targetPrefix}`, status: 'WAITING', otp: null, service: null, expiresAt: Date.now() + OTP_WAIT_MS, time: '⏳ 5:00 left' });
       copyText(displayNum);
-      renderNumbers();
-      renderPoolPreview();
-      renderAutoRanges();
-      updateStats();
+      renderNumbers(); renderPoolPreview(); renderAutoRanges(); updateStats();
     }
 
-    function extractOtpCode(text) {
-      const m = String(text || '').match(/\b[A-Z]?-?\d{4,8}\b/);
-      return m ? m[0] : null;
-    }
+    function extractOtpCode(text) { const m = String(text || '').match(/\b[A-Z]?-?\d{4,8}\b/); return m ? m[0] : null; }
 
     async function fetchProxyEndpoint(endpoint, params = {}) {
-      if (!OTP_WEBHOOK_URL) return null;
-      if (Date.now() < rateLimitUntil) return null;
-
+      if (!OTP_WEBHOOK_URL || Date.now() < rateLimitUntil) return null;
       const u = new URL(OTP_WEBHOOK_URL);
       u.searchParams.set('endpoint', endpoint);
-      Object.entries(params).forEach(([k, v]) => {
-        if (v !== undefined && v !== null && v !== '') u.searchParams.set(k, String(v));
-      });
-
+      Object.entries(params).forEach(([k, v]) => { if (v !== undefined && v !== null && v !== '') u.searchParams.set(k, String(v)); });
       const res = await fetch(u.toString());
-      if (res.status === 429) {
-        const retryAfter = parseInt(res.headers.get('Retry-After') || '45', 10);
-        rateLimitUntil = Date.now() + Math.max(10, retryAfter) * 1000;
-        showToast(`⏳ Rate limit (429): ${retryAfter}s অপেক্ষা করুন`);
-        return null;
-      }
-      if (!res.ok) return null;
-      return await res.json();
+      if (res.status === 429) { rateLimitUntil = Date.now() + Math.max(10, parseInt(res.headers.get('Retry-After') || '45', 10)) * 1000; return null; }
+      return res.ok ? await res.json() : null;
     }
 
     async function syncNumbersFromProxy() {
@@ -1685,36 +1422,19 @@
         const data = await fetchProxyEndpoint('numbers', { per_page: 50, page: 1 });
         const rows = Array.isArray(data?.data) ? data.data : [];
         if (!rows.length) return showToast('📭 iVASMS থেকে কোনো নম্বর পাওয়া যায়নি');
-
         const existing = new Set(pool.map(n => String(n).replace(/\D/g, '')));
         let added = 0;
-        for (const r of rows) {
-          const clean = String(r.number || '').replace(/\D/g, '');
-          if (clean && !existing.has(clean)) {
-            existing.add(clean);
-            pool.push(clean);
-            added++;
-          }
-        }
-        savePool();
-        renderPoolPreview();
-        renderAutoRanges();
-        updateStats();
+        for (const r of rows) { const clean = String(r.number || '').replace(/\D/g, ''); if (clean && !existing.has(clean)) { existing.add(clean); pool.push(clean); added++; } }
+        savePool(); renderPoolPreview(); renderAutoRanges(); updateStats();
         showToast(added ? `✅ ${added}টি নতুন নম্বর Pool-এ যুক্ত হয়েছে` : 'ℹ️ Pool আগে থেকেই আপডেট আছে');
-      } catch (_) {
-        showToast('❌ iVASMS Sync ব্যর্থ হয়েছে');
-      }
+      } catch (_) { showToast('❌ iVASMS Sync ব্যর্থ হয়েছে'); }
     }
 
     async function syncStatsFromProxy() {
       try {
         const data = await fetchProxyEndpoint('statistics');
-        const total = Number(data?.summary?.total_messages || 0);
-        const usd = Number(data?.summary?.earnings?.USD || 0);
-        showToast(`📊 iVASMS: ${total} SMS • 💵 $${usd.toFixed(3)}`);
-      } catch (_) {
-        showToast('❌ Stats লোড করা যায়নি');
-      }
+        showToast(`📊 iVASMS: ${Number(data?.summary?.total_messages || 0)} SMS • 💵 $${Number(data?.summary?.earnings?.USD || 0).toFixed(3)}`);
+      } catch (_) { showToast('❌ Stats লোড করা যায়নি'); }
     }
 
     function startGlobalOtpPoller() {
@@ -1725,37 +1445,26 @@
         for (const item of allocated) {
           if (item.status === 'WAITING') {
             const rem = item.expiresAt - now;
-            if (rem <= 0) {
-              item.status = 'FAILED';
-              item.time = '❌ Expired (5m)';
-              changed = true;
-            } else {
-              const sec = Math.ceil(rem / 1000);
-              item.time = `⏳ ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')} left`;
-              changed = true;
-            }
+            if (rem <= 0) { item.status = 'FAILED'; item.time = '❌ Expired (5m)'; changed = true; }
+            else { const sec = Math.ceil(rem / 1000); item.time = `⏳ ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')} left`; changed = true; }
           }
         }
-
-        const waitingItems = allocated.filter(x => x.status === 'WAITING');
-        if (waitingItems.length && OTP_WEBHOOK_URL) {
+        const waiting = allocated.filter(x => x.status === 'WAITING');
+        if (waiting.length && OTP_WEBHOOK_URL) {
           try {
             const payload = await fetchProxyEndpoint('messages', { per_page: 50 });
-            const messages = Array.isArray(payload?.data) ? payload.data : [];
-            for (const m of messages) {
+            for (const m of (Array.isArray(payload?.data) ? payload.data : [])) {
               const mNum = String(m.number || '').replace(/\D/g, '');
-              const match = waitingItems.find(w => w.rawNum === mNum);
+              const match = waiting.find(w => w.rawNum === mNum);
               if (!match) continue;
               const fp = `${m.received_at || ''}|${mNum}|${m.source || ''}|${m.message || ''}`;
               if (seenOtpFingerprints.has(fp)) continue;
               seenOtpFingerprints.add(fp);
-              const code = extractOtpCode(m.message) || String(m.message || '').trim();
-              markOtpReceived(match.id, m.source || 'iVASMS', code);
+              markOtpReceived(match.id, m.source || 'iVASMS', extractOtpCode(m.message) || String(m.message || '').trim());
               changed = true;
             }
           } catch (_) {}
         }
-
         if (changed) renderNumbers();
       }, IVA_POLL_INTERVAL_MS);
     }
@@ -1763,40 +1472,21 @@
     function markOtpReceived(itemId, service, code) {
       const target = allocated.find(x => x.id === itemId);
       if (!target || target.status !== 'WAITING') return;
-      target.status = 'OTP RECEIVED';
-      target.service = service || 'SMS';
-      target.otp = String(code).trim();
-      target.time = '✅ Received';
-
+      target.status = 'OTP RECEIVED'; target.service = service || 'SMS'; target.otp = String(code).trim(); target.time = '✅ Received';
       const reward = Number(target.rate || otpRate);
-      todayOtpLogs.unshift({ date: todayKey(), number: target.number, otp: target.otp, rate: reward, userEmail: target.ownerEmail });
+      todayOtpLogs.unshift({ date: todayKey(), number: target.number, otp: target.otp, rate: reward, deviceId: target.deviceId });
       saveTodayOtpLogs();
 
-      if (target.ownerEmail && target.ownerEmail !== ADMIN_EMAIL) {
-        const users = getUsers().map(u => {
-          if (u.email === target.ownerEmail) {
-            const nextBal = +((Number(u.balance || 0) + reward).toFixed(4));
-            const nextOtps = Number(u.todayOtps || 0) + 1;
-            const nextRev = +((Number(u.todayRev || 0) + reward).toFixed(4));
-            if (currentUser?.email === u.email) {
-              currentUser.balance = nextBal;
-              currentUser.todayOtps = nextOtps;
-              currentUser.todayRev = nextRev;
-            }
-            processReferralSmsMilestone(u.email, nextOtps);
-            return { ...u, balance: nextBal, todayOtps: nextOtps, todayRev: nextRev };
-          }
-          return u;
-        });
-        saveUsers(users);
-      } else if (currentUser?.role === 'admin') {
-        currentUser.balance = +((Number(currentUser.balance || 0) + reward).toFixed(4));
-        currentUser.todayOtps = Number(currentUser.todayOtps || 0) + 1;
-        currentUser.todayRev = +((Number(currentUser.todayRev || 0) + reward).toFixed(4));
-      }
-
-      updateStats();
-      renderNumbers();
+      let nextOtps = 0;
+      saveDevices(getDevices().map(d => {
+        if (d.deviceId === target.deviceId) {
+          nextOtps = Number(d.todayOtps || 0) + 1;
+          return { ...d, balance: +((Number(d.balance || 0) + reward).toFixed(4)), todayOtps: nextOtps, todayRev: +((Number(d.todayRev || 0) + reward).toFixed(4)), lastDate: todayKey() };
+        }
+        return d;
+      }));
+      processReferralSmsMilestone(SHARED_LOGIN_EMAIL, nextOtps);
+      updateStats(); renderNumbers();
       if (currentUser?.role === 'admin') renderAdminPanelData();
       showToast(`📩 OTP Received: ${target.otp}`);
     }
@@ -1813,26 +1503,16 @@
     }
 
     function renderPoolPreview() {
-      const pCount = document.getElementById('poolCountLabel');
-      const aCount = document.getElementById('adminPoolCount');
-      const preview = document.getElementById('poolPreview');
+      const pCount = document.getElementById('poolCountLabel'), aCount = document.getElementById('adminPoolCount'), preview = document.getElementById('poolPreview');
       if (pCount) pCount.textContent = pool.length;
       if (aCount) aCount.textContent = pool.length;
       if (preview) preview.textContent = pool.length ? pool.join(', ') : '📭 Pool খালি — নম্বর অ্যাড করুন।';
     }
 
     function updateStats() {
-      if (currentUser?.role === 'user') {
-        const fresh = getUsers().find(u => u.email === currentUser.email);
-        if (fresh) {
-          currentUser.balance = Number(fresh.balance || 0);
-          currentUser.todayOtps = Number(fresh.todayOtps || 0);
-          currentUser.todayRev = Number(fresh.todayRev || 0);
-        }
-      }
-      const bal = Number(currentUser?.balance || 0);
-      const otps = Number(currentUser?.todayOtps || 0);
-      const rev = Number(currentUser?.todayRev || 0);
+      const dev = getCurrentDeviceObj();
+      const bal = Number(dev.balance || 0), otps = Number(dev.todayOtps || 0), rev = Number(dev.todayRev || 0);
+      document.getElementById('deviceBannerLabel').textContent = `📱 ${dev.deviceName} • 🌐 IP: ${dev.ip || 'N/A'} • 🆔 ${dev.deviceId}`;
       document.getElementById('todayOtps').textContent = otps;
       document.getElementById('todayRev').textContent = '৳' + rev.toFixed(4);
       document.getElementById('balancePill').textContent = '💰 ৳' + bal.toFixed(4);
@@ -1841,68 +1521,53 @@
       document.getElementById('dashStats').textContent = `📩 Today: ${otps} OTPs • 💰 ৳${rev.toFixed(4)}`;
       document.getElementById('rateLabel').textContent = '৳' + otpRate;
       document.getElementById('marqueeRate').innerHTML = `<span>👑 AUREX DYNASTY OTP Panel • 💵 Default Rate: ৳${otpRate} | 💳 Withdraw: ৳${MIN_WITHDRAW}–৳${MAX_WITHDRAW} | 🎁 Referral: ৳${REF_BONUS_AMOUNT} / ${REF_REQUIRED_SMS} SMS</span>`;
-      if (currentUser?.role === 'admin') document.getElementById('pendingBadge').textContent = getUsers().filter(u => u.status === 'pending').length;
-
-      const sumAlloc = document.getElementById('sumAllocated');
-      const sumRec = document.getElementById('sumReceived');
+      if (currentUser?.role === 'admin') document.getElementById('pendingBadge').textContent = getWithdraws().filter(w => w.status === 'pending').length;
+      const sumAlloc = document.getElementById('sumAllocated'), sumRec = document.getElementById('sumReceived');
       if (sumAlloc) sumAlloc.textContent = allocated.length;
       if (sumRec) sumRec.textContent = allocated.filter(x => x.status === 'OTP RECEIVED').length;
       renderReferralCard();
     }
 
-    function loadBulkFile(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => { document.getElementById('bulkText').value = reader.result; };
-      reader.readAsText(file);
-    }
+    function loadBulkFile(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { document.getElementById('bulkText').value = r.result; }; r.readAsText(f); }
 
     function importBulkNumbers() {
       const lines = document.getElementById('bulkText').value.split(/\r?\n|,/).map(s => s.replace(/\D/g, '').trim()).filter(Boolean);
       if (!lines.length) return showToast('⚠️ কোনো নাম্বার পাওয়া যায়নি');
       const existing = new Set(pool.map(n => String(n).replace(/\D/g, '')));
       let added = 0;
-      for (const n of lines) {
-        if (!existing.has(n)) {
-          existing.add(n);
-          pool.push(n);
-          added++;
-        }
-      }
-      savePool();
-      document.getElementById('bulkText').value = '';
-      renderPoolPreview();
-      renderAutoRanges();
-      updateStats();
+      for (const n of lines) if (!existing.has(n)) { existing.add(n); pool.push(n); added++; }
+      savePool(); document.getElementById('bulkText').value = '';
+      renderPoolPreview(); renderAutoRanges(); updateStats();
       showToast(added ? `✅ ${added}টি নতুন নম্বর যুক্ত হয়েছে` : 'ℹ️ সব নম্বর আগেই Pool-এ আছে');
     }
 
-    function clearPool() {
-      pool = [];
-      savePool();
-      renderPoolPreview();
-      renderAutoRanges();
-      updateStats();
-      showToast('🗑️ Pool খালি করা হয়েছে');
-    }
+    function clearPool() { pool = []; savePool(); renderPoolPreview(); renderAutoRanges(); updateStats(); showToast('🗑️ Pool খালি করা হয়েছে'); }
 
-    function restoreSession() {
+    async function restoreSession() {
+      ensureSharedAccountExists();
+      currentDeviceId = getOrCreateDeviceId();
       try {
         const raw = sessionStorage.getItem(SESSION_KEY);
-        if (!raw) return;
-        const s = JSON.parse(raw);
-        if (s.role === 'admin' && s.email === ADMIN_EMAIL) {
-          currentUser = { name: 'Super Admin', email: ADMIN_EMAIL, role: 'admin', balance: 0, todayOtps: 0, todayRev: 0 };
+        if (raw) {
+          const s = JSON.parse(raw);
+          if (s.role === 'admin' && s.email === ADMIN_EMAIL) {
+            currentUser = { name: 'Super Admin', email: ADMIN_EMAIL, role: 'admin', balance: 0, todayOtps: 0, todayRev: 0 };
+            enterApp();
+            return;
+          }
+          const dev = await registerOrUpdateThisDevice();
+          currentUser = { name: dev.deviceName, email: SHARED_LOGIN_EMAIL, role: 'user', deviceId: dev.deviceId };
           enterApp();
           return;
         }
-        const found = getUsers().find(u => u.email === s.email && u.status === 'approved');
-        if (found) {
-          currentUser = { ...found, role: 'user' };
-          enterApp();
-        }
       } catch (_) {}
+
+      if (localStorage.getItem(MANUAL_LOGOUT_KEY) !== '1') {
+        const dev = await registerOrUpdateThisDevice();
+        currentUser = { name: dev.deviceName, email: SHARED_LOGIN_EMAIL, role: 'user', deviceId: dev.deviceId };
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify({ email: SHARED_LOGIN_EMAIL, role: 'user', deviceId: dev.deviceId }));
+        enterApp();
+      }
     }
 
     populateCountrySelects();
