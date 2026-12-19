@@ -6,14 +6,14 @@
   <title>👑 AUREX DYNASTY — OTP Panel</title>
   <style>
     :root {
-      --bg: #f5f6fb;
+      --bg: #f0f9ff;
       --card: #ffffff;
       --text: #18182b;
       --muted: #6b7280;
-      --primary: #6d5dfc;
-      --primary-dark: #4f46e5;
+      --primary: #0ea5e9;
+      --primary-dark: #0284c7;
       --gold: #d4af37;
-      --border: #e5e7eb;
+      --border: #e0f2fe;
       --success: #16a34a;
       --danger: #dc2626;
       --warn: #d97706;
@@ -89,25 +89,21 @@
     .btn-danger { background: var(--danger); }
 
     @keyframes buttonRygbCycle {
-      0%   { background: linear-gradient(135deg, #ff0000, #d90429); color: #ffffff; box-shadow: 0 0 18px rgba(255, 0, 0, 0.55); }
-      25%  { background: linear-gradient(135deg, #ffe600, #ffaa00); color: #111827; box-shadow: 0 0 18px rgba(255, 230, 0, 0.6); }
-      50%  { background: linear-gradient(135deg, #00e65b, #009e49); color: #ffffff; box-shadow: 0 0 18px rgba(0, 230, 91, 0.55); }
-      75%  { background: linear-gradient(135deg, #0066ff, #1d4ed8); color: #ffffff; box-shadow: 0 0 18px rgba(0, 102, 255, 0.6); }
-      100% { background: linear-gradient(135deg, #ff0000, #d90429); color: #ffffff; box-shadow: 0 0 18px rgba(255, 0, 0, 0.55); }
+      0%   { background: linear-gradient(135deg, #38bdf8, #0284c7); color: #ffffff; box-shadow: 0 0 10px rgba(56, 189, 248, 0.25); }
+      50%  { background: linear-gradient(135deg, #0ea5e9, #0369a1); color: #ffffff; box-shadow: 0 0 10px rgba(14, 165, 233, 0.25); }
+      100% { background: linear-gradient(135deg, #38bdf8, #0284c7); color: #ffffff; box-shadow: 0 0 10px rgba(56, 189, 248, 0.25); }
     }
 
     @keyframes navRygbCycle {
-      0%   { background: linear-gradient(135deg, #d90429, #9b001c); color: #ffffff; box-shadow: 0 0 12px rgba(217, 4, 41, 0.45); }
-      25%  { background: linear-gradient(135deg, #f59e0b, #b45309); color: #ffffff; box-shadow: 0 0 12px rgba(245, 158, 11, 0.45); }
-      50%  { background: linear-gradient(135deg, #059669, #065f46); color: #ffffff; box-shadow: 0 0 12px rgba(5, 150, 105, 0.45); }
-      75%  { background: linear-gradient(135deg, #1d4ed8, #1e3a8a); color: #ffffff; box-shadow: 0 0 12px rgba(29, 78, 216, 0.45); }
-      100% { background: linear-gradient(135deg, #d90429, #9b001c); color: #ffffff; box-shadow: 0 0 12px rgba(217, 4, 41, 0.45); }
+      0%   { background: linear-gradient(135deg, #38bdf8, #0284c7); color: #ffffff; box-shadow: 0 0 8px rgba(56, 189, 248, 0.2); }
+      50%  { background: linear-gradient(135deg, #0ea5e9, #0369a1); color: #ffffff; box-shadow: 0 0 8px rgba(14, 165, 233, 0.2); }
+      100% { background: linear-gradient(135deg, #38bdf8, #0284c7); color: #ffffff; box-shadow: 0 0 8px rgba(56, 189, 248, 0.2); }
     }
 
     .app .btn,
     .app .btn-sm,
     .app .tab.active {
-      animation: buttonRygbCycle 2s linear infinite;
+      animation: buttonRygbCycle 4s ease-in-out infinite;
       border: none;
     }
 
@@ -128,38 +124,24 @@
       pointer-events: none;
       overflow: hidden;
       background-size: 200% 200%;
-      animation: liveColorFloat 16s steps(4, end) infinite;
-      filter: blur(16px) saturate(2.55) contrast(1.22);
+      animation: liveColorFloat 16s ease-in-out infinite;
+      filter: blur(22px) saturate(1.1) contrast(1.02);
     }
 
     @keyframes liveColorFloat {
-      0%, 24% {
+      0%, 100% {
         background:
-          radial-gradient(circle at 12% 18%, rgba(255, 0, 0, 0.96), transparent 54%),
-          radial-gradient(circle at 88% 20%, rgba(255, 220, 0, 0.95), transparent 54%),
-          radial-gradient(circle at 20% 88%, rgba(255, 0, 128, 0.90), transparent 56%),
-          radial-gradient(circle at 85% 85%, rgba(255, 115, 0, 0.92), transparent 56%);
+          radial-gradient(circle at 15% 20%, rgba(125, 211, 252, 0.36), transparent 56%),
+          radial-gradient(circle at 85% 22%, rgba(186, 230, 253, 0.34), transparent 56%),
+          radial-gradient(circle at 25% 85%, rgba(56, 189, 248, 0.24), transparent 58%),
+          radial-gradient(circle at 82% 84%, rgba(224, 242, 254, 0.35), transparent 58%);
       }
-      25%, 49% {
+      50% {
         background:
-          radial-gradient(circle at 15% 22%, rgba(0, 255, 102, 0.96), transparent 54%),
-          radial-gradient(circle at 86% 18%, rgba(0, 229, 255, 0.95), transparent 54%),
-          radial-gradient(circle at 22% 86%, rgba(16, 185, 129, 0.92), transparent 56%),
-          radial-gradient(circle at 84% 88%, rgba(0, 102, 255, 0.94), transparent 56%);
-      }
-      50%, 74% {
-        background:
-          radial-gradient(circle at 14% 20%, rgba(139, 92, 246, 0.96), transparent 54%),
-          radial-gradient(circle at 88% 24%, rgba(255, 0, 102, 0.94), transparent 54%),
-          radial-gradient(circle at 20% 85%, rgba(255, 196, 0, 0.94), transparent 56%),
-          radial-gradient(circle at 86% 84%, rgba(0, 210, 255, 0.92), transparent 56%);
-      }
-      75%, 100% {
-        background:
-          radial-gradient(circle at 18% 18%, rgba(0, 102, 255, 0.96), transparent 54%),
-          radial-gradient(circle at 85% 22%, rgba(255, 230, 0, 0.95), transparent 54%),
-          radial-gradient(circle at 18% 88%, rgba(0, 255, 102, 0.94), transparent 56%),
-          radial-gradient(circle at 88% 85%, rgba(255, 0, 0, 0.94), transparent 56%);
+          radial-gradient(circle at 22% 24%, rgba(186, 230, 253, 0.38), transparent 56%),
+          radial-gradient(circle at 78% 18%, rgba(125, 211, 252, 0.32), transparent 56%),
+          radial-gradient(circle at 20% 82%, rgba(224, 242, 254, 0.36), transparent 58%),
+          radial-gradient(circle at 86% 86%, rgba(56, 189, 248, 0.24), transparent 58%);
       }
     }
 
@@ -200,10 +182,10 @@
     .topbar {
       position: sticky; top: 0; z-index: 30;
       display: flex; align-items: center; justify-content: space-between;
-      padding: 12px 16px; background: rgba(255, 255, 255, 0.72); backdrop-filter: blur(14px);
+      padding: 12px 16px; background: rgba(240, 249, 255, 0.85); backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
     }
-    body.dark .topbar { background: rgba(11, 15, 29, 0.76); }
+    body.dark .topbar { background: rgba(11, 15, 29, 0.82); }
     .top-left { display: flex; align-items: center; gap: 12px; font-weight: 700; }
     .top-right { display: flex; align-items: center; gap: 8px; }
     .pill {
@@ -211,20 +193,20 @@
       background: var(--bg); border: 1px solid var(--border); cursor: pointer; color: var(--text);
     }
     .marquee {
-      background: rgba(238, 242, 255, 0.88); color: #3730a3; padding: 8px 14px; font-size: 13px; font-weight: 600;
+      background: rgba(224, 242, 254, 0.9); color: #0369a1; padding: 8px 14px; font-size: 13px; font-weight: 600;
       white-space: nowrap; overflow: hidden; border-bottom: 1px solid var(--border);
     }
-    body.dark .marquee { background: rgba(19, 26, 46, 0.9); color: #c7d2fe; }
+    body.dark .marquee { background: rgba(19, 26, 46, 0.9); color: #bae6fd; }
 
     .drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 40; }
     .drawer-backdrop.open { display: block; }
     .drawer {
       position: fixed; top: 0; left: -290px; width: 280px; height: 100vh;
-      background: rgba(255, 255, 255, 0.56); backdrop-filter: blur(18px);
+      background: rgba(240, 249, 255, 0.88); backdrop-filter: blur(18px);
       border-right: 1px solid var(--border); z-index: 50;
       transition: left 0.25s ease; padding: 16px; overflow-y: auto;
     }
-    body.dark .drawer { background: rgba(11, 15, 29, 0.64); }
+    body.dark .drawer { background: rgba(11, 15, 29, 0.84); }
     .drawer.open { left: 0; }
     .drawer-user { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
     .avatar { width: 38px; height: 38px; border-radius: 50%; background: var(--primary); color: #fff; display: grid; place-items: center; font-weight: 700; }
@@ -240,31 +222,31 @@
       font-weight: 800;
       text-decoration: none;
       color: #ffffff;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
-      animation: navRygbCycle 4s ease-in-out infinite;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+      animation: navRygbCycle 5s ease-in-out infinite;
     }
     .nav-item.active { outline: 2px solid #ffffff; }
     .nav-item.danger { color: #fff; }
 
     .container { max-width: 840px; margin: 0 auto; padding: 16px; }
     .card {
-      background: rgba(255, 255, 255, 0.68);
+      background: rgba(255, 255, 255, 0.86);
       backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.45);
+      border: 1px solid var(--border);
       border-radius: 18px;
       padding: 16px; margin-bottom: 14px;
     }
     body.dark .card {
-      background: rgba(11, 15, 29, 0.72);
+      background: rgba(11, 15, 29, 0.78);
       border-color: rgba(255, 255, 255, 0.14);
     }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
     .admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; margin-bottom: 14px; }
     .admin-grid .btn.active-sec { outline: 3px solid #ffffff; }
 
-    /* MiahSMS-style Dashboard */
+    /* Sky-themed Dashboard */
     .dash-hero {
-      background: linear-gradient(135deg, #5b5cf6, #7c6cf6);
+      background: linear-gradient(135deg, #0ea5e9, #38bdf8);
       color: #fff;
       border-radius: 20px;
       padding: 16px 18px;
@@ -273,24 +255,24 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      box-shadow: 0 10px 26px rgba(91, 92, 246, 0.25);
+      box-shadow: 0 10px 24px rgba(14, 165, 233, 0.22);
     }
     .dash-hero-left { display: flex; align-items: center; gap: 12px; }
     .dash-hero-avatar {
       width: 44px; height: 44px; border-radius: 12px;
-      background: rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.24);
       display: grid; place-items: center; font-weight: 900; font-size: 18px;
     }
     .dash-live-pill {
       font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
-      background: rgba(255,255,255,0.2); display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.24); display: inline-flex; align-items: center; gap: 6px;
     }
     .dash-ring-wrap {
       width: 118px; height: 118px; margin: 14px auto 8px; border-radius: 50%;
-      background: conic-gradient(#6d5dfc var(--pct, 0%), #e5e7eb 0);
+      background: conic-gradient(#0ea5e9 var(--pct, 0%), #e0f2fe 0);
       display: grid; place-items: center; position: relative;
     }
-    body.dark .dash-ring-wrap { background: conic-gradient(#818cf8 var(--pct, 0%), #25304d 0); }
+    body.dark .dash-ring-wrap { background: conic-gradient(#38bdf8 var(--pct, 0%), #25304d 0); }
     .dash-ring-inner {
       width: 92px; height: 92px; border-radius: 50%;
       background: var(--card); display: flex; flex-direction: column;
@@ -301,7 +283,7 @@
     }
     .dash-bar-fill {
       height: 100%; border-radius: 999px;
-      background: linear-gradient(90deg, #6d5dfc, #8b5cf6);
+      background: linear-gradient(90deg, #0ea5e9, #38bdf8);
       width: 0%; transition: width 0.35s ease;
     }
     .quick-actions-4 {
@@ -326,7 +308,7 @@
 
     .notice-board-card {
       border-left: 5px solid var(--primary);
-      background: rgba(255, 255, 255, 0.86);
+      background: rgba(255, 255, 255, 0.9);
     }
     body.dark .notice-board-card {
       background: rgba(19, 26, 46, 0.92);
@@ -369,7 +351,7 @@
     }
     #payMethodButtons .tab.active {
       border-color: var(--primary-dark);
-      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.25);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.22);
     }
     #payMethodButtons .tab img,
     #payMethodButtons .tab span {
@@ -625,12 +607,12 @@
           <svg id="otpTrendSvg" viewBox="0 0 600 180" style="width:100%;height:auto;display:block">
             <defs>
               <linearGradient id="otpAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#6d5dfc" stop-opacity="0.35" />
-                <stop offset="100%" stop-color="#6d5dfc" stop-opacity="0.02" />
+                <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.32" />
+                <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.02" />
               </linearGradient>
             </defs>
             <path id="otpAreaPath" fill="url(#otpAreaGrad)" d=""></path>
-            <path id="otpLinePath" fill="none" stroke="#6d5dfc" stroke-width="3" stroke-linecap="round" d=""></path>
+            <path id="otpLinePath" fill="none" stroke="#0ea5e9" stroke-width="3" stroke-linecap="round" d=""></path>
           </svg>
           <div style="font-size:11px;color:var(--muted);margin-top:6px">OTPs local logs থেকে আপডেট হয়</div>
         </div>
