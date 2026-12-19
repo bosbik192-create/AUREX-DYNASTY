@@ -312,11 +312,14 @@
       border-color: var(--primary-dark);
       box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.25);
     }
-    #payMethodButtons .tab img {
+    #payMethodButtons .tab img,
+    #payMethodButtons .tab span {
       width: 100%;
       height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       object-fit: contain;
-      display: block;
       border-radius: 8px;
     }
     #payMethodButtons .tab[data-method="Binance"] {
@@ -736,13 +739,25 @@
             <label>🏦 SELECT METHOD</label>
             <div class="tabs-3" id="payMethodButtons">
               <button type="button" class="tab active" data-method="বিকাশ" aria-label="বিকাশ" onclick="selectPayMethod('বিকাশ', this)">
-                <img src="1000025443.png" alt="bKash" />
+                <img
+                  src="1000025443.png"
+                  alt="bKash"
+                  onerror="this.replaceWith(Object.assign(document.createElement('span'),{innerHTML:'<svg viewBox=&quot;0 0 120 48&quot; style=&quot;width:100%;height:100%&quot;><rect width=&quot;120&quot; height=&quot;48&quot; rx=&quot;8&quot; fill=&quot;#fff&quot;/><text x=&quot;14&quot; y=&quot;33&quot; fill=&quot;#e2136e&quot; font-size=&quot;26&quot; font-weight=&quot;900&quot; font-family=&quot;sans-serif&quot;>bKash</text><polygon points=&quot;84,8 112,20 96,42&quot; fill=&quot;#e2136e&quot;/></svg>'}))"
+                />
               </button>
               <button type="button" class="tab" data-method="নগদ" aria-label="নগদ" onclick="selectPayMethod('নগদ', this)">
-                <img src="1000025442.png" alt="Nagad" />
+                <img
+                  src="1000025442.png"
+                  alt="Nagad"
+                  onerror="this.replaceWith(Object.assign(document.createElement('span'),{innerHTML:'<svg viewBox=&quot;0 0 120 48&quot; style=&quot;width:100%;height:100%&quot;><rect width=&quot;120&quot; height=&quot;48&quot; rx=&quot;8&quot; fill=&quot;#fff&quot;/><circle cx=&quot;28&quot; cy=&quot;24&quot; r=&quot;15&quot; fill=&quot;#f7941d&quot;/><text x=&quot;49&quot; y=&quot;33&quot; fill=&quot;#ec1c24&quot; font-size=&quot;26&quot; font-weight=&quot;900&quot;>নগদ</text></svg>'}))"
+                />
               </button>
               <button type="button" class="tab" data-method="Binance" aria-label="Binance" onclick="selectPayMethod('Binance', this)">
-                <img src="1000025444.png" alt="Binance" />
+                <img
+                  src="1000025444.png"
+                  alt="Binance"
+                  onerror="this.replaceWith(Object.assign(document.createElement('span'),{innerHTML:'<svg viewBox=&quot;0 0 120 48&quot; style=&quot;width:100%;height:100%&quot;><rect width=&quot;120&quot; height=&quot;48&quot; rx=&quot;8&quot; fill=&quot;#000&quot;/><polygon points=&quot;22,12 31,21 22,30 13,21&quot; fill=&quot;#f3ba2f&quot;/><text x=&quot;38&quot; y=&quot;31&quot; fill=&quot;#f3ba2f&quot; font-size=&quot;16&quot; font-weight=&quot;900&quot; font-family=&quot;sans-serif&quot;>BINANCE</text></svg>'}))"
+                />
               </button>
             </div>
           </div>
