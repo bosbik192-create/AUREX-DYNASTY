@@ -261,10 +261,69 @@
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
     .admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; margin-bottom: 14px; }
     .admin-grid .btn.active-sec { outline: 3px solid #ffffff; }
-    .banner {
-      background: linear-gradient(135deg, #6d5dfc, #8b5cf6); color: #fff;
-      border-radius: 18px; padding: 18px; margin-bottom: 14px;
+
+    /* MiahSMS-style Dashboard */
+    .dash-hero {
+      background: linear-gradient(135deg, #5b5cf6, #7c6cf6);
+      color: #fff;
+      border-radius: 20px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 10px 26px rgba(91, 92, 246, 0.25);
     }
+    .dash-hero-left { display: flex; align-items: center; gap: 12px; }
+    .dash-hero-avatar {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: rgba(255,255,255,0.22);
+      display: grid; place-items: center; font-weight: 900; font-size: 18px;
+    }
+    .dash-live-pill {
+      font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+      background: rgba(255,255,255,0.2); display: inline-flex; align-items: center; gap: 6px;
+    }
+    .dash-ring-wrap {
+      width: 118px; height: 118px; margin: 14px auto 8px; border-radius: 50%;
+      background: conic-gradient(#6d5dfc var(--pct, 0%), #e5e7eb 0);
+      display: grid; place-items: center; position: relative;
+    }
+    body.dark .dash-ring-wrap { background: conic-gradient(#818cf8 var(--pct, 0%), #25304d 0); }
+    .dash-ring-inner {
+      width: 92px; height: 92px; border-radius: 50%;
+      background: var(--card); display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+    }
+    .dash-bar-track {
+      height: 8px; border-radius: 999px; background: var(--border); overflow: hidden; margin-top: 6px;
+    }
+    .dash-bar-fill {
+      height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, #6d5dfc, #8b5cf6);
+      width: 0%; transition: width 0.35s ease;
+    }
+    .quick-actions-4 {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px;
+    }
+    @media (max-width: 560px) { .quick-actions-4 { grid-template-columns: repeat(2, 1fr); } }
+    .qa-btn {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px 10px; cursor: pointer; color: var(--text);
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      font-weight: 700; font-size: 12px;
+    }
+    .qa-icon {
+      width: 36px; height: 36px; border-radius: 10px; background: var(--bg);
+      display: grid; place-items: center; font-size: 16px; font-weight: 800; color: var(--primary-dark);
+    }
+    .perf-row { margin-bottom: 12px; }
+    .perf-meta { display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-bottom: 5px; }
+    .seg-tabs { display: inline-flex; background: var(--bg); padding: 4px; border-radius: 12px; gap: 4px; }
+    .seg-btn { border: none; background: transparent; color: var(--muted); padding: 6px 12px; border-radius: 9px; font-weight: 700; cursor: pointer; font-size: 12px; }
+    .seg-btn.active { background: var(--card); color: var(--text); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+
     .notice-board-card {
       border-left: 5px solid var(--primary);
       background: rgba(255, 255, 255, 0.86);
@@ -474,24 +533,104 @@
 
       <!-- Dashboard -->
       <section class="page active" id="page-dashboard">
-        <div class="banner">
-          <div class="row">
+        <div class="dash-hero">
+          <div class="dash-hero-left">
+            <div class="dash-hero-avatar" id="heroAvatar">A</div>
             <div>
-              <div style="font-size:13px;opacity:0.9" id="deviceBannerLabel">👑 Welcome, AUREX DYNASTY</div>
-              <div style="font-size:22px;font-weight:800;margin-top:4px" id="dashStats">📩 Today: 0 OTPs • 💰 ৳0.0000</div>
+              <div style="font-size:12px;opacity:0.9" id="heroGreeting">Good morning,</div>
+              <div style="font-size:18px;font-weight:800" id="heroName">AUREX DYNASTY</div>
+              <div style="font-size:12px;opacity:0.92;margin-top:2px" id="dashStats">Today +৳0.0000 • 0 OTPs</div>
+              <div style="font-size:11px;opacity:0.85;margin-top:2px" id="deviceBannerLabel">📱 Device • 🌐 IP • 🆔 ID</div>
             </div>
-            <button class="btn btn-sm" onclick="syncStatsFromMiahSMS()">↻ Stats</button>
+          </div>
+          <div style="text-align:right">
+            <div class="dash-live-pill">● LIVE</div>
+            <div style="margin-top:8px">
+              <button class="btn btn-sm" onclick="syncStatsFromMiahSMS()">↻ Stats</button>
+            </div>
           </div>
         </div>
+
         <div class="grid-2">
-          <div class="card">
-            <div style="font-size:12px;color:var(--muted);font-weight:700">📩 TODAY OTPS</div>
-            <div style="font-size:32px;font-weight:900;margin-top:6px" id="todayOtps">0</div>
+          <div class="card" style="text-align:center">
+            <div class="row" style="justify-content:flex-start">
+              <span style="font-size:12px;color:var(--muted);font-weight:800">📩 TODAY OTPS</span>
+            </div>
+            <div class="dash-ring-wrap" id="otpRingWrap" style="--pct:0%">
+              <div class="dash-ring-inner">
+                <div style="font-size:26px;font-weight:900" id="todayOtps">0</div>
+                <div style="font-size:10px;color:var(--muted);font-weight:700">OTPS</div>
+              </div>
+            </div>
+            <div style="font-size:12px;color:var(--primary-dark);font-weight:700" id="otpCompareText">0% of yesterday's 0</div>
           </div>
+
           <div class="card">
-            <div style="font-size:12px;color:var(--muted);font-weight:700">💰 TODAY REVENUE</div>
-            <div style="font-size:32px;font-weight:900;margin-top:6px;color:var(--primary)" id="todayRev">৳0.0000</div>
+            <div class="row" style="justify-content:flex-start">
+              <span style="font-size:12px;color:var(--muted);font-weight:800">💰 TODAY REVENUE</span>
+            </div>
+            <div style="font-size:30px;font-weight:900;margin-top:10px;color:var(--primary-dark)" id="todayRev">৳0.0000</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px" id="yestRevText">Yesterday ৳0.0000</div>
+
+            <div style="margin-top:14px">
+              <div class="row" style="font-size:12px;color:var(--muted)"><span>Today</span><span id="todayBarVal">৳0.0000</span></div>
+              <div class="dash-bar-track"><div class="dash-bar-fill" id="todayBarFill"></div></div>
+            </div>
+            <div style="margin-top:10px">
+              <div class="row" style="font-size:12px;color:var(--muted)"><span>Yest.</span><span id="yestBarVal">৳0.0000</span></div>
+              <div class="dash-bar-track"><div class="dash-bar-fill" id="yestBarFill" style="opacity:0.45"></div></div>
+            </div>
           </div>
+        </div>
+
+        <div class="quick-actions-4">
+          <button type="button" class="qa-btn" onclick="openPage('getnumber')">
+            <span class="qa-icon">#</span>
+            <span>Get Number</span>
+          </button>
+          <button type="button" class="qa-btn" onclick="openPage('payment')">
+            <span class="qa-icon">💳</span>
+            <span>Withdraw</span>
+          </button>
+          <button type="button" class="qa-btn" onclick="openPage('summary')">
+            <span class="qa-icon">📊</span>
+            <span>Summary</span>
+          </button>
+          <button type="button" class="qa-btn" onclick="openPage('livesms')">
+            <span class="qa-icon">&gt;_</span>
+            <span>Console</span>
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="row" style="margin-bottom:4px">
+            <h4>★ Your Top Performers</h4>
+            <span style="font-size:11px;color:var(--muted)" id="perfResetNote">Resets daily</span>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:12px">সফল OTP অনুযায়ী শীর্ষ প্ল্যাটফর্ম/সার্ভিস</div>
+          <div id="topPerformersList"></div>
+        </div>
+
+        <div class="card">
+          <div class="row" style="margin-bottom:10px">
+            <div class="seg-tabs">
+              <button type="button" class="seg-btn active" id="btnChartHourly" onclick="setChartRange('hourly')">Hourly</button>
+              <button type="button" class="seg-btn" id="btnChart7d" onclick="setChartRange('7d')">7 Days</button>
+            </div>
+            <span class="badge b-ok">● Live</span>
+          </div>
+          <div style="font-size:12px;font-weight:700;color:var(--primary-dark);margin-bottom:8px" id="chartPeakLabel">Peak 13:00 • 0 OTPs</div>
+          <svg id="otpTrendSvg" viewBox="0 0 600 180" style="width:100%;height:auto;display:block">
+            <defs>
+              <linearGradient id="otpAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#6d5dfc" stop-opacity="0.35" />
+                <stop offset="100%" stop-color="#6d5dfc" stop-opacity="0.02" />
+              </linearGradient>
+            </defs>
+            <path id="otpAreaPath" fill="url(#otpAreaGrad)" d=""></path>
+            <path id="otpLinePath" fill="none" stroke="#6d5dfc" stroke-width="3" stroke-linecap="round" d=""></path>
+          </svg>
+          <div style="font-size:11px;color:var(--muted);margin-top:6px">OTPs local logs থেকে আপডেট হয়</div>
         </div>
       </section>
 
@@ -863,6 +1002,7 @@
     let autoFakeSmsTimer = null;
     const seenOtpFingerprints = new Set();
     let fakeSmsFeed = [];
+    let chartRangeMode = 'hourly';
 
     function initFallingFlowers() {
       const layer = document.getElementById('flowerLayer');
@@ -1000,6 +1140,8 @@
           balance: 0,
           todayOtps: 0,
           todayRev: 0,
+          yesterdayOtps: 0,
+          yesterdayRev: 0,
           lastDate: todayKey(),
           lastSeen: now
         };
@@ -1008,6 +1150,8 @@
         d.deviceName = name;
         d.lastSeen = now;
         if (d.lastDate !== todayKey()) {
+          d.yesterdayOtps = Number(d.todayOtps || 0);
+          d.yesterdayRev = Number(d.todayRev || 0);
           d.todayOtps = 0;
           d.todayRev = 0;
           d.lastDate = todayKey();
@@ -1042,7 +1186,9 @@
         ip: 'N/A',
         balance: 0,
         todayOtps: 0,
-        todayRev: 0
+        todayRev: 0,
+        yesterdayOtps: 0,
+        yesterdayRev: 0
       };
     }
 
@@ -1783,6 +1929,94 @@
       if (preview) preview.textContent = pool.length ? pool.join(', ') : '📭 Pool খালি — নম্বর অ্যাড করুন।';
     }
 
+    function setChartRange(m) {
+      chartRangeMode = m;
+      document.getElementById('btnChartHourly')?.classList.toggle('active', m === 'hourly');
+      document.getElementById('btnChart7d')?.classList.toggle('active', m === '7d');
+      renderDashboardWidgets();
+    }
+
+    function renderDashboardWidgets() {
+      const dev = getCurrentDeviceObj();
+      const otps = Number(dev.todayOtps || 0);
+      const rev = Number(dev.todayRev || 0);
+      const yestOtps = Math.max(0, Number(dev.yesterdayOtps || 0));
+      const yestRev = Math.max(0, Number(dev.yesterdayRev || 0));
+
+      const name = currentUser?.role === 'admin' ? 'Super Admin' : (dev.deviceName || 'AUREX DYNASTY');
+      const hour = new Date().getHours();
+      const greeting = hour < 12 ? 'Good morning,' : (hour < 18 ? 'Good afternoon,' : 'Good evening,');
+      if (document.getElementById('heroGreeting')) document.getElementById('heroGreeting').textContent = greeting;
+      if (document.getElementById('heroName')) document.getElementById('heroName').textContent = name;
+      if (document.getElementById('heroAvatar')) document.getElementById('heroAvatar').textContent = name.charAt(0).toUpperCase();
+
+      const pct = yestOtps > 0 ? Math.min(100, Math.round((otps / yestOtps) * 100)) : (otps > 0 ? 100 : 0);
+      const ring = document.getElementById('otpRingWrap');
+      if (ring) ring.style.setProperty('--pct', pct + '%');
+      if (document.getElementById('otpCompareText')) document.getElementById('otpCompareText').textContent = `${pct}% of yesterday's ${yestOtps}`;
+
+      if (document.getElementById('yestRevText')) document.getElementById('yestRevText').textContent = `Yesterday ৳${yestRev.toFixed(4)}`;
+      const maxRev = Math.max(rev, yestRev, 0.0001);
+      if (document.getElementById('todayBarVal')) document.getElementById('todayBarVal').textContent = `৳${rev.toFixed(4)}`;
+      if (document.getElementById('yestBarVal')) document.getElementById('yestBarVal').textContent = `৳${yestRev.toFixed(4)}`;
+      if (document.getElementById('todayBarFill')) document.getElementById('todayBarFill').style.width = `${Math.round((rev / maxRev) * 100)}%`;
+      if (document.getElementById('yestBarFill')) document.getElementById('yestBarFill').style.width = `${Math.round((yestRev / maxRev) * 100)}%`;
+
+      const perfMap = {};
+      for (const item of allocated) {
+        if (item.status !== 'OTP RECEIVED') continue;
+        const key = item.service || 'SMS';
+        if (!perfMap[key]) perfMap[key] = { count: 0, amount: 0 };
+        perfMap[key].count += 1;
+        perfMap[key].amount += Number(item.rate || otpRate);
+      }
+      const perfEntries = Object.entries(perfMap).sort((a, b) => b[1].count - a[1].count).slice(0, 4);
+      const perfBox = document.getElementById('topPerformersList');
+      if (perfBox) {
+        if (!perfEntries.length) {
+          perfBox.innerHTML = '<div style="font-size:12px;color:var(--muted)">এখনো কোনো সফল OTP রেকর্ড নেই।</div>';
+        } else {
+          const topCount = perfEntries[0][1].count || 1;
+          perfBox.innerHTML = perfEntries.map(([svc, info]) => `
+            <div class="perf-row">
+              <div class="perf-meta">
+                <b>${esc(svc)}</b>
+                <span style="text-align:right"><b>${info.count} OTPs</b><br/><span style="font-size:11px;color:var(--primary-dark)">৳${info.amount.toFixed(4)}</span></span>
+              </div>
+              <div class="dash-bar-track"><div class="dash-bar-fill" style="width:${Math.round((info.count / topCount) * 100)}%"></div></div>
+            </div>
+          `).join('');
+        }
+      }
+
+      const points = chartRangeMode === 'hourly'
+        ? Array.from({ length: 12 }, (_, i) => {
+            const slot = i * 2;
+            const c = allocated.filter(x => x.status === 'OTP RECEIVED' && new Date(x.id).getHours() >= slot && new Date(x.id).getHours() < slot + 2).length;
+            return { label: `${String(slot).padStart(2, '0')}:00`, val: c };
+          })
+        : Array.from({ length: 7 }, (_, i) => {
+            const d = new Date(Date.now() - (6 - i) * 86400000);
+            const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            const c = todayOtpLogs.filter(x => x.date === k).length;
+            return { label: k.slice(5), val: c };
+          });
+
+      const maxVal = Math.max(...points.map(p => p.val), 1);
+      const peak = points.reduce((best, cur) => cur.val > best.val ? cur : best, points[0]);
+      if (document.getElementById('chartPeakLabel')) document.getElementById('chartPeakLabel').textContent = `Peak ${peak.label} • ${peak.val} OTPs`;
+
+      const coords = points.map((p, idx) => {
+        const x = 20 + (idx / Math.max(points.length - 1, 1)) * 560;
+        const y = 155 - (p.val / maxVal) * 125;
+        return [x, y];
+      });
+      const lineD = coords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c[0].toFixed(1)} ${c[1].toFixed(1)}`).join(' ');
+      const areaD = `${lineD} L 580 165 L 20 165 Z`;
+      document.getElementById('otpLinePath')?.setAttribute('d', lineD);
+      document.getElementById('otpAreaPath')?.setAttribute('d', areaD);
+    }
+
     function updateStats() {
       const dev = getCurrentDeviceObj();
       const bal = Number(dev.balance || 0), otps = Number(dev.todayOtps || 0), rev = Number(dev.todayRev || 0);
@@ -1792,13 +2026,14 @@
       document.getElementById('balancePill').textContent = '💰 ৳' + bal.toFixed(4);
       const wPill = document.getElementById('withdrawBalPill');
       if (wPill) wPill.textContent = '💰 ৳' + bal.toFixed(4);
-      document.getElementById('dashStats').textContent = `📩 Today: ${otps} OTPs • 💰 ৳${rev.toFixed(4)}`;
+      document.getElementById('dashStats').textContent = `Today +৳${rev.toFixed(4)} • ${otps} OTPs`;
       document.getElementById('rateLabel').textContent = '৳' + otpRate;
       document.getElementById('marqueeRate').innerHTML = `<span>👑 AUREX DYNASTY OTP Panel • 💵 Default Rate: ৳${otpRate} | 💳 Withdraw: ৳${MIN_WITHDRAW}–৳${MAX_WITHDRAW} | 🎁 Referral: ৳${REF_BONUS_AMOUNT} / ${REF_REQUIRED_SMS} SMS</span>`;
       if (currentUser?.role === 'admin') document.getElementById('pendingBadge').textContent = getWithdraws().filter(w => w.status === 'pending').length;
       const sumAlloc = document.getElementById('sumAllocated'), sumRec = document.getElementById('sumReceived');
       if (sumAlloc) sumAlloc.textContent = allocated.length;
       if (sumRec) sumRec.textContent = allocated.filter(x => x.status === 'OTP RECEIVED').length;
+      renderDashboardWidgets();
       renderReferralCard();
     }
 
