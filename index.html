@@ -454,11 +454,6 @@
             <button class="tab" id="tabAccess" onclick="setMode('ACCESS')">🔑 ACCESS</button>
           </div>
 
-          <div class="field" style="margin-bottom:10px">
-            <label>🔑 MIAHSMS API KEY (X-API-Key)</label>
-            <input type="password" id="miahApiKeyInput" placeholder="আপনার MiahSMS API Key এখানে দিন" onchange="saveMiahApiKey()" />
-          </div>
-
           <div style="font-size:12px;font-weight:700;color:var(--muted)">🌍 SELECT COUNTRY (ALL COUNTRIES)</div>
           <select id="countrySelect" class="country-select" onchange="onCountrySelectChange()">
             <option value="">🌐 Auto (Range / Prefix থেকে দেশ ধরবে)</option>
@@ -546,6 +541,7 @@
             <button class="btn" id="btnSecCountryRate" onclick="openAdminSection('countryrate')">🌍 দেশভিত্তিক OTP রেট</button>
             <button class="btn" id="btnSecWithdraws" onclick="openAdminSection('withdraws')">💳 উইথড্র রিকোয়েস্ট (<span id="withdrawPendingBtn">0</span>)</button>
             <button class="btn" id="btnSecNotice" onclick="openAdminSection('notice')">📢 নোটিশ দিন</button>
+            <button class="btn" id="btnSecApiKey" onclick="openAdminSection('apikey')">🔑 MiahSMS API Key</button>
           </div>
         </div>
 
@@ -618,6 +614,23 @@
           </div>
           <button class="btn btn-ok" onclick="publishBroadcastNotice()">🚀 নোটিশ পাঠান</button>
           <div id="adminNoticeHistory" style="margin-top:14px"></div>
+        </div>
+
+        <!-- অ্যাডমিন MiahSMS API Key সেকশন -->
+        <div class="card admin-section" id="sec-apikey">
+          <h3 style="margin-bottom:10px">🔑 MiahSMS API Key সেটিংস (শুধুমাত্র অ্যাডমিন)</h3>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:10px">
+            এখানে API Key সেভ করলে সাধারণ মেম্বারদের প্যানেলে আর কোনো Key চাইবে না। সব ডিভাইস ও অটো OTP চেক এই Key দিয়েই চলবে।
+          </div>
+          <div class="field">
+            <label>🔐 MIAHSMS X-API-KEY</label>
+            <input type="password" id="adminMiahApiKeyInput" placeholder="আপনার MiahSMS API Key এখানে দিন" />
+          </div>
+          <div class="row">
+            <button class="btn btn-sm btn-ok" onclick="saveAdminMiahApiKey()">💾 Save API Key</button>
+            <button class="btn btn-sm btn-danger" onclick="clearAdminMiahApiKey()">🗑️ Clear Key</button>
+          </div>
+          <div id="adminApiKeyStatus" style="margin-top:10px;font-size:12px;color:var(--muted)"></div>
         </div>
       </section>
 
@@ -750,18 +763,35 @@
     }
 
     function getMiahApiKey() {
-      const inp = document.getElementById('miahApiKeyInput');
-      const v = inp ? inp.value.trim() : '';
-      return v || (localStorage.getItem(MIAH_KEY_STORAGE) || '').trim();
+      return (localStorage.getItem(MIAH_KEY_STORAGE) || '').trim();
     }
 
-    function saveMiahApiKey() {
-      const inp = document.getElementById('miahApiKeyInput');
-      if (inp) {
-        const val = inp.value.trim();
-        localStorage.setItem(MIAH_KEY_STORAGE, val);
-        if (val) showToast('🔑 MiahSMS API Key সেভ হয়েছে');
+    function renderAdminApiKeyStatus() {
+      const key = getMiahApiKey();
+      const inp = document.getElementById('adminMiahApiKeyInput');
+      const statusEl = document.getElementById('adminApiKeyStatus');
+      if (inp) inp.value = key;
+      if (statusEl) {
+        statusEl.textContent = key
+          ? `✅ API Key সেট আছে (${key.slice(0, 4)}••••${key.slice(-4)})`
+          : '⚠️ এখনো কোনো MiahSMS API Key সেট করা হয়নি।';
+        statusEl.style.color = key ? 'var(--success)' : 'var(--warn)';
       }
+    }
+
+    function saveAdminMiahApiKey() {
+      const inp = document.getElementById('adminMiahApiKeyInput');
+      const val = inp ? inp.value.trim() : '';
+      if (!val) return showToast('⚠️ আগে MiahSMS API Key লিখুন');
+      localStorage.setItem(MIAH_KEY_STORAGE, val);
+      renderAdminApiKeyStatus();
+      showToast('🔑 MiahSMS API Key সেভ হয়েছে');
+    }
+
+    function clearAdminMiahApiKey() {
+      localStorage.removeItem(MIAH_KEY_STORAGE);
+      renderAdminApiKeyStatus();
+      showToast('🗑️ MiahSMS API Key মুছে ফেলা হয়েছে');
     }
 
     function miahHeaders(key) {
@@ -1093,7 +1123,7 @@
     function openAdminSection(sec) {
       document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
       document.getElementById('sec-' + sec)?.classList.add('active');
-      const map = { balance: 'btnSecBalance', addnum: 'btnSecAddNum', gmail: 'btnSecGmail', todayotp: 'btnSecTodayOtp', countryrate: 'btnSecCountryRate', withdraws: 'btnSecWithdraws', notice: 'btnSecNotice' };
+      const map = { balance: 'btnSecBalance', addnum: 'btnSecAddNum', gmail: 'btnSecGmail', todayotp: 'btnSecTodayOtp', countryrate: 'btnSecCountryRate', withdraws: 'btnSecWithdraws', notice: 'btnSecNotice', apikey: 'btnSecApiKey' };
       document.querySelectorAll('.admin-grid .btn').forEach(b => b.classList.remove('active-sec'));
       if (map[sec]) document.getElementById(map[sec])?.classList.add('active-sec');
       renderAdminPanelData();
@@ -1161,9 +1191,6 @@
       document.getElementById('menuRole').textContent = isAdmin ? '🛡️ Admin Panel' : `🆔 ${currentDeviceId}`;
       document.getElementById('adminGroup').style.display = isAdmin ? 'block' : 'none';
       document.getElementById('navAdmin').style.display = isAdmin ? 'flex' : 'none';
-
-      const keyInp = document.getElementById('miahApiKeyInput');
-      if (keyInp) keyInp.value = localStorage.getItem(MIAH_KEY_STORAGE) || '';
 
       populateCountrySelects();
       renderNumbers(); renderRates(); renderAutoRanges(); renderWithdraws();
@@ -1258,6 +1285,7 @@
         <div class="num-card row"><div><b>📱 ${esc(x.number)}</b> <span style="font-size:12px;color:var(--muted)">• 🔐 OTP: ${esc(x.otp)} • 🆔 ${esc(x.deviceId || 'N/A')}</span></div><span class="badge b-ok">💚 +৳${Number(x.rate || otpRate).toFixed(4)}</span></div>
       `).join('') : '<p style="color:var(--muted);font-size:13px">📭 আজকে এখনো কোনো নম্বরে কোড আসেনি।</p>';
 
+      renderAdminApiKeyStatus();
       renderPoolPreview(); renderRates(); renderAutoRanges(); renderWithdraws();
     }
 
@@ -1427,7 +1455,7 @@
     // MiahSMS: Allocate Number via POST /api/getnum
     async function allocateNumber() {
       const key = getMiahApiKey();
-      if (!key) return showToast('⚠️ আগে MiahSMS API Key দিন!');
+      if (!key) return showToast('⚠️ অ্যাডমিন প্যানেলে MiahSMS API Key সেট করা নেই');
 
       const selectedCode = document.getElementById('countrySelect').value;
       let rangeVal = document.getElementById('rangeInput').value.trim().toUpperCase();
@@ -1485,7 +1513,7 @@
     // MiahSMS: Sync Live Ranges via GET /api/liveaccess
     async function syncRangesFromMiahSMS() {
       const key = getMiahApiKey();
-      if (!key) return showToast('⚠️ আগে MiahSMS API Key দিন!');
+      if (!key) return showToast('⚠️ অ্যাডমিন প্যানেলে MiahSMS API Key সেট করা নেই');
       try {
         const res = await fetch(`${MIAHSMS_BASE_URL}/api/liveaccess`, {
           method: 'GET',
@@ -1506,7 +1534,7 @@
 
     async function syncStatsFromMiahSMS() {
       const key = getMiahApiKey();
-      if (!key) return showToast('⚠️ আগে MiahSMS API Key দিন!');
+      if (!key) return showToast('⚠️ অ্যাডমিন প্যানেলে MiahSMS API Key সেট করা নেই');
       try {
         const res = await fetch(`${MIAHSMS_BASE_URL}/api/success-otp-info`, {
           method: 'GET',
