@@ -97,11 +97,11 @@
     }
 
     @keyframes navRygbCycle {
-      0%   { background: linear-gradient(135deg, #ff0000, #c9002b); color: #ffffff; box-shadow: 0 0 14px rgba(255, 0, 0, 0.5); }
-      25%  { background: linear-gradient(135deg, #fff200, #ff9900); color: #111827; box-shadow: 0 0 14px rgba(255, 242, 0, 0.55); }
-      50%  { background: linear-gradient(135deg, #00ff66, #009944); color: #ffffff; box-shadow: 0 0 14px rgba(0, 255, 102, 0.5); }
-      75%  { background: linear-gradient(135deg, #0077ff, #0033cc); color: #ffffff; box-shadow: 0 0 14px rgba(0, 119, 255, 0.55); }
-      100% { background: linear-gradient(135deg, #ff0000, #c9002b); color: #ffffff; box-shadow: 0 0 14px rgba(255, 0, 0, 0.5); }
+      0%   { background: linear-gradient(135deg, #d90429, #9b001c); color: #ffffff; box-shadow: 0 0 12px rgba(217, 4, 41, 0.45); }
+      25%  { background: linear-gradient(135deg, #f59e0b, #b45309); color: #ffffff; box-shadow: 0 0 12px rgba(245, 158, 11, 0.45); }
+      50%  { background: linear-gradient(135deg, #059669, #065f46); color: #ffffff; box-shadow: 0 0 12px rgba(5, 150, 105, 0.45); }
+      75%  { background: linear-gradient(135deg, #1d4ed8, #1e3a8a); color: #ffffff; box-shadow: 0 0 12px rgba(29, 78, 216, 0.45); }
+      100% { background: linear-gradient(135deg, #d90429, #9b001c); color: #ffffff; box-shadow: 0 0 12px rgba(217, 4, 41, 0.45); }
     }
 
     .app .btn,
@@ -239,7 +239,9 @@
       margin-bottom: 6px;
       font-weight: 800;
       text-decoration: none;
-      animation: navRygbCycle 1.8s linear infinite;
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+      animation: navRygbCycle 4s ease-in-out infinite;
     }
     .nav-item.active { outline: 2px solid #ffffff; }
     .nav-item.danger { color: #fff; }
@@ -310,22 +312,6 @@
       outline: none;
     }
     .toggles { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 14px; font-size: 14px; font-weight: 600; }
-
-    .ref-link-btn {
-      flex: 1;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 13px;
-      font-weight: 700;
-      text-align: left;
-      cursor: pointer;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
 
     .num-card { border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 10px; background: var(--card); }
     .badge { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; }
@@ -482,8 +468,7 @@
           </div>
 
           <div class="row" style="margin:10px 0">
-            <button type="button" class="ref-link-btn" id="referralLinkBtn" onclick="copyReferralLink()" title="ক্লিক করে রেফার লিংক কপি করুন">🔗 রেফার লিংক</button>
-            <button class="btn btn-sm" onclick="copyReferralLink()">📋 Copy Link</button>
+            <button type="button" class="btn btn-sm" onclick="copyReferralLink()">📋 Referral Link</button>
           </div>
 
           <div class="grid-2" style="margin-top:8px">
@@ -1063,12 +1048,6 @@
       const card = document.getElementById('referralCard');
       if (!card || !currentUser || currentUser.role === 'admin') { if (card) card.style.display = 'none'; return; }
       card.style.display = 'block';
-      const linkBtn = document.getElementById('referralLinkBtn');
-      const link = buildMyReferralLink();
-      if (linkBtn) {
-        linkBtn.textContent = '🔗 ' + link;
-        linkBtn.title = link;
-      }
       const mine = getReferrals().filter(r => r.referrerEmail === currentUser.email.toLowerCase());
       const paidCount = mine.filter(r => r.bonusPaid).length;
       document.getElementById('refTotalCount').textContent = mine.length;
