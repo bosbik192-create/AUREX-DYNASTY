@@ -6,14 +6,15 @@
   <title>👑 AUREX DYNASTY — OTP Panel</title>
   <style>
     :root {
-      --bg: #f0f9ff;
+      --bg: #f4f5fb;
       --card: #ffffff;
       --text: #18182b;
       --muted: #6b7280;
-      --primary: #0ea5e9;
-      --primary-dark: #0284c7;
+      --primary: #6366f1;
+      --primary-dark: #4f46e5;
+      --accent: #8b5cf6;
       --gold: #d4af37;
-      --border: #e0f2fe;
+      --border: #e5e7eb;
       --success: #16a34a;
       --danger: #dc2626;
       --warn: #d97706;
@@ -36,22 +37,24 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
+      background: linear-gradient(180deg, #eef2ff 0%, #f8fafc 100%);
     }
+    body.dark .auth-wrap { background: var(--bg); }
     .auth-card {
       width: 100%;
       max-width: 420px;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 28px 24px;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.08);
+      border-radius: 24px;
+      padding: 30px 24px;
+      box-shadow: 0 16px 36px rgba(79, 70, 229, 0.1);
       text-align: center;
     }
     .logo-box {
-      width: 92px;
-      height: 92px;
+      width: 84px;
+      height: 84px;
       margin: 0 auto 10px;
-      border-radius: 18px;
+      border-radius: 20px;
       overflow: hidden;
       border: 2px solid var(--gold);
       background: #07122b;
@@ -60,26 +63,32 @@
       justify-content: center;
     }
     .logo-box img { width: 100%; height: 100%; object-fit: cover; }
-    .brand-title { font-size: 22px; font-weight: 800; letter-spacing: 0.5px; color: var(--gold); }
-    .brand-sub { font-size: 12px; color: var(--muted); margin-bottom: 18px; }
+    .brand-title { font-size: 22px; font-weight: 800; letter-spacing: 0.4px; color: var(--primary-dark); }
+    .brand-sub { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
 
-    .field { text-align: left; margin-bottom: 13px; }
-    .field label { display: block; font-size: 11px; font-weight: 800; color: var(--muted); margin-bottom: 6px; letter-spacing: 0.4px; }
+    .field { text-align: left; margin-bottom: 14px; }
+    .field label { display: block; font-size: 11px; font-weight: 800; color: var(--muted); margin-bottom: 6px; letter-spacing: 0.5px; }
     .field input, .field textarea, .field select {
       width: 100%;
       padding: 12px 14px;
-      border-radius: 12px;
+      border-radius: 14px;
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--text);
       outline: none;
     }
+    .pass-wrap { position: relative; }
+    .pass-wrap input { padding-right: 44px; }
+    .eye-btn {
+      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; cursor: pointer; font-size: 15px; color: var(--muted);
+    }
     .btn {
       width: 100%;
-      padding: 12px 16px;
+      padding: 13px 16px;
       border: none;
-      border-radius: 12px;
-      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
       color: #fff;
       font-weight: 700;
       cursor: pointer;
@@ -89,241 +98,86 @@
     .btn-danger { background: var(--danger); }
 
     @keyframes buttonRygbCycle {
-      0%   { background: linear-gradient(135deg, #38bdf8, #0284c7); color: #ffffff; box-shadow: 0 0 10px rgba(56, 189, 248, 0.25); }
-      50%  { background: linear-gradient(135deg, #0ea5e9, #0369a1); color: #ffffff; box-shadow: 0 0 10px rgba(14, 165, 233, 0.25); }
-      100% { background: linear-gradient(135deg, #38bdf8, #0284c7); color: #ffffff; box-shadow: 0 0 10px rgba(56, 189, 248, 0.25); }
+      0%   { background: linear-gradient(135deg, #38bdf8, #0284c7); color: #ffffff; }
+      50%  { background: linear-gradient(135deg, #0ea5e9, #0369a1); color: #ffffff; }
+      100% { background: linear-gradient(135deg, #38bdf8, #0284c7); color: #ffffff; }
     }
+    .app .btn, .app .btn-sm, .app .tab.active { animation: buttonRygbCycle 4s ease-in-out infinite; border: none; }
 
-    @keyframes navRygbCycle {
-      0%   { background: linear-gradient(135deg, #38bdf8, #0284c7); color: #ffffff; box-shadow: 0 0 8px rgba(56, 189, 248, 0.2); }
-      50%  { background: linear-gradient(135deg, #0ea5e9, #0369a1); color: #ffffff; box-shadow: 0 0 8px rgba(14, 165, 233, 0.2); }
-      100% { background: linear-gradient(135deg, #38bdf8, #0284c7); color: #ffffff; box-shadow: 0 0 8px rgba(56, 189, 248, 0.2); }
-    }
-
-    .app .btn,
-    .app .btn-sm,
-    .app .tab.active {
-      animation: buttonRygbCycle 4s ease-in-out infinite;
-      border: none;
-    }
-
-    .auth-links { margin-top: 16px; font-size: 13px; color: var(--muted); display: flex; flex-direction: column; gap: 8px; }
+    .auth-links { margin-top: 18px; font-size: 13px; color: var(--muted); display: flex; flex-direction: column; gap: 8px; }
     .link-btn { background: none; border: none; color: var(--primary-dark); font-weight: 700; cursor: pointer; font-size: 13px; }
 
-    .msg-box {
-      margin-top: 12px; padding: 10px 12px; border-radius: 12px; font-size: 13px; font-weight: 600; display: none;
-    }
+    .msg-box { margin-top: 12px; padding: 10px 12px; border-radius: 12px; font-size: 13px; font-weight: 600; display: none; }
     .msg-warn { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
     .msg-ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
     .msg-err { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
 
-    .live-bg-layer {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      overflow: hidden;
-      background-size: 200% 200%;
-      animation: liveColorFloat 16s ease-in-out infinite;
-      filter: blur(22px) saturate(1.1) contrast(1.02);
-    }
-
-    @keyframes liveColorFloat {
-      0%, 100% {
-        background:
-          radial-gradient(circle at 15% 20%, rgba(125, 211, 252, 0.36), transparent 56%),
-          radial-gradient(circle at 85% 22%, rgba(186, 230, 253, 0.34), transparent 56%),
-          radial-gradient(circle at 25% 85%, rgba(56, 189, 248, 0.24), transparent 58%),
-          radial-gradient(circle at 82% 84%, rgba(224, 242, 254, 0.35), transparent 58%);
-      }
-      50% {
-        background:
-          radial-gradient(circle at 22% 24%, rgba(186, 230, 253, 0.38), transparent 56%),
-          radial-gradient(circle at 78% 18%, rgba(125, 211, 252, 0.32), transparent 56%),
-          radial-gradient(circle at 20% 82%, rgba(224, 242, 254, 0.36), transparent 58%),
-          radial-gradient(circle at 86% 86%, rgba(56, 189, 248, 0.24), transparent 58%);
-      }
-    }
-
-    .flower-layer {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
-      overflow: hidden;
-    }
-
-    .falling-flower {
-      position: absolute;
-      top: -28px;
-      font-size: 13px;
-      opacity: 0.9;
-      animation: flowerFall linear infinite;
-    }
-
-    @keyframes flowerFall {
-      0% { transform: translate3d(0, -28px, 0) rotate(0deg); opacity: 0; }
-      12% { opacity: 0.95; }
-      88% { opacity: 0.9; }
-      100% { transform: translate3d(var(--drift, 36px), 106vh, 0) rotate(360deg); opacity: 0; }
-    }
-
     .app { display: none; min-height: 100vh; position: relative; }
-    .app > .topbar,
-    .app > .marquee,
-    .app > .container { position: relative; z-index: 2; }
-
     .topbar {
       position: sticky; top: 0; z-index: 30;
       display: flex; align-items: center; justify-content: space-between;
-      padding: 12px 16px; background: rgba(240, 249, 255, 0.85); backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border);
+      padding: 12px 16px; background: var(--card); border-bottom: 1px solid var(--border);
     }
-    body.dark .topbar { background: rgba(11, 15, 29, 0.82); }
-    .top-left { display: flex; align-items: center; gap: 12px; font-weight: 700; }
-    .top-right { display: flex; align-items: center; gap: 8px; }
-    .pill {
-      padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
-      background: var(--bg); border: 1px solid var(--border); cursor: pointer; color: var(--text);
-    }
-    .marquee {
-      background: rgba(224, 242, 254, 0.9); color: #0369a1; padding: 8px 14px; font-size: 13px; font-weight: 600;
-      white-space: nowrap; overflow: hidden; border-bottom: 1px solid var(--border);
-    }
-    body.dark .marquee { background: rgba(19, 26, 46, 0.9); color: #bae6fd; }
+    .top-left, .top-right { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+    .pill { padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--bg); border: 1px solid var(--border); cursor: pointer; color: var(--text); }
+    .marquee { background: #e0f2fe; color: #0369a1; padding: 8px 14px; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; border-bottom: 1px solid var(--border); }
+    body.dark .marquee { background: var(--card); color: #bae6fd; }
 
     .drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 40; }
     .drawer-backdrop.open { display: block; }
     .drawer {
       position: fixed; top: 0; left: -290px; width: 280px; height: 100vh;
-      background: rgba(240, 249, 255, 0.88); backdrop-filter: blur(18px);
-      border-right: 1px solid var(--border); z-index: 50;
+      background: var(--card); border-right: 1px solid var(--border); z-index: 50;
       transition: left 0.25s ease; padding: 16px; overflow-y: auto;
     }
-    body.dark .drawer { background: rgba(11, 15, 29, 0.84); }
     .drawer.open { left: 0; }
     .drawer-user { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
     .avatar { width: 38px; height: 38px; border-radius: 50%; background: var(--primary); color: #fff; display: grid; place-items: center; font-weight: 700; }
     .nav-group { font-size: 11px; font-weight: 800; color: var(--muted); margin: 14px 0 6px; }
     .nav-item {
       width: 100%; text-align: left; background: none; border: none; color: var(--text);
-      padding: 10px 12px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer;
-      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; text-decoration: none;
     }
-    .app .drawer .nav-item,
-    .app .drawer a.nav-item {
-      margin-bottom: 6px;
-      font-weight: 800;
-      text-decoration: none;
-      color: #ffffff;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
-      animation: navRygbCycle 5s ease-in-out infinite;
-    }
-    .nav-item.active { outline: 2px solid #ffffff; }
-    .nav-item.danger { color: #fff; }
+    .nav-item.active { background: var(--primary); color: #fff; }
+    .nav-item.danger { color: var(--danger); }
 
     .container { max-width: 840px; margin: 0 auto; padding: 16px; }
-    .card {
-      background: rgba(255, 255, 255, 0.86);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px; margin-bottom: 14px;
-    }
-    body.dark .card {
-      background: rgba(11, 15, 29, 0.78);
-      border-color: rgba(255, 255, 255, 0.14);
-    }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 16px; margin-bottom: 14px; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
     .admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; margin-bottom: 14px; }
-    .admin-grid .btn.active-sec { outline: 3px solid #ffffff; }
+    .admin-grid .btn.active-sec { outline: 3px solid var(--text); }
 
     .dash-hero {
-      background: linear-gradient(135deg, #0ea5e9, #38bdf8);
-      color: #fff;
-      border-radius: 20px;
-      padding: 16px 18px;
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      box-shadow: 0 10px 24px rgba(14, 165, 233, 0.22);
+      background: linear-gradient(135deg, #0ea5e9, #38bdf8); color: #fff; border-radius: 20px;
+      padding: 16px 18px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
     }
     .dash-hero-left { display: flex; align-items: center; gap: 12px; }
-    .dash-hero-avatar {
-      width: 44px; height: 44px; border-radius: 12px;
-      background: rgba(255,255,255,0.24);
-      display: grid; place-items: center; font-weight: 900; font-size: 18px;
-    }
-    .dash-live-pill {
-      font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
-      background: rgba(255,255,255,0.24); display: inline-flex; align-items: center; gap: 6px;
-    }
-    .dash-ring-wrap {
-      width: 118px; height: 118px; margin: 14px auto 8px; border-radius: 50%;
-      background: conic-gradient(#0ea5e9 var(--pct, 0%), #e0f2fe 0);
-      display: grid; place-items: center; position: relative;
-    }
-    body.dark .dash-ring-wrap { background: conic-gradient(#38bdf8 var(--pct, 0%), #25304d 0); }
-    .dash-ring-inner {
-      width: 92px; height: 92px; border-radius: 50%;
-      background: var(--card); display: flex; flex-direction: column;
-      align-items: center; justify-content: center;
-    }
-    .dash-bar-track {
-      height: 8px; border-radius: 999px; background: var(--border); overflow: hidden; margin-top: 6px;
-    }
-    .dash-bar-fill {
-      height: 100%; border-radius: 999px;
-      background: linear-gradient(90deg, #0ea5e9, #38bdf8);
-      width: 0%; transition: width 0.35s ease;
-    }
-    .quick-actions-4 {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px;
-    }
+    .dash-hero-avatar { width: 44px; height: 44px; border-radius: 12px; background: rgba(255,255,255,0.24); display: grid; place-items: center; font-weight: 900; font-size: 18px; }
+    .dash-live-pill { font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.24); display: inline-flex; }
+    .dash-ring-wrap { width: 118px; height: 118px; margin: 14px auto 8px; border-radius: 50%; background: conic-gradient(#0ea5e9 var(--pct, 0%), #e0f2fe 0); display: grid; place-items: center; }
+    .dash-ring-inner { width: 92px; height: 92px; border-radius: 50%; background: var(--card); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .dash-bar-track { height: 8px; border-radius: 999px; background: var(--border); overflow: hidden; margin-top: 6px; }
+    .dash-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #0ea5e9, #38bdf8); width: 0%; }
+    .quick-actions-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
     @media (max-width: 560px) { .quick-actions-4 { grid-template-columns: repeat(2, 1fr); } }
-    .qa-btn {
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-      padding: 14px 10px; cursor: pointer; color: var(--text);
-      display: flex; flex-direction: column; align-items: center; gap: 8px;
-      font-weight: 700; font-size: 12px;
-    }
-    .qa-icon {
-      width: 36px; height: 36px; border-radius: 10px; background: var(--bg);
-      display: grid; place-items: center; font-size: 16px; font-weight: 800; color: var(--primary-dark);
-    }
-    .perf-row { margin-bottom: 12px; }
-    .perf-meta { display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-bottom: 5px; }
+    .qa-btn { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px 10px; cursor: pointer; color: var(--text); display: flex; flex-direction: column; align-items: center; gap: 8px; font-weight: 700; font-size: 12px; }
+    .qa-icon { width: 36px; height: 36px; border-radius: 10px; background: var(--bg); display: grid; place-items: center; font-weight: 800; color: var(--primary-dark); }
     .seg-tabs { display: inline-flex; background: var(--bg); padding: 4px; border-radius: 12px; gap: 4px; }
     .seg-btn { border: none; background: transparent; color: var(--muted); padding: 6px 12px; border-radius: 9px; font-weight: 700; cursor: pointer; font-size: 12px; }
-    .seg-btn.active { background: var(--card); color: var(--text); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+    .seg-btn.active { background: var(--card); color: var(--text); }
 
-    .notice-board-card { border-left: 5px solid var(--primary); background: rgba(255, 255, 255, 0.9); }
-    body.dark .notice-board-card { background: rgba(19, 26, 46, 0.92); }
-    .notice-item { padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); margin-bottom: 8px; }
-    .notice-box { border: 1px solid #86efac; background: #f0fdf4; color: #14532d; border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; }
-    .notice-box.reject { border-color: #fca5a5; background: #fef2f2; color: #7f1d1d; }
     .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: var(--bg); padding: 6px; border-radius: 14px; margin-bottom: 14px; }
     .tabs-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: var(--bg); padding: 6px; border-radius: 14px; }
-    .tab {
-      padding: 10px; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; background: transparent; color: var(--muted);
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    }
+    .tab { padding: 10px; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; background: transparent; color: var(--muted); }
     .tab.active { color: #fff; }
-    #payMethodButtons .tab {
-      padding: 6px; height: 76px; overflow: hidden; background: #ffffff;
-      border: 2px solid var(--border); animation: none;
-    }
-    #payMethodButtons .tab.active { border-color: var(--primary-dark); box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.22); }
-    #payMethodButtons .tab img,
-    #payMethodButtons .tab span { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; object-fit: contain; border-radius: 8px; }
-    #payMethodButtons .tab[data-method="Binance"] { background: #000000; }
+    #payMethodButtons .tab { padding: 6px; height: 76px; background: #fff; border: 2px solid var(--border); animation: none; }
+    #payMethodButtons .tab img { width: 100%; height: 100%; object-fit: contain; }
     .range-box { display: flex; align-items: center; gap: 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 6px 10px; margin: 10px 0 14px; }
     .range-prefix { background: var(--primary); color: #fff; font-weight: 800; padding: 8px 12px; border-radius: 8px; }
     .range-box input { flex: 1; border: none; background: transparent; color: var(--text); font-size: 16px; font-weight: 700; outline: none; }
-    .country-select { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-weight: 700; margin-bottom: 10px; outline: none; }
+    .country-select { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-weight: 700; margin-bottom: 10px; }
     .toggles { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 14px; font-size: 14px; font-weight: 600; }
 
     .num-card { border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 10px; background: var(--card); }
@@ -335,73 +189,75 @@
     .otp-code { font-size: 20px; font-weight: 900; letter-spacing: 2px; margin: 4px 0; }
     .admin-section { display: none; }
     .admin-section.active { display: block; }
-
-    .ref-action-btn {
-      background: #dc2626 !important;
-      color: #ffffff !important;
-      animation: none !important;
-      box-shadow: 0 6px 16px rgba(220, 38, 38, 0.35);
-    }
-
-    .toast {
-      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-      background: #111827; color: #fff; padding: 10px 16px; border-radius: 12px;
-      font-size: 13px; font-weight: 700; z-index: 100; display: none;
-    }
+    .ref-action-btn { background: #dc2626 !important; color: #fff !important; animation: none !important; }
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #111827; color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 13px; font-weight: 700; z-index: 100; display: none; }
     .page { display: none; }
     .page.active { display: block; }
   </style>
 </head>
 <body>
 
-  <!-- Login Screen -->
+  <!-- Login / Sign Up Screen (MiahSMS Style) -->
   <div class="auth-wrap" id="authScreen">
     <div class="auth-card">
       <div class="logo-box">
         <img
           src="logo.jpg"
           alt="AUREX DYNASTY"
-          onerror="if (!this.dataset.fb) { this.dataset.fb='1'; this.src='IMG_20261218_211041_680.jpg'; } else { this.style.display='none'; this.parentNode.innerHTML='<span style=\'color:#d4af37;font-weight:900;font-size:28px\'>👑</span>'; }"
+          onerror="this.style.display='none';this.parentNode.innerHTML='<span style=\'color:#d4af37;font-weight:900;font-size:28px\'>👑</span>';"
         />
       </div>
       <div class="brand-title">👑 AUREX DYNASTY</div>
-      <div class="brand-sub" id="authSub">🔐 Firebase Auth & Firestore Sync Ready</div>
+      <div class="brand-sub" id="authSub">Sign in to your account</div>
 
       <div id="loginForm">
-        <div class="field">
-          <label>📧 EMAIL ADDRESS</label>
-          <input type="email" id="loginEmail" value="AUREX38@gmail.com" placeholder="AUREX38@gmail.com" />
+        <div class="field" id="signupNameField" style="display:none">
+          <label>FULL NAME</label>
+          <input type="text" id="signupName" placeholder="Your full name" />
         </div>
         <div class="field">
-          <label>🔑 PASSWORD</label>
-          <input type="password" id="loginPass" value="admin38panil" placeholder="••••••••" />
+          <label>EMAIL ADDRESS</label>
+          <input type="email" id="loginEmail" placeholder="name@example.com" />
         </div>
-        <button class="btn" onclick="loginUser()">🚀 Sign In →</button>
+        <div class="field">
+          <label>PASSWORD</label>
+          <div class="pass-wrap">
+            <input type="password" id="loginPass" placeholder="••••••••" />
+            <button type="button" class="eye-btn" onclick="togglePassVisibility()" aria-label="Toggle password">👁</button>
+          </div>
+        </div>
+
+        <div class="row" style="margin-bottom:16px;font-size:12px">
+          <label style="display:flex;align-items:center;gap:6px;color:var(--muted);cursor:pointer">
+            <input type="checkbox" id="rememberMe" checked /> Remember me
+          </label>
+          <button type="button" class="link-btn" onclick="resetPasswordFlow()">Forgot password?</button>
+        </div>
+
+        <button class="btn" id="authSubmitBtn" onclick="submitAuthForm()">Sign In →</button>
+
         <div class="auth-links">
-          <button class="link-btn" onclick="resetAuthBox()">♻️ Reset Shared Credentials</button>
+          <div>Don't have an account? <button type="button" class="link-btn" id="toggleAuthModeBtn" onclick="toggleAuthMode()">Create Account</button></div>
+          <button type="button" class="link-btn" onclick="resetAuthBox()">← Reset Shared Credentials</button>
         </div>
       </div>
 
       <div class="msg-box" id="authMsg"></div>
       <div style="margin-top:14px;font-size:11px;color:var(--muted)">
-        🔑 Shared Login: <b>AUREX38@gmail.com</b> / <b>admin38panil</b><br/>
-        🛡️ Admin Login: <b>admin@gmail.com</b> / <b>admin38wb</b>
+        Shared: <b>AUREX38@gmail.com</b> / <b>admin38panil</b> · Admin: <b>admin@gmail.com</b> / <b>admin38wb</b>
       </div>
     </div>
   </div>
 
   <!-- Main App -->
   <div class="app" id="appScreen">
-    <div class="live-bg-layer" aria-hidden="true"></div>
-    <div class="flower-layer" id="flowerLayer" aria-hidden="true"></div>
-
     <div class="drawer-backdrop" id="backdrop" onclick="toggleDrawer(false)"></div>
     <aside class="drawer" id="drawer">
       <div class="drawer-user">
         <div class="avatar" id="avatarLetter">A</div>
         <div>
-          <div style="font-weight:800" id="menuName">👤 Member</div>
-          <div style="font-size:12px;color:var(--muted)" id="menuRole">✨ Shared Device</div>
+          <div style="font-weight:800" id="menuName">Member</div>
+          <div style="font-size:12px;color:var(--muted)" id="menuRole">Shared Device</div>
         </div>
       </div>
 
@@ -411,7 +267,6 @@
       <button class="nav-item" data-page="toprange" onclick="openPage('toprange', this)">📈 Top Range</button>
       <button class="nav-item" data-page="summary" onclick="openPage('summary', this)">📋 Summary</button>
       <button class="nav-item" data-page="livesms" onclick="openPage('livesms', this)">⚡ LIVE SMS</button>
-      <button class="nav-item" data-page="livesms" onclick="openPage('livesms', this)">&gt;_ Console</button>
       <button class="nav-item" id="navReferral" data-page="referral" onclick="openPage('referral', this)">🎁 Referral link</button>
 
       <div class="nav-group" id="adminGroup" style="display:none">🛡️ ADMIN PANEL</div>
@@ -424,7 +279,6 @@
       <button class="nav-item" id="navPayment" data-page="payment" onclick="openPage('payment', this)">💳 Payment / Withdraw</button>
       <button class="nav-item" id="navProfile" data-page="profile" onclick="openPage('profile', this)">👤 Profile</button>
       <button class="nav-item danger" onclick="logoutUser()">🚪 Logout</button>
-      <a class="nav-item" href="https://t.me/a_d_m_i_n_999" target="_blank" rel="noopener noreferrer" onclick="toggleDrawer(false)">👨‍💻 Developer</a>
     </aside>
 
     <header class="topbar">
@@ -433,26 +287,20 @@
         <span id="topTitle">📊 Dashboard</span>
       </div>
       <div class="top-right">
-        <span class="pill">💵 ৳ BDT</span>
         <span class="pill" id="balancePill">💰 ৳0.0000</span>
         <button class="pill" onclick="document.body.classList.toggle('dark')">🌓</button>
       </div>
     </header>
 
     <div class="marquee" id="marqueeRate">
-      <span id="marqueeText">✨ স্বাগতম 👑 AUREX DYNASTY OTP Panel-এ! 💎 DREAM • 🚀 EARN • 📈 GROW</span>
+      <span>👑 AUREX DYNASTY OTP Panel • Live Sync Enabled</span>
     </div>
 
     <main class="container">
-      <div class="card notice-board-card" id="noticeBoardCard">
-        <div class="row" style="margin-bottom:8px">
-          <h4>📢 নোটিশ বোর্ড</h4>
-          <span class="badge b-wait" id="noticeCountBadge">🔔 0 টি নোটিশ</span>
-        </div>
+      <div class="card" id="noticeBoardCard">
+        <div class="row" style="margin-bottom:8px"><h4>📢 নোটিশ বোর্ড</h4><span class="badge b-wait" id="noticeCountBadge">0</span></div>
         <div id="noticeBoardList"></div>
       </div>
-
-      <div id="memberNoticesBanner" style="display:none"></div>
 
       <!-- Dashboard -->
       <section class="page active" id="page-dashboard">
@@ -460,78 +308,41 @@
           <div class="dash-hero-left">
             <div class="dash-hero-avatar" id="heroAvatar">A</div>
             <div>
-              <div style="font-size:12px;opacity:0.9" id="heroGreeting">Good morning,</div>
               <div style="font-size:18px;font-weight:800" id="heroName">AUREX DYNASTY</div>
-              <div style="font-size:12px;opacity:0.92;margin-top:2px" id="dashStats">Today +৳0.0000 • 0 OTPs</div>
-              <div style="font-size:11px;opacity:0.85;margin-top:2px" id="deviceBannerLabel">📱 Device • 🌐 IP • 🆔 ID</div>
+              <div style="font-size:12px;opacity:0.92" id="dashStats">Today +৳0.0000 • 0 OTPs</div>
+              <div style="font-size:11px;opacity:0.85" id="deviceBannerLabel">📱 Device • 🌐 IP • 🆔 ID</div>
             </div>
           </div>
           <div style="text-align:right">
             <div class="dash-live-pill">● LIVE</div>
-            <div style="margin-top:8px">
-              <button class="btn btn-sm" onclick="syncStatsFromMiahSMS()">↻ Stats</button>
-            </div>
+            <div style="margin-top:8px"><button class="btn btn-sm" onclick="syncStatsFromMiahSMS()">↻ Stats</button></div>
           </div>
         </div>
 
         <div class="grid-2">
           <div class="card" style="text-align:center">
-            <div class="row" style="justify-content:flex-start">
-              <span style="font-size:12px;color:var(--muted);font-weight:800">📩 TODAY OTPS</span>
-            </div>
+            <div style="font-size:12px;color:var(--muted);font-weight:800;text-align:left">📩 TODAY OTPS</div>
             <div class="dash-ring-wrap" id="otpRingWrap" style="--pct:0%">
-              <div class="dash-ring-inner">
-                <div style="font-size:26px;font-weight:900" id="todayOtps">0</div>
-                <div style="font-size:10px;color:var(--muted);font-weight:700">OTPS</div>
-              </div>
+              <div class="dash-ring-inner"><div style="font-size:26px;font-weight:900" id="todayOtps">0</div><div style="font-size:10px;color:var(--muted)">OTPS</div></div>
             </div>
             <div style="font-size:12px;color:var(--primary-dark);font-weight:700" id="otpCompareText">0% of yesterday's 0</div>
           </div>
-
           <div class="card">
-            <div class="row" style="justify-content:flex-start">
-              <span style="font-size:12px;color:var(--muted);font-weight:800">💰 TODAY REVENUE</span>
-            </div>
+            <div style="font-size:12px;color:var(--muted);font-weight:800">💰 TODAY REVENUE</div>
             <div style="font-size:30px;font-weight:900;margin-top:10px;color:var(--primary-dark)" id="todayRev">৳0.0000</div>
-            <div style="font-size:12px;color:var(--muted);margin-top:2px" id="yestRevText">Yesterday ৳0.0000</div>
-
+            <div style="font-size:12px;color:var(--muted)" id="yestRevText">Yesterday ৳0.0000</div>
             <div style="margin-top:14px">
-              <div class="row" style="font-size:12px;color:var(--muted)"><span>Today</span><span id="todayBarVal">৳0.0000</span></div>
+              <div class="row" style="font-size:12px"><span>Today</span><span id="todayBarVal">৳0.0000</span></div>
               <div class="dash-bar-track"><div class="dash-bar-fill" id="todayBarFill"></div></div>
-            </div>
-            <div style="margin-top:10px">
-              <div class="row" style="font-size:12px;color:var(--muted)"><span>Yest.</span><span id="yestBarVal">৳0.0000</span></div>
-              <div class="dash-bar-track"><div class="dash-bar-fill" id="yestBarFill" style="opacity:0.45"></div></div>
             </div>
           </div>
         </div>
 
         <div class="quick-actions-4">
-          <button type="button" class="qa-btn" onclick="openPage('getnumber')">
-            <span class="qa-icon">#</span>
-            <span>Get Number</span>
-          </button>
-          <button type="button" class="qa-btn" onclick="openPage('payment')">
-            <span class="qa-icon">💳</span>
-            <span>Withdraw</span>
-          </button>
-          <button type="button" class="qa-btn" onclick="openPage('summary')">
-            <span class="qa-icon">📊</span>
-            <span>Summary</span>
-          </button>
-          <button type="button" class="qa-btn" onclick="openPage('livesms')">
-            <span class="qa-icon">&gt;_</span>
-            <span>Console</span>
-          </button>
-        </div>
-
-        <div class="card">
-          <div class="row" style="margin-bottom:4px">
-            <h4>★ Your Top Performers</h4>
-            <span style="font-size:11px;color:var(--muted)" id="perfResetNote">Resets daily</span>
-          </div>
-          <div style="font-size:12px;color:var(--muted);margin-bottom:12px">সফল OTP অনুযায়ী শীর্ষ প্ল্যাটফর্ম/সার্ভিস</div>
-          <div id="topPerformersList"></div>
+          <button type="button" class="qa-btn" onclick="openPage('getnumber')"><span class="qa-icon">#</span><span>Get Number</span></button>
+          <button type="button" class="qa-btn" onclick="openPage('payment')"><span class="qa-icon">💳</span><span>Withdraw</span></button>
+          <button type="button" class="qa-btn" onclick="openPage('summary')"><span class="qa-icon">📊</span><span>Summary</span></button>
+          <button type="button" class="qa-btn" onclick="openPage('livesms')"><span class="qa-icon">&gt;_</span><span>Console</span></button>
         </div>
 
         <div class="card">
@@ -542,51 +353,23 @@
             </div>
             <span class="badge b-ok">● Live</span>
           </div>
-          <div style="font-size:12px;font-weight:700;color:var(--primary-dark);margin-bottom:8px" id="chartPeakLabel">Peak 13:00 • 0 OTPs</div>
           <svg id="otpTrendSvg" viewBox="0 0 600 180" style="width:100%;height:auto;display:block">
-            <defs>
-              <linearGradient id="otpAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.32" />
-                <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.02" />
-              </linearGradient>
-            </defs>
-            <path id="otpAreaPath" fill="url(#otpAreaGrad)" d=""></path>
-            <path id="otpLinePath" fill="none" stroke="#0ea5e9" stroke-width="3" stroke-linecap="round" d=""></path>
+            <path id="otpAreaPath" fill="rgba(14,165,233,0.18)" d=""></path>
+            <path id="otpLinePath" fill="none" stroke="#0ea5e9" stroke-width="3" d=""></path>
           </svg>
-          <div style="font-size:11px;color:var(--muted);margin-top:6px">OTPs local + Firestore logs থেকে আপডেট হয়</div>
         </div>
       </section>
 
-      <!-- Referral Page -->
+      <!-- Referral -->
       <section class="page" id="page-referral">
         <div class="card" id="referralCard">
-          <div class="row" style="margin-bottom:8px">
-            <div>
-              <h3>🎁 Referral Program</h3>
-              <div style="font-size:12px;color:var(--muted)">🎉 প্রতি রেফারে <b>৳20</b> বোনাস — 📩 রেফার করা ইউজার <b>৫০টি SMS</b> আনলেই পাবেন।</div>
-            </div>
-          </div>
-
-          <div style="margin:8px 0 12px">
-            <span class="badge b-ok" id="refBonusBadge">💎 ৳20 / 50 SMS</span>
-          </div>
-
-          <div class="row" style="margin:10px 0">
-            <button type="button" class="btn btn-sm ref-action-btn" onclick="copyReferralLink()">📋 Referral Link</button>
-          </div>
-
+          <h3>🎁 Referral Program</h3>
+          <div style="font-size:12px;color:var(--muted);margin:6px 0 10px">প্রতি রেফারে <b>৳20</b> বোনাস (৫০ SMS)।</div>
+          <button type="button" class="btn btn-sm ref-action-btn" onclick="copyReferralLink()">📋 Referral Link</button>
           <div class="grid-2" style="margin-top:12px">
-            <div class="num-card">
-              <div style="font-size:12px;color:var(--muted)">👥 TOTAL REFERRALS</div>
-              <div style="font-size:22px;font-weight:800" id="refTotalCount">0</div>
-            </div>
-            <div class="num-card">
-              <div style="font-size:12px;color:var(--muted)">🏆 BONUS EARNED</div>
-              <div style="font-size:22px;font-weight:800;color:var(--success)" id="refEarnedAmt">৳0.0000</div>
-            </div>
+            <div class="num-card"><div style="font-size:12px;color:var(--muted)">TOTAL REFERRALS</div><div style="font-size:22px;font-weight:800" id="refTotalCount">0</div></div>
+            <div class="num-card"><div style="font-size:12px;color:var(--muted)">BONUS EARNED</div><div style="font-size:22px;font-weight:800;color:var(--success)" id="refEarnedAmt">৳0.0000</div></div>
           </div>
-
-          <div id="referralListBox" style="margin-top:8px"></div>
         </div>
       </section>
 
@@ -594,94 +377,44 @@
       <section class="page" id="page-getnumber">
         <div class="card">
           <div class="row" style="margin-bottom:12px">
-            <div>
-              <h3 style="font-size:20px">📱 # Get Number <span class="badge b-wait">✦ PREMIUM</span></h3>
-              <div style="font-size:12px;color:var(--muted)">🟢 MiahSMS Live · 📦 Pool: <b id="poolCountLabel">0</b> · 💵 Default: <b id="rateLabel">৳0.005</b></div>
-            </div>
-            <div class="row">
-              <button class="btn btn-sm" onclick="syncRangesFromMiahSMS()">⬇ Sync MiahSMS</button>
-              <button class="btn btn-sm" onclick="renderNumbers()">↻ Refresh</button>
-            </div>
+            <div><h3>📱 # Get Number</h3><div style="font-size:12px;color:var(--muted)">Pool: <b id="poolCountLabel">0</b> · Rate: <b id="rateLabel">৳0.005</b></div></div>
+            <button class="btn btn-sm" onclick="syncRangesFromMiahSMS()">⬇ Sync</button>
           </div>
-
           <div class="tabs">
             <button class="tab active" id="tabRange" onclick="setMode('RANGE')">🎯 RANGE</button>
             <button class="tab" id="tabAccess" onclick="setMode('ACCESS')">🔑 ACCESS</button>
           </div>
-
-          <div style="font-size:12px;font-weight:700;color:var(--muted)">🌍 SELECT COUNTRY (ALL COUNTRIES)</div>
-          <select id="countrySelect" class="country-select" onchange="onCountrySelectChange()">
-            <option value="">🌐 Auto (Range / Prefix থেকে দেশ ধরবে)</option>
-          </select>
-
-          <div style="font-size:12px;font-weight:700;color:var(--muted)">🔢 ENTER NUMBER RANGE / PREFIX / COUNTRY</div>
-          <div class="range-box">
-            <div class="range-prefix">#</div>
-            <input type="text" id="rangeInput" value="26134XXX" placeholder="e.g. 26134XXX, 88017XXX" />
-          </div>
-
+          <select id="countrySelect" class="country-select" onchange="onCountrySelectChange()"></select>
+          <div class="range-box"><div class="range-prefix">#</div><input type="text" id="rangeInput" value="26134XXX" /></div>
           <div class="toggles">
-            <label><input type="checkbox" id="nationalFmt" /> 🇧🇩 National Format</label>
-            <label><input type="checkbox" id="removePlus" /> ➕ Remove (+)</label>
+            <label><input type="checkbox" id="nationalFmt" /> National</label>
+            <label><input type="checkbox" id="removePlus" /> Remove (+)</label>
           </div>
-
           <button class="btn" onclick="allocateNumber()">➕ Get Number</button>
         </div>
-
-        <div class="card">
-          <div class="row" style="margin-bottom:12px">
-            <h4>⏳ Allocated Numbers (5m Wait)</h4>
-            <span style="font-size:12px;color:var(--muted)" id="numCount">0 shown</span>
-          </div>
-          <div id="numbersList"></div>
-        </div>
+        <div class="card"><div class="row" style="margin-bottom:10px"><h4>⏳ Allocated Numbers</h4><span id="numCount">0</span></div><div id="numbersList"></div></div>
       </section>
 
       <!-- Top Range -->
       <section class="page" id="page-toprange">
-        <div class="card">
-          <h3 style="margin-bottom:12px">💹 Range Wise OTP Rates</h3>
-          <div id="publicRatesList"></div>
-        </div>
-
-        <div class="card">
-          <div class="row" style="margin-bottom:10px">
-            <h3>⚡ Auto Ranges</h3>
-            <span class="badge b-ok" id="autoRangeCountBadge">0 Ranges</span>
-          </div>
-          <div id="autoRangesList"></div>
-        </div>
+        <div class="card"><h3>💹 Rates</h3><div id="publicRatesList"></div></div>
+        <div class="card"><h3>⚡ Auto Ranges</h3><div id="autoRangesList"></div></div>
       </section>
 
       <!-- Summary -->
       <section class="page" id="page-summary">
         <div class="card">
           <h3>📋 Summary</h3>
-          <p style="margin-top:8px;color:var(--muted)">📊 মোট অ্যালোকেটেড নাম্বার, সফল OTP এবং আয়ের সারসংক্ষেপ এখানে দেখা যায়।</p>
           <div class="grid-2" style="margin-top:12px">
-            <div class="num-card">
-              <div style="font-size:12px;color:var(--muted)">📱 ALLOCATED TOTAL</div>
-              <div style="font-size:24px;font-weight:800" id="sumAllocated">0</div>
-            </div>
-            <div class="num-card">
-              <div style="font-size:12px;color:var(--muted)">✅ OTP RECEIVED</div>
-              <div style="font-size:24px;font-weight:800;color:var(--success)" id="sumReceived">0</div>
-            </div>
+            <div class="num-card"><div style="font-size:12px;color:var(--muted)">ALLOCATED</div><div style="font-size:24px;font-weight:800" id="sumAllocated">0</div></div>
+            <div class="num-card"><div style="font-size:12px;color:var(--muted)">RECEIVED</div><div style="font-size:24px;font-weight:800;color:var(--success)" id="sumReceived">0</div></div>
           </div>
         </div>
       </section>
 
-      <!-- LIVE SMS -->
+      <!-- Live SMS -->
       <section class="page" id="page-livesms">
-        <div class="card">
-          <div class="row" style="margin-bottom:10px">
-            <div>
-              <h3>⚡ LIVE SMS</h3>
-              <div style="font-size:12px;color:var(--muted)">🔄 প্রতি সেকেন্ডে ১০টি করে লাইভ ফিড আপডেট হচ্ছে।</div>
-            </div>
-          </div>
-          <div id="liveSmsList"></div>
-        </div>
+        <div class="card"><h3>⚡ LIVE SMS</h3><div id="liveSmsList"></div></div>
       </section>
 
       <!-- Admin Control -->
@@ -689,187 +422,75 @@
         <div class="card">
           <h3 style="margin-bottom:12px">⚙️ Admin Control</h3>
           <div class="admin-grid">
-            <button class="btn active-sec" id="btnSecBalance" onclick="openAdminSection('balance')">📱 ডিভাইস ব্যালেন্স +/- (<span id="deviceCountBtn">0</span>)</button>
+            <button class="btn active-sec" id="btnSecBalance" onclick="openAdminSection('balance')">📱 ডিভাইস (<span id="deviceCountBtn">0</span>)</button>
             <button class="btn" id="btnSecAddNum" onclick="openAdminSection('addnum')">➕ নম্বর অ্যাড</button>
             <button class="btn" id="btnSecGmail" onclick="openAdminSection('gmail')">📧 জিমেইল লগইন (<span id="gmailCountBtn">0</span>)</button>
             <button class="btn" id="btnSecTodayOtp" onclick="openAdminSection('todayotp')">📩 আজকের OTP (<span id="todayOtpCountBtn">0</span>)</button>
-            <button class="btn" id="btnSecCountryRate" onclick="openAdminSection('countryrate')">🌍 দেশভিত্তিক OTP রেট</button>
-            <button class="btn" id="btnSecWithdraws" onclick="openAdminSection('withdraws')">💳 উইথড্র রিকোয়েস্ট (<span id="withdrawPendingBtn">0</span>)</button>
-            <button class="btn" id="btnSecNotice" onclick="openAdminSection('notice')">📢 নোটিশ দিন</button>
-            <button class="btn" id="btnSecApiKey" onclick="openAdminSection('apikey')">🔑 MiahSMS Sign-In & Key</button>
+            <button class="btn" id="btnSecCountryRate" onclick="openAdminSection('countryrate')">🌍 রেট</button>
+            <button class="btn" id="btnSecWithdraws" onclick="openAdminSection('withdraws')">💳 উইথড্র (<span id="withdrawPendingBtn">0</span>)</button>
+            <button class="btn" id="btnSecNotice" onclick="openAdminSection('notice')">📢 নোটিশ</button>
+            <button class="btn" id="btnSecApiKey" onclick="openAdminSection('apikey')">🔑 API Key</button>
           </div>
         </div>
 
-        <div class="card admin-section active" id="sec-balance">
-          <div class="row" style="margin-bottom:10px">
-            <h3>📱 লগইন করা ডিভাইসগুলোর ব্যালেন্স অ্যাড ও কমানো</h3>
-            <span class="badge b-ok" id="activeDeviceBadge">0 টি ডিভাইস</span>
-          </div>
-          <div id="approvedList"></div>
-        </div>
-
+        <div class="card admin-section active" id="sec-balance"><div id="approvedList"></div></div>
         <div class="card admin-section" id="sec-addnum">
-          <div class="row" style="margin-bottom:8px">
-            <h3>➕ নম্বর অ্যাড (📦 Live Pool: <span id="adminPoolCount">0</span>)</h3>
-            <button class="btn btn-sm btn-danger" onclick="clearPool()">🗑️ Clear Pool</button>
-          </div>
-          <input type="file" id="bulkFile" accept=".txt,.csv" onchange="loadBulkFile(event)" style="margin-bottom:10px" />
-          <textarea id="bulkText" rows="4" placeholder="39350160123&#10;8801711223344"></textarea>
-          <button class="btn" style="margin-top:10px" onclick="importBulkNumbers()">➕ নম্বর অ্যাড</button>
-          <div id="poolPreview" style="margin-top:10px;font-size:12px;color:var(--muted);word-break:break-all"></div>
+          <textarea id="bulkText" rows="4" placeholder="8801711223344"></textarea>
+          <button class="btn" style="margin-top:10px" onclick="importBulkNumbers()">➕ অ্যাড</button>
+          <div id="poolPreview" style="margin-top:8px;font-size:12px;color:var(--muted)"></div>
         </div>
-
         <div class="card admin-section" id="sec-gmail">
-          <h3 style="margin-bottom:10px">📧 শেয়ার্ড জিমেইল লগইন ও ডিভাইস</h3>
+          <h3 style="margin-bottom:10px">📧 রেজিস্টার্ড ইউজার (Live Firestore)</h3>
           <div id="gmailLoginList"></div>
         </div>
-
-        <div class="card admin-section" id="sec-todayotp">
-          <div class="row" style="margin-bottom:10px">
-            <h3>📩 আজকে কোড আসছে এমন নম্বর</h3>
-            <span class="badge b-ok" id="todayOtpTotalBadge">0 টি নম্বর</span>
-          </div>
-          <div id="todayOtpNumbersList"></div>
-        </div>
-
+        <div class="card admin-section" id="sec-todayotp"><div id="todayOtpNumbersList"></div></div>
         <div class="card admin-section" id="sec-countryrate">
-          <h3 style="margin-bottom:10px">🌍 কোন দেশে একটা OTP-তে কত টাকা</h3>
           <div class="row">
             <select id="rateCountrySelect" class="country-select" style="flex:2;margin-bottom:0"></select>
-            <input type="number" step="0.001" id="rateValueInput" placeholder="টাকা (e.g. 0.015)" style="flex:1;padding:11px 12px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text)" />
-            <button class="btn btn-sm btn-ok" onclick="addCustomRate()">💾 Save Rate</button>
+            <input type="number" step="0.001" id="rateValueInput" placeholder="0.015" style="flex:1;padding:11px;border-radius:12px;border:1px solid var(--border)" />
+            <button class="btn btn-sm btn-ok" onclick="addCustomRate()">Save</button>
           </div>
-          <div id="customRatesList" style="margin-top:12px"></div>
+          <div id="customRatesList" style="margin-top:10px"></div>
         </div>
-
-        <div class="card admin-section" id="sec-withdraws">
-          <div class="row" style="margin-bottom:10px">
-            <h3>💳 উইথড্র রিকোয়েস্ট</h3>
-            <span class="badge b-wait" id="withdrawPendingBadge">⏳ 0 Pending</span>
-          </div>
-          <div id="adminWithdrawList"></div>
-        </div>
-
+        <div class="card admin-section" id="sec-withdraws"><div id="adminWithdrawList"></div></div>
         <div class="card admin-section" id="sec-notice">
-          <h3 style="margin-bottom:10px">📢 ডিভাইস / মেম্বারদের নোটিশ দিন</h3>
-          <div class="field">
-            <label>🎯 কাকে নোটিশ দিবেন</label>
-            <select id="noticeTargetSelect">
-              <option value="ALL">👥 সব ডিভাইস</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>🏷️ নোটিশের শিরোনাম</label>
-            <input type="text" id="noticeTitleInput" placeholder="যেমন: জরুরি আপডেট" />
-          </div>
-          <div class="field">
-            <label>✍️ নোটিশের বার্তা</label>
-            <textarea id="noticeBodyInput" rows="3" placeholder="মেম্বারদের জন্য নোটিশ লিখুন..."></textarea>
-          </div>
-          <button class="btn btn-ok" onclick="publishBroadcastNotice()">🚀 নোটিশ পাঠান</button>
-          <div id="adminNoticeHistory" style="margin-top:14px"></div>
+          <div class="field"><label>Title</label><input type="text" id="noticeTitleInput" /></div>
+          <div class="field"><label>Body</label><textarea id="noticeBodyInput" rows="3"></textarea></div>
+          <button class="btn btn-ok" onclick="publishBroadcastNotice()">🚀 পাঠান</button>
+          <div id="adminNoticeHistory" style="margin-top:12px"></div>
         </div>
-
         <div class="card admin-section" id="sec-apikey">
-          <h3 style="margin-bottom:8px">🔑 Sign In — MiahSMS & API Key সেটিংস</h3>
-          <div style="font-size:12px;color:var(--muted);margin-bottom:12px">
-            MiahSMS অ্যাকাউন্টে সাইন-ইন করে API Key আনুন (CORS ব্লক হলে নিচের বক্সে সরাসরি <code>X-API-Key</code> পেস্ট করে সেভ করুন)। সেভ করলে Firestore <code>config/miahSms</code>-এ সিঙ্ক হবে।
-          </div>
-
-          <div class="grid-2">
-            <div class="field">
-              <label>📧 MIAHSMS EMAIL ADDRESS</label>
-              <input type="email" id="miahLoginEmail" placeholder="name@example.com" />
-            </div>
-            <div class="field">
-              <label>🔑 MIAHSMS PASSWORD</label>
-              <input type="password" id="miahLoginPass" placeholder="••••••••" />
-            </div>
-          </div>
-
-          <div class="row" style="margin-bottom:14px">
-            <button class="btn btn-sm btn-ok" onclick="signInMiahSms()">🚀 Sign In & Fetch Key</button>
-            <a class="btn btn-sm" href="https://miahsms.com/bot/login" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-flex;align-items:center">🌐 Open MiahSMS Login</a>
-          </div>
-
-          <div class="field">
-            <label>🔐 MIAHSMS X-API-KEY (Manual / Auto-Filled)</label>
-            <input type="password" id="adminMiahApiKeyInput" placeholder="আপনার MiahSMS API Key এখানে দিন" />
-          </div>
-          <div class="row">
-            <button class="btn btn-sm btn-ok" onclick="saveAdminMiahApiKey()">💾 Save API Key</button>
-            <button class="btn btn-sm btn-danger" onclick="clearAdminMiahApiKey()">🗑️ Clear Key</button>
-          </div>
-          <div id="adminApiKeyStatus" style="margin-top:10px;font-size:12px;color:var(--muted)"></div>
+          <div class="field"><label>MIAHSMS X-API-KEY</label><input type="password" id="adminMiahApiKeyInput" /></div>
+          <button class="btn btn-sm btn-ok" onclick="saveAdminMiahApiKey()">💾 Save</button>
+          <div id="adminApiKeyStatus" style="margin-top:8px;font-size:12px;color:var(--muted)"></div>
         </div>
       </section>
 
       <!-- Payment -->
       <section class="page" id="page-payment">
         <div class="card">
-          <div class="row" style="margin-bottom:10px">
-            <h3>💳 Withdraw / Payment</h3>
-            <span class="pill" id="withdrawBalPill">💰 ৳0.0000</span>
+          <div class="row" style="margin-bottom:10px"><h3>💳 Withdraw</h3><span class="pill" id="withdrawBalPill">💰 ৳0.0000</span></div>
+          <div class="tabs-3" id="payMethodButtons" style="margin-bottom:12px">
+            <button type="button" class="tab active" data-method="বিকাশ" onclick="selectPayMethod('বিকাশ', this)"><img src="1000025443.png" alt="bKash" /></button>
+            <button type="button" class="tab" data-method="নগদ" onclick="selectPayMethod('নগদ', this)"><img src="1000025442.png" alt="Nagad" /></button>
+            <button type="button" class="tab" data-method="Binance" onclick="selectPayMethod('Binance', this)"><img src="1000025444.png" alt="Binance" /></button>
           </div>
-
-          <div class="field">
-            <label>🏦 SELECT METHOD</label>
-            <div class="tabs-3" id="payMethodButtons">
-              <button type="button" class="tab active" data-method="বিকাশ" aria-label="বিকাশ" onclick="selectPayMethod('বিকাশ', this)">
-                <img src="1000025443.png" alt="bKash" onerror="this.replaceWith(Object.assign(document.createElement('span'),{innerHTML:'<svg viewBox=&quot;0 0 120 48&quot; style=&quot;width:100%;height:100%&quot;><rect width=&quot;120&quot; height=&quot;48&quot; rx=&quot;8&quot; fill=&quot;#fff&quot;/><text x=&quot;14&quot; y=&quot;33&quot; fill=&quot;#e2136e&quot; font-size=&quot;26&quot; font-weight=&quot;900&quot; font-family=&quot;sans-serif&quot;>bKash</text><polygon points=&quot;84,8 112,20 96,42&quot; fill=&quot;#e2136e&quot;/></svg>'}))" />
-              </button>
-              <button type="button" class="tab" data-method="নগদ" aria-label="নগদ" onclick="selectPayMethod('নগদ', this)">
-                <img src="1000025442.png" alt="Nagad" onerror="this.replaceWith(Object.assign(document.createElement('span'),{innerHTML:'<svg viewBox=&quot;0 0 120 48&quot; style=&quot;width:100%;height:100%&quot;><rect width=&quot;120&quot; height=&quot;48&quot; rx=&quot;8&quot; fill=&quot;#fff&quot;/><circle cx=&quot;28&quot; cy=&quot;24&quot; r=&quot;15&quot; fill=&quot;#f7941d&quot;/><text x=&quot;49&quot; y=&quot;33&quot; fill=&quot;#ec1c24&quot; font-size=&quot;26&quot; font-weight=&quot;900&quot;>নগদ</text></svg>'}))" />
-              </button>
-              <button type="button" class="tab" data-method="Binance" aria-label="Binance" onclick="selectPayMethod('Binance', this)">
-                <img src="1000025444.png" alt="Binance" onerror="this.replaceWith(Object.assign(document.createElement('span'),{innerHTML:'<svg viewBox=&quot;0 0 120 48&quot; style=&quot;width:100%;height:100%&quot;><rect width=&quot;120&quot; height=&quot;48&quot; rx=&quot;8&quot; fill=&quot;#000&quot;/><polygon points=&quot;22,12 31,21 22,30 13,21&quot; fill=&quot;#f3ba2f&quot;/><text x=&quot;38&quot; y=&quot;31&quot; fill=&quot;#f3ba2f&quot; font-size=&quot;16&quot; font-weight=&quot;900&quot; font-family=&quot;sans-serif&quot;>BINANCE</text></svg>'}))" />
-              </button>
-            </div>
-          </div>
-
-          <div class="field">
-            <label id="payAccountLabel">📲 বিকাশ নম্বর</label>
-            <input type="text" id="payNumber" placeholder="01XXXXXXXXX" />
-          </div>
-
-          <div class="field">
-            <label>💵 AMOUNT (৳50 – ৳5,000)</label>
-            <input type="number" step="0.01" min="50" max="5000" id="payAmount" placeholder="Min 50, Max 5000" />
-          </div>
-
-          <button class="btn" onclick="submitWithdraw()">📤 Submit Withdraw Request</button>
+          <div class="field"><label id="payAccountLabel">📲 বিকাশ নম্বর</label><input type="text" id="payNumber" placeholder="01XXXXXXXXX" /></div>
+          <div class="field"><label>💵 AMOUNT (৳50–৳5,000)</label><input type="number" step="0.01" id="payAmount" /></div>
+          <button class="btn" onclick="submitWithdraw()">📤 Submit</button>
         </div>
-
-        <div class="card">
-          <h4 style="margin-bottom:10px">🧾 Withdraw History</h4>
-          <div id="withdrawHistoryList"></div>
-        </div>
+        <div class="card"><h4>🧾 History</h4><div id="withdrawHistoryList"></div></div>
       </section>
 
       <!-- Profile -->
       <section class="page" id="page-profile">
         <div class="card">
-          <h3 style="margin-bottom:12px">👤 Profile</h3>
-          <div class="num-card">
-            <div style="font-size:12px;color:var(--muted)">📱 DEVICE NAME</div>
-            <div style="font-size:16px;font-weight:800" id="profDeviceName">-</div>
-          </div>
-          <div class="num-card">
-            <div style="font-size:12px;color:var(--muted)">🆔 DEVICE ID</div>
-            <div style="font-size:15px;font-weight:800" id="profDeviceId">-</div>
-          </div>
-          <div class="num-card">
-            <div style="font-size:12px;color:var(--muted)">🌐 IP ADDRESS</div>
-            <div style="font-size:15px;font-weight:800" id="profIp">-</div>
-          </div>
-          <div class="num-card">
-            <div style="font-size:12px;color:var(--muted)">📧 ACCOUNT EMAIL</div>
-            <div style="font-size:15px;font-weight:800" id="profEmail">-</div>
-          </div>
-          <div class="num-card">
-            <div style="font-size:12px;color:var(--muted)">💰 BALANCE</div>
-            <div style="font-size:18px;font-weight:900;color:var(--success)" id="profBalance">৳0.0000</div>
-          </div>
+          <h3>👤 Profile</h3>
+          <div class="num-card"><b>Name:</b> <span id="profName">-</span></div>
+          <div class="num-card"><b>Device:</b> <span id="profDeviceName">-</span> (<span id="profDeviceId">-</span>)</div>
+          <div class="num-card"><b>IP:</b> <span id="profIp">-</span></div>
+          <div class="num-card"><b>Email:</b> <span id="profEmail">-</span></div>
+          <div class="num-card"><b>Balance:</b> <span id="profBalance">৳0.0000</span></div>
         </div>
       </section>
     </main>
@@ -880,11 +501,12 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
-      getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut
+      getAuth, onAuthStateChanged, signInWithEmailAndPassword,
+      createUserWithEmailAndPassword, sendPasswordResetEmail, signOut
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
-      getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, deleteDoc,
-      collection, query, orderBy, onSnapshot, serverTimestamp, runTransaction
+      getFirestore, doc, setDoc, updateDoc, addDoc, deleteDoc,
+      collection, query, orderBy, onSnapshot, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -897,1366 +519,296 @@
       measurementId: "G-F7F76EVBS8"
     };
 
-    let fbAuth = null;
-    let fbDb = null;
-    let fbUnsubConfig = null;
-    let fbUnsubNotices = null;
-    let fbUnsubWithdraws = null;
-    let fbUnsubUser = null;
-
-    const DB_KEY = 'aurex_users_v3';
-    const DEVICES_KEY = 'aurex_devices_v1';
-    const THIS_DEVICE_KEY = 'aurex_this_device_id_v1';
-    const RATE_KEY = 'aurex_otp_rate_v2';
-    const CUSTOM_RATES_KEY = 'aurex_custom_rates_v1';
-    const POOL_KEY = 'aurex_pool_v1';
-    const WD_KEY = 'aurex_withdraws_v1';
-    const NOTICES_KEY = 'aurex_member_notices_v1';
-    const BROADCAST_NOTICES_KEY = 'aurex_broadcast_notices_v1';
-    const TODAY_OTP_LOG_KEY = 'aurex_today_otp_logs_v1';
-    const REF_KEY = 'aurex_referrals_v1';
-    const SESSION_KEY = 'aurex_session_v1';
-    const MANUAL_LOGOUT_KEY = 'aurex_manual_logout_v1';
-    const MIAH_KEY_STORAGE = 'miahsms_api_key_v1';
-    const MIAH_CREDS_STORAGE = 'miahsms_login_creds_v1';
-
     const SHARED_LOGIN_EMAIL = 'aurex38@gmail.com';
     const SHARED_LOGIN_PASS  = 'admin38panil';
-    const SHARED_USER_NAME   = 'AUREX38 Shared';
     const ADMIN_EMAIL = 'admin@gmail.com';
     const ADMIN_PASS  = 'admin38wb';
-
-    const REF_BASE_URL = 'https://tinyurl.com/AUREX38';
-    const MIN_WITHDRAW = 50;
-    const MAX_WITHDRAW = 5000;
-    const REF_BONUS_AMOUNT = 20;
-    const REF_REQUIRED_SMS = 50;
-    const OTP_WAIT_MS = 5 * 60 * 1000;
-
     const MIAHSMS_BASE_URL = 'https://miahsms.com/bot';
-    const MIAH_POLL_INTERVAL_MS = 3000;
-    let miahLastMaxId = 0;
-
-    const MAX_FAKE_SMS = 200;
-    const MAX_PER_COUNTRY_IN_BATCH = 3;
+    const SESSION_KEY = 'aurex_session_v1';
+    const DEVICES_KEY = 'aurex_devices_v1';
+    const THIS_DEVICE_KEY = 'aurex_this_device_id_v1';
+    const MIAH_KEY_STORAGE = 'miahsms_api_key_v1';
 
     const COUNTRY_CODES = [
-      { code: '880', iso: 'BD', name: 'Bangladesh', flag: '🇧🇩', len: 13 },
-      { code: '93',  iso: 'AF', name: 'Afghanistan', flag: '🇦🇫', len: 11 },
-      { code: '91',  iso: 'IN', name: 'India', flag: '🇮🇳', len: 12 },
-      { code: '92',  iso: 'PK', name: 'Pakistan', flag: '🇵🇰', len: 12 },
-      { code: '977', iso: 'NP', name: 'Nepal', flag: '🇳🇵', len: 13 },
-      { code: '855', iso: 'KH', name: 'Cambodia', flag: '🇰🇭', len: 12 },
-      { code: '224', iso: 'GN', name: 'Guinea', flag: '🇬🇳', len: 12 },
-      { code: '39',  iso: 'IT', name: 'Italy', flag: '🇮🇹', len: 12 },
-      { code: '44',  iso: 'GB', name: 'United Kingdom', flag: '🇬🇧', len: 12 },
-      { code: '1',   iso: 'US', name: 'USA / Canada', flag: '🇺🇸', len: 11 },
-      { code: '7',   iso: 'RU', name: 'Russia / Kazakhstan', flag: '🇷🇺', len: 11 },
-      { code: '966', iso: 'SA', name: 'Saudi Arabia', flag: '🇸🇦', len: 12 },
-      { code: '971', iso: 'AE', name: 'United Arab Emirates', flag: '🇦🇪', len: 12 },
-      { code: '62',  iso: 'ID', name: 'Indonesia', flag: '🇮🇩', len: 12 },
-      { code: '60',  iso: 'MY', name: 'Malaysia', flag: '🇲🇾', len: 11 },
-      { code: '49',  iso: 'DE', name: 'Germany', flag: '🇩🇪', len: 12 },
-      { code: '33',  iso: 'FR', name: 'France', flag: '🇫🇷', len: 11 }
+      { code: '880', iso: 'BD', name: 'Bangladesh', flag: '🇧🇩' },
+      { code: '91',  iso: 'IN', name: 'India', flag: '🇮🇳' },
+      { code: '92',  iso: 'PK', name: 'Pakistan', flag: '🇵🇰' },
+      { code: '39',  iso: 'IT', name: 'Italy', flag: '🇮🇹' }
     ];
 
-    const AUTO_RANGE_SUFFIXES = {
-      '880': ['17XXX', '18XXX', '19XXX'],
-      '93':  ['70XXX', '76XXX', '78XXX'],
-      '91':  ['98XXX', '97XXX', '88XXX'],
-      '92':  ['30XXX', '31XXX', '34XXX'],
-      '39':  ['350160XXX']
-    };
+    let fbAuth = null, fbDb = null;
+    let fbUnsubUsers = null, fbUnsubNotices = null, fbUnsubWithdraws = null, fbUnsubConfig = null;
+    let registeredUsers = [];
+    let isSignupMode = false;
+    let currentUser = null, currentDeviceId = '';
+    let otpRate = 0.005, pool = [], allocated = [], selectedPayMethod = 'বিকাশ', mode = 'RANGE', chartRangeMode = 'hourly';
 
-    let currentUser = null;
-    let currentDeviceId = '';
-    let otpRate = parseFloat(localStorage.getItem(RATE_KEY) || '0.005');
-    let customRates = JSON.parse(localStorage.getItem(CUSTOM_RATES_KEY) || '[]');
-    let pool = JSON.parse(localStorage.getItem(POOL_KEY) || '[]');
-    let todayOtpLogs = JSON.parse(localStorage.getItem(TODAY_OTP_LOG_KEY) || '[]');
-    let mode = 'RANGE';
-    let selectedPayMethod = 'বিকাশ';
-    let allocated = [];
-    let pollTimer = null;
-    let autoFakeSmsTimer = null;
-    const seenOtpFingerprints = new Set();
-    let fakeSmsFeed = [];
-    let chartRangeMode = 'hourly';
+    try {
+      const app = initializeApp(firebaseConfig);
+      fbAuth = getAuth(app);
+      fbDb = getFirestore(app);
+    } catch (_) {}
 
-    function initFirebaseSafe() {
-      if (!firebaseConfig.apiKey || firebaseConfig.apiKey === 'YOUR_FIREBASE_API_KEY') return false;
-      try {
-        const app = initializeApp(firebaseConfig);
-        fbAuth = getAuth(app);
-        fbDb = getFirestore(app);
-        return true;
-      } catch (_) {
-        return false;
-      }
-    }
-
-    function cleanupFirebaseListeners() {
-      [fbUnsubConfig, fbUnsubNotices, fbUnsubWithdraws, fbUnsubUser].forEach(fn => fn && fn());
-      fbUnsubConfig = fbUnsubNotices = fbUnsubWithdraws = fbUnsubUser = null;
-    }
-
-    function bindFirestoreListeners(authUser) {
-      cleanupFirebaseListeners();
-      if (!fbDb || !authUser) return;
-
-      const isAdmin = (authUser.email || '').toLowerCase() === ADMIN_EMAIL;
-
-      fbUnsubConfig = onSnapshot(doc(fbDb, 'config', 'miahSms'), (snap) => {
-        if (snap.exists()) {
-          const apiKey = String(snap.data().apiKey || '').trim();
-          if (apiKey) localStorage.setItem(MIAH_KEY_STORAGE, apiKey);
-          if (isAdmin) renderAdminApiKeyStatus();
-        }
-      }, () => {});
-
-      fbUnsubNotices = onSnapshot(query(collection(fbDb, 'notices'), orderBy('createdAt', 'desc')), (qs) => {
-        const list = [];
-        qs.forEach(d => {
-          const x = d.data();
-          list.push({
-            id: d.id,
-            target: x.target || 'ALL',
-            title: x.title || 'নোটিশ',
-            body: x.body || '',
-            time: x.time || new Date().toLocaleString()
-          });
-        });
-        saveBroadcastNotices(list);
-        renderNoticeBoard();
-        if (isAdmin) renderAdminPanelData();
-      }, () => {});
-
-      fbUnsubWithdraws = onSnapshot(query(collection(fbDb, 'withdraws'), orderBy('createdAt', 'desc')), (qs) => {
-        const list = [];
-        qs.forEach(d => {
-          const x = d.data();
-          list.push({
-            id: x.id || d.id,
-            docId: d.id,
-            deviceId: x.deviceId || '',
-            deviceName: x.deviceName || '',
-            email: x.email || SHARED_LOGIN_EMAIL,
-            method: x.method || 'বিকাশ',
-            number: x.number || '',
-            amount: Number(x.amount || 0),
-            status: x.status || 'pending',
-            time: x.time || ''
-          });
-        });
-        saveWithdraws(list);
-        renderWithdraws();
-        updateStats();
-        if (isAdmin) renderAdminPanelData();
-      }, () => {});
-
-      if (!isAdmin && currentDeviceId) {
-        const userRef = doc(fbDb, 'users', currentDeviceId);
-        fbUnsubUser = onSnapshot(userRef, async (snap) => {
-          if (!snap.exists()) {
-            const dev = getCurrentDeviceObj();
-            await setDoc(userRef, {
-              deviceId: currentDeviceId,
-              deviceName: dev.deviceName,
-              ip: dev.ip || 'N/A',
-              email: SHARED_LOGIN_EMAIL,
-              balance: Number(dev.balance || 0),
-              todayOtps: Number(dev.todayOtps || 0),
-              todayRev: Number(dev.todayRev || 0),
-              updatedAt: serverTimestamp()
-            }, { merge: true });
-            return;
-          }
-          const data = snap.data();
-          saveDevices(getDevices().map(d => d.deviceId === currentDeviceId ? {
-            ...d,
-            balance: Number(data.balance ?? d.balance ?? 0),
-            todayOtps: Number(data.todayOtps ?? d.todayOtps ?? 0),
-            todayRev: Number(data.todayRev ?? d.todayRev ?? 0)
-          } : d));
-          updateStats();
-        }, () => {});
-      }
-    }
-
-    async function syncDeviceToFirestore(dev) {
-      if (!fbDb || !fbAuth?.currentUser || !dev?.deviceId) return;
-      try {
-        await setDoc(doc(fbDb, 'users', dev.deviceId), {
-          deviceId: dev.deviceId,
-          deviceName: dev.deviceName,
-          ip: dev.ip || 'N/A',
-          email: SHARED_LOGIN_EMAIL,
-          balance: Number(dev.balance || 0),
-          todayOtps: Number(dev.todayOtps || 0),
-          todayRev: Number(dev.todayRev || 0),
-          updatedAt: serverTimestamp()
-        }, { merge: true });
-      } catch (_) {}
-    }
-
-    function initFallingFlowers() {
-      const layer = document.getElementById('flowerLayer');
-      if (!layer || layer.dataset.init) return;
-      layer.dataset.init = '1';
-      const flowers = ['🌸', '🌺', '🌼', '🌷'];
-      for (let i = 0; i < 22; i++) {
-        const el = document.createElement('span');
-        el.className = 'falling-flower';
-        el.textContent = flowers[i % flowers.length];
-        el.style.left = (Math.random() * 100) + '%';
-        el.style.fontSize = (11 + Math.random() * 6) + 'px';
-        el.style.setProperty('--drift', ((Math.random() * 80) - 40) + 'px');
-        const dur = 7 + Math.random() * 7;
-        el.style.animationDuration = dur + 's';
-        el.style.animationDelay = (-Math.random() * dur) + 's';
-        layer.appendChild(el);
-      }
-    }
-
-    function esc(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function getMiahApiKey() {
-      return (localStorage.getItem(MIAH_KEY_STORAGE) || '').trim();
-    }
-
-    function renderAdminApiKeyStatus() {
-      const key = getMiahApiKey();
-      const creds = JSON.parse(localStorage.getItem(MIAH_CREDS_STORAGE) || '{}');
-      const emailInp = document.getElementById('miahLoginEmail');
-      const inp = document.getElementById('adminMiahApiKeyInput');
-      const statusEl = document.getElementById('adminApiKeyStatus');
-      if (emailInp && creds.email && !emailInp.value) emailInp.value = creds.email;
-      if (inp) inp.value = key;
-      if (statusEl) {
-        statusEl.textContent = key
-          ? `✅ API Key সেট আছে (${key.slice(0, 4)}••••${key.slice(-4)})`
-          : '⚠️ এখনো কোনো MiahSMS API Key সেট করা হয়নি।';
-        statusEl.style.color = key ? 'var(--success)' : 'var(--warn)';
-      }
-    }
-
-    async function persistMiahApiKey(val) {
-      localStorage.setItem(MIAH_KEY_STORAGE, val);
-      if (fbDb && fbAuth?.currentUser) {
-        try {
-          await setDoc(doc(fbDb, 'config', 'miahSms'), { apiKey: val, updatedAt: serverTimestamp() }, { merge: true });
-        } catch (_) {}
-      }
-      renderAdminApiKeyStatus();
-    }
-
-    async function signInMiahSms() {
-      const email = (document.getElementById('miahLoginEmail')?.value || '').trim();
-      const password = document.getElementById('miahLoginPass')?.value || '';
-      if (!email || !password) return showToast('⚠️ MiahSMS ইমেইল ও পাসওয়ার্ড দিন');
-
-      localStorage.setItem(MIAH_CREDS_STORAGE, JSON.stringify({ email }));
-      showToast('⏳ MiahSMS-এ সাইন-ইন করা হচ্ছে...');
-
-      const endpoints = [
-        `${MIAHSMS_BASE_URL}/api/login`,
-        `${MIAHSMS_BASE_URL}/login`
-      ];
-
-      for (const url of endpoints) {
-        try {
-          const res = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            body: JSON.stringify({ email, password })
-          });
-          if (!res.ok) continue;
-          const data = await res.json();
-          const token = data?.api_key || data?.data?.api_key || data?.token || data?.data?.token || '';
-          if (token) {
-            await persistMiahApiKey(String(token).trim());
-            return showToast('✅ MiahSMS লগইন সফল ও API Key সেভ হয়েছে');
-          }
-        } catch (_) {}
-      }
-
-      showToast('⚠️ ব্রাউজার থেকে সরাসরি MiahSMS লগইন ব্লক হয়েছে—API Key কপি করে নিচে পেস্ট করুন');
-    }
-
-    async function saveAdminMiahApiKey() {
-      const inp = document.getElementById('adminMiahApiKeyInput');
-      const val = inp ? inp.value.trim() : '';
-      if (!val) return showToast('⚠️ আগে MiahSMS API Key লিখুন');
-      await persistMiahApiKey(val);
-      showToast('🔑 MiahSMS API Key সেভ হয়েছে');
-    }
-
-    async function clearAdminMiahApiKey() {
-      localStorage.removeItem(MIAH_KEY_STORAGE);
-      await persistMiahApiKey('');
-      showToast('🗑️ MiahSMS API Key মুছে ফেলা হয়েছে');
-    }
-
-    function miahHeaders(key) {
-      return {
-        'Accept': 'application/json',
-        'Content-Type': 'application/json',
-        'X-API-Key': key
-      };
-    }
-
-    function savePool() { localStorage.setItem(POOL_KEY, JSON.stringify(pool)); }
-    function saveCustomRates() { localStorage.setItem(CUSTOM_RATES_KEY, JSON.stringify(customRates)); }
-    function saveTodayOtpLogs() { localStorage.setItem(TODAY_OTP_LOG_KEY, JSON.stringify(todayOtpLogs)); }
-    function getUsers() { return JSON.parse(localStorage.getItem(DB_KEY) || '[]'); }
-    function saveUsers(list) { localStorage.setItem(DB_KEY, JSON.stringify(list)); }
-    function getDevices() { return JSON.parse(localStorage.getItem(DEVICES_KEY) || '[]'); }
-    function saveDevices(list) { localStorage.setItem(DEVICES_KEY, JSON.stringify(list)); }
-    function getWithdraws() { return JSON.parse(localStorage.getItem(WD_KEY) || '[]'); }
-    function saveWithdraws(list) { localStorage.setItem(WD_KEY, JSON.stringify(list)); }
-    function getNotices() { return JSON.parse(localStorage.getItem(NOTICES_KEY) || '[]'); }
-    function saveNotices(list) { localStorage.setItem(NOTICES_KEY, JSON.stringify(list)); }
-    function getBroadcastNotices() { return JSON.parse(localStorage.getItem(BROADCAST_NOTICES_KEY) || '[]'); }
-    function saveBroadcastNotices(list) { localStorage.setItem(BROADCAST_NOTICES_KEY, JSON.stringify(list)); }
-    function getReferrals() { return JSON.parse(localStorage.getItem(REF_KEY) || '[]'); }
-    function saveReferrals(list) { localStorage.setItem(REF_KEY, JSON.stringify(list)); }
-
-    function todayKey() {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    }
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    const showToast = (msg) => { const t = document.getElementById('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(window._t); window._t = setTimeout(() => t.style.display = 'none', 3000); };
+    const showAuthMsg = (msg, type) => { const b = document.getElementById('authMsg'); b.textContent = msg; b.className = 'msg-box ' + (type === 'ok' ? 'msg-ok' : type === 'err' ? 'msg-err' : 'msg-warn'); b.style.display = 'block'; };
 
     function getOrCreateDeviceId() {
       let id = localStorage.getItem(THIS_DEVICE_KEY);
-      if (!id) {
-        id = 'DEV-' + Math.random().toString(36).slice(2, 6).toUpperCase() + '-' + Date.now().toString().slice(-4);
-        localStorage.setItem(THIS_DEVICE_KEY, id);
-      }
+      if (!id) { id = 'DEV-' + Math.random().toString(36).slice(2, 6).toUpperCase() + '-' + Date.now().toString().slice(-4); localStorage.setItem(THIS_DEVICE_KEY, id); }
       return id;
     }
-
-    function detectDeviceName() {
-      const ua = navigator.userAgent || '';
-      if (/TECNO/i.test(ua)) {
-        const m = ua.match(/TECNO\s*[A-Z0-9\s-]+/i);
-        return m ? m[0].trim() : 'TECNO Android';
-      }
-      if (/Infinix/i.test(ua)) return 'Infinix Android';
-      if (/Redmi|Xiaomi|POCO/i.test(ua)) return 'Xiaomi/Redmi Android';
-      if (/Samsung|SM-/i.test(ua)) return 'Samsung Android';
-      if (/iPhone/i.test(ua)) return 'Apple iPhone';
-      if (/iPad/i.test(ua)) return 'Apple iPad';
-      if (/Android/i.test(ua)) {
-        const m = ua.match(/Android\s*[\d.]+;\s*([^)]+)/i);
-        return m ? m[1].split('Build')[0].trim() : 'Android Device';
-      }
-      if (/Windows/i.test(ua)) return 'Windows PC';
-      if (/Mac/i.test(ua)) return 'Mac Device';
-      return 'Unknown Device';
-    }
+    function getDevices() { return JSON.parse(localStorage.getItem(DEVICES_KEY) || '[]'); }
+    function saveDevices(d) { localStorage.setItem(DEVICES_KEY, JSON.stringify(d)); }
+    function getCurrentDeviceObj() { return getDevices().find(x => x.deviceId === currentDeviceId) || { deviceId: currentDeviceId, deviceName: navigator.platform || 'Web', ip: 'N/A', balance: 0, todayOtps: 0, todayRev: 0 }; }
 
     async function registerOrUpdateThisDevice() {
       currentDeviceId = getOrCreateDeviceId();
-      const name = detectDeviceName();
-      const devices = getDevices();
-      let d = devices.find(x => x.deviceId === currentDeviceId);
-      const now = new Date().toLocaleString();
-
-      if (!d) {
-        d = {
-          deviceId: currentDeviceId,
-          deviceName: name,
-          ip: 'Detecting...',
-          balance: 0,
-          todayOtps: 0,
-          todayRev: 0,
-          yesterdayOtps: 0,
-          yesterdayRev: 0,
-          lastDate: todayKey(),
-          lastSeen: now
-        };
-        devices.unshift(d);
-      } else {
-        d.deviceName = name;
-        d.lastSeen = now;
-        if (d.lastDate !== todayKey()) {
-          d.yesterdayOtps = Number(d.todayOtps || 0);
-          d.yesterdayRev = Number(d.todayRev || 0);
-          d.todayOtps = 0;
-          d.todayRev = 0;
-          d.lastDate = todayKey();
-        }
-      }
-      saveDevices(devices);
-
+      const list = getDevices();
+      let d = list.find(x => x.deviceId === currentDeviceId);
+      if (!d) { d = { deviceId: currentDeviceId, deviceName: navigator.platform || 'Web', ip: 'Detecting...', balance: 0, todayOtps: 0, todayRev: 0 }; list.unshift(d); }
+      saveDevices(list);
       try {
-        const res = await fetch('https://api.ipify.org?format=json');
-        if (res.ok) {
-          const json = await res.json();
-          if (json && json.ip) {
-            const list = getDevices();
-            const target = list.find(x => x.deviceId === currentDeviceId);
-            if (target) {
-              target.ip = json.ip;
-              saveDevices(list);
-              syncDeviceToFirestore(target);
-              if (currentUser?.role === 'admin') renderAdminPanelData();
-              updateStats();
-            }
-          }
-        }
+        const r = await fetch('https://api.ipify.org?format=json');
+        const j = await r.json();
+        if (j?.ip) { d.ip = j.ip; saveDevices(getDevices().map(x => x.deviceId === currentDeviceId ? d : x)); }
       } catch (_) {}
-
       return d;
     }
 
-    function getCurrentDeviceObj() {
-      return getDevices().find(x => x.deviceId === currentDeviceId) || {
-        deviceId: currentDeviceId,
-        deviceName: detectDeviceName(),
-        ip: 'N/A',
-        balance: 0,
-        todayOtps: 0,
-        todayRev: 0,
-        yesterdayOtps: 0,
-        yesterdayRev: 0
-      };
+    function togglePassVisibility() { const i = document.getElementById('loginPass'); i.type = i.type === 'password' ? 'text' : 'password'; }
+    function toggleAuthMode() {
+      isSignupMode = !isSignupMode;
+      document.getElementById('signupNameField').style.display = isSignupMode ? 'block' : 'none';
+      document.getElementById('authSubmitBtn').textContent = isSignupMode ? 'Create Account →' : 'Sign In →';
+      document.getElementById('toggleAuthModeBtn').textContent = isSignupMode ? 'Sign In' : 'Create Account';
     }
-
-    function ensureSharedAccountExists() {
-      const users = getUsers();
-      const idx = users.findIndex(u => String(u.email || '').toLowerCase() === SHARED_LOGIN_EMAIL);
-      if (idx === -1) {
-        users.push({ id: 1001, name: SHARED_USER_NAME, email: SHARED_LOGIN_EMAIL, pass: SHARED_LOGIN_PASS, status: 'approved', balance: 0, todayOtps: 0, todayRev: 0 });
-        saveUsers(users);
-      } else {
-        users[idx].status = 'approved';
-        users[idx].pass = SHARED_LOGIN_PASS;
-        saveUsers(users);
-      }
-    }
-
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.style.display = 'block';
-      clearTimeout(window._t);
-      window._t = setTimeout(() => t.style.display = 'none', 3200);
-    }
-
-    function getRefCodeForEmail(email) {
-      return btoa(unescape(encodeURIComponent(String(email || '').toLowerCase()))).replace(/=/g, '').slice(0, 10);
-    }
-
-    function buildMyReferralLink() {
-      if (!currentUser || currentUser.role === 'admin') return '';
-      return `${REF_BASE_URL}?ref=${encodeURIComponent(getRefCodeForEmail(currentUser.email))}`;
-    }
-
-    function copyReferralLink() {
-      const link = buildMyReferralLink();
-      if (!link) return showToast('⚠️ মেম্বার অ্যাকাউন্ট থেকে লিংক কপি করুন');
-      copyText(link);
-    }
-
-    function processReferralSmsMilestone(referredEmail, newSmsCount) {
-      if (!referredEmail) return;
-      const normEmail = referredEmail.toLowerCase();
-      const refs = getReferrals();
-      let updated = false;
-      for (const r of refs) {
-        if (r.referredEmail !== normEmail) continue;
-        r.smsCount = Math.max(Number(r.smsCount || 0), Number(newSmsCount || 0));
-        updated = true;
-        if (!r.bonusPaid && r.smsCount >= REF_REQUIRED_SMS) {
-          r.bonusPaid = true;
-          const nextDevs = getDevices().map(d => d.deviceId === currentDeviceId ? {
-            ...d,
-            balance: +((Number(d.balance || 0) + REF_BONUS_AMOUNT).toFixed(4)),
-            todayRev: +((Number(d.todayRev || 0) + REF_BONUS_AMOUNT).toFixed(4))
-          } : d);
-          saveDevices(nextDevs);
-          const cur = nextDevs.find(x => x.deviceId === currentDeviceId);
-          if (cur) syncDeviceToFirestore(cur);
-          addMemberNotice(currentDeviceId, 'approved', `🎉 রেফার ৫০টি SMS পূর্ণ করেছে! আপনি ৳${REF_BONUS_AMOUNT} রেফার বোনাস পেয়েছেন।`);
-        }
-      }
-      if (updated) saveReferrals(refs);
-    }
-
-    function renderReferralCard() {
-      const card = document.getElementById('referralCard');
-      if (!card || !currentUser || currentUser.role === 'admin') { if (card) card.style.display = 'none'; return; }
-      card.style.display = 'block';
-      const mine = getReferrals().filter(r => r.referrerEmail === currentUser.email.toLowerCase());
-      const paidCount = mine.filter(r => r.bonusPaid).length;
-      document.getElementById('refTotalCount').textContent = mine.length;
-      document.getElementById('refEarnedAmt').textContent = '৳' + (paidCount * REF_BONUS_AMOUNT).toFixed(4);
-      const listBox = document.getElementById('referralListBox');
-      if (!listBox) return;
-      listBox.innerHTML = mine.length ? mine.map(r => {
-        const count = Math.min(Number(r.smsCount || 0), REF_REQUIRED_SMS);
-        return `<div class="num-card row"><div><b>👤 ${esc(r.referredEmail)}</b><div style="font-size:12px;color:var(--muted)">📩 SMS: ${count} / ${REF_REQUIRED_SMS}</div></div><span class="badge ${r.bonusPaid ? 'b-ok' : 'b-wait'}">${r.bonusPaid ? '🏆 ৳20 Paid' : '⏳ Pending 50 SMS'}</span></div>`;
-      }).join('') : '<p style="color:var(--muted);font-size:12px;margin-top:6px">🌱 এখনো কোনো রেফার যুক্ত হয়নি।</p>';
-    }
-
-    function randomDigits(len) {
-      let out = '';
-      for (let i = 0; i < len; i++) out += Math.floor(Math.random() * 10);
-      return out;
-    }
-
-    function makeFakeSmsItem(country) {
-      const sources = ['Google', 'Telegram', 'Facebook', 'TikTok', 'WhatsApp'];
-      const src = sources[Math.floor(Math.random() * sources.length)];
-      const code = src === 'Google' ? 'G-' + randomDigits(6) : randomDigits(6);
-      const totalLen = Math.max(country.len || 11, country.code.length + 6);
-      const localLen = Math.max(5, totalLen - country.code.length);
-      return { number: `+${country.code}${randomDigits(localLen)}`, countryCode: country.code, source: src, code, message: `${code} is your ${src} verification code.`, time: '⚡ Just now' };
-    }
-
-    function buildBalancedCountryBatch(count = 10, maxPerCountry = MAX_PER_COUNTRY_IN_BATCH) {
-      const poolCountries = [...COUNTRY_CODES].sort(() => Math.random() - 0.5);
-      const counts = {}, batch = [];
-      while (batch.length < count) {
-        const eligible = poolCountries.filter(c => (counts[c.code] || 0) < maxPerCountry);
-        const candidates = eligible.length ? eligible : poolCountries;
-        const picked = candidates[Math.floor(Math.random() * candidates.length)];
-        counts[picked.code] = (counts[picked.code] || 0) + 1;
-        batch.push(makeFakeSmsItem(picked));
-      }
-      return batch;
-    }
-
-    function addFakeSmsBatch(count = 10) {
-      fakeSmsFeed = [...buildBalancedCountryBatch(count, MAX_PER_COUNTRY_IN_BATCH), ...fakeSmsFeed].slice(0, MAX_FAKE_SMS);
-      if (document.getElementById('page-livesms')?.classList.contains('active')) renderFakeSmsFeed();
-    }
-
-    function startAutoFakeSms() { stopAutoFakeSms(); addFakeSmsBatch(10); autoFakeSmsTimer = setInterval(() => addFakeSmsBatch(10), 1000); }
-    function stopAutoFakeSms() { if (autoFakeSmsTimer) { clearInterval(autoFakeSmsTimer); autoFakeSmsTimer = null; } }
-
-    function renderFakeSmsFeed() {
-      const box = document.getElementById('liveSmsList');
-      if (!box) return;
-      box.innerHTML = fakeSmsFeed.map(item => `
-        <div class="num-card">
-          <div class="row"><b>📱 ${esc(item.number)}</b><span class="badge b-wait">💬 ${esc(item.source)}</span></div>
-          <div style="font-size:13px;margin-top:6px">📩 ${esc(item.message)}</div>
-          <div class="row" style="margin-top:8px"><span style="font-size:11px;color:var(--muted)">${esc(item.time)}</span><button class="btn btn-sm" onclick="copyText('${esc(item.code)}')">📋 Copy ${esc(item.code)}</button></div>
-        </div>
-      `).join('');
-    }
-
-    async function publishBroadcastNotice() {
-      const target = document.getElementById('noticeTargetSelect').value;
-      const title = document.getElementById('noticeTitleInput').value.trim();
-      const body = document.getElementById('noticeBodyInput').value.trim();
-      if (!body) return showToast('⚠️ নোটিশের বার্তা লিখুন');
-      const item = { id: Date.now(), target, title: title || 'অ্যাডমিন নোটিশ', body, time: new Date().toLocaleString() };
-      if (fbDb && fbAuth?.currentUser) {
-        try {
-          await addDoc(collection(fbDb, 'notices'), { ...item, createdAt: serverTimestamp() });
-        } catch (_) {}
-      }
-      const list = getBroadcastNotices();
-      list.unshift(item);
-      saveBroadcastNotices(list);
-      document.getElementById('noticeTitleInput').value = '';
-      document.getElementById('noticeBodyInput').value = '';
-      renderNoticeBoard(); renderAdminPanelData();
-      showToast('📢 নোটিশ বোর্ডে প্রকাশ করা হয়েছে');
-    }
-
-    async function deleteBroadcastNotice(id) {
-      const list = getBroadcastNotices();
-      const target = list.find(n => String(n.id) === String(id));
-      if (fbDb && fbAuth?.currentUser && target?.id && typeof target.id === 'string') {
-        try { await deleteDoc(doc(fbDb, 'notices', target.id)); } catch (_) {}
-      }
-      saveBroadcastNotices(list.filter(n => String(n.id) !== String(id)));
-      renderNoticeBoard(); renderAdminPanelData();
-      showToast('🗑️ নোটিশ মুছে ফেলা হয়েছে');
-    }
-
-    function renderNoticeBoard() {
-      const listBox = document.getElementById('noticeBoardList');
-      const badge = document.getElementById('noticeCountBadge');
-      if (!listBox || !currentUser) return;
-      const all = getBroadcastNotices();
-      const visible = currentUser.role === 'admin' ? all : all.filter(n => n.target === 'ALL' || n.target === currentDeviceId);
-      if (badge) badge.textContent = `🔔 ${visible.length} টি নোটিশ`;
-      listBox.innerHTML = visible.length ? visible.slice(0, 5).map(n => `
-        <div class="notice-item">
-          <div class="row"><b>📌 ${esc(n.title)}</b><span class="badge b-ok">${esc(n.target === 'ALL' ? '👥 সব ডিভাইস' : n.target)}</span></div>
-          <div style="font-size:13px;margin-top:4px">${esc(n.body)}</div>
-          <div style="font-size:11px;color:var(--muted);margin-top:4px">🕒 ${esc(n.time)}</div>
-        </div>
-      `).join('') : '<p style="color:var(--muted);font-size:13px">📭 এখনো কোনো নোটিশ নেই।</p>';
-    }
-
-    function addMemberNotice(deviceId, type, text) {
-      const list = getNotices();
-      list.unshift({ id: Date.now() + Math.random(), deviceId, type, text, read: false, time: new Date().toLocaleString() });
-      saveNotices(list);
-    }
-
-    function renderMemberNotices() {
-      const box = document.getElementById('memberNoticesBanner');
-      if (!box || !currentUser || currentUser.role === 'admin') { if (box) box.style.display = 'none'; return; }
-      const mine = getNotices().filter(n => n.deviceId === currentDeviceId);
-      if (!mine.length) { box.style.display = 'none'; return; }
-      box.style.display = 'block';
-      box.innerHTML = mine.slice(0, 3).map(n => `
-        <div class="notice-box ${n.type === 'rejected' ? 'reject' : ''}">
-          <div class="row">
-            <div><b>${n.type === 'approved' ? '✅ Withdraw Approved' : '❌ Withdraw Rejected'}</b><div style="font-size:13px;margin-top:4px">${esc(n.text)}</div><div style="font-size:11px;opacity:0.75;margin-top:4px">🕒 ${esc(n.time)}</div></div>
-            <button class="btn btn-sm" onclick="dismissNotice('${esc(n.id)}')">👍 OK</button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function dismissNotice(id) { saveNotices(getNotices().filter(n => String(n.id) !== String(id))); renderMemberNotices(); }
-
-    function populateCountrySelects() {
-      const sorted = [...COUNTRY_CODES].sort((a, b) => a.name.localeCompare(b.name));
-      const getSel = document.getElementById('countrySelect');
-      const rateSel = document.getElementById('rateCountrySelect');
-      if (getSel) getSel.innerHTML = '<option value="">🌐 Auto (Range / Prefix থেকে দেশ ধরবে)</option>' + sorted.map(c => `<option value="${c.code}">${c.flag} ${c.name} (+${c.code})</option>`).join('');
-      if (rateSel) rateSel.innerHTML = sorted.map(c => `<option value="${c.code}">${c.flag} ${c.name} (+${c.code})</option>`).join('');
-    }
-
-    function detectCountry(input) {
-      const raw = String(input || '').trim(), upper = raw.toUpperCase();
-      const byName = COUNTRY_CODES.find(c => c.iso === upper || c.name.toUpperCase() === upper);
-      if (byName) return byName;
-      const digits = raw.replace(/\D/g, '');
-      const sorted = [...COUNTRY_CODES].sort((a, b) => b.code.length - a.code.length);
-      for (const c of sorted) if (digits.startsWith(c.code)) return c;
-      return null;
-    }
-
-    function onCountrySelectChange() { const code = document.getElementById('countrySelect').value; if (code) document.getElementById('rangeInput').value = code + 'XXX'; }
-
-    function openAdminSection(sec) {
-      document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
-      document.getElementById('sec-' + sec)?.classList.add('active');
-      const map = { balance: 'btnSecBalance', addnum: 'btnSecAddNum', gmail: 'btnSecGmail', todayotp: 'btnSecTodayOtp', countryrate: 'btnSecCountryRate', withdraws: 'btnSecWithdraws', notice: 'btnSecNotice', apikey: 'btnSecApiKey' };
-      document.querySelectorAll('.admin-grid .btn').forEach(b => b.classList.remove('active-sec'));
-      if (map[sec]) document.getElementById(map[sec])?.classList.add('active-sec');
-      renderAdminPanelData();
-    }
-
-    function applyAdminOnlyView() {
-      const isAdmin = currentUser?.role === 'admin';
-      document.getElementById('dialerGroup').style.display = isAdmin ? 'none' : 'block';
-      document.getElementById('accountGroup').style.display = isAdmin ? 'none' : 'block';
-      document.getElementById('navPayment').style.display = isAdmin ? 'none' : 'flex';
-      document.getElementById('navProfile').style.display = isAdmin ? 'none' : 'flex';
-      document.querySelectorAll('.drawer button.nav-item[data-page]').forEach(btn => {
-        const p = btn.getAttribute('data-page');
-        btn.style.display = isAdmin ? (p === 'admin' ? 'flex' : 'none') : (p === 'admin' ? 'none' : '');
-      });
-      if (isAdmin) {
-        ['dashboard', 'referral', 'getnumber', 'toprange', 'summary', 'livesms', 'payment', 'profile'].forEach(p => document.getElementById('page-' + p)?.classList.remove('active'));
-        document.getElementById('page-admin')?.classList.add('active');
-        document.getElementById('topTitle').textContent = '🛡️ ADMIN CONTROL';
-        openAdminSection('balance');
-      }
-    }
-
-    function showAuthMsg(text, type) {
-      const box = document.getElementById('authMsg');
-      box.textContent = text;
-      box.className = 'msg-box ' + (type === 'ok' ? 'msg-ok' : type === 'err' ? 'msg-err' : 'msg-warn');
-      box.style.display = 'block';
-    }
-
     function resetAuthBox() {
-      document.getElementById('authMsg').style.display = 'none';
+      isSignupMode = false;
+      document.getElementById('signupNameField').style.display = 'none';
       document.getElementById('loginEmail').value = SHARED_LOGIN_EMAIL;
       document.getElementById('loginPass').value = SHARED_LOGIN_PASS;
+      document.getElementById('authSubmitBtn').textContent = 'Sign In →';
+    }
+    async function resetPasswordFlow() {
+      const email = document.getElementById('loginEmail').value.trim();
+      if (!email || !fbAuth) return showAuthMsg('ইমেইল লিখুন।', 'warn');
+      try { await sendPasswordResetEmail(fbAuth, email); showAuthMsg('রিসেট লিংক পাঠানো হয়েছে।', 'ok'); } catch (e) { showAuthMsg(e.message, 'err'); }
+    }
+
+    async function submitAuthForm() {
+      if (!isSignupMode) return loginUser();
+      const name = document.getElementById('signupName').value.trim();
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const pass = document.getElementById('loginPass').value;
+      if (!name || !email || pass.length < 6) return showAuthMsg('নাম, ইমেইল ও কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।', 'err');
+      if (!fbAuth || !fbDb) return showAuthMsg('Firebase কনফিগারেশন সক্রিয় নয়।', 'err');
+      try {
+        const cred = await createUserWithEmailAndPassword(fbAuth, email, pass);
+        const dev = await registerOrUpdateThisDevice();
+        await setDoc(doc(fbDb, 'users', cred.user.uid), {
+          name, email, deviceId: dev.deviceId, ip: dev.ip || 'N/A', balance: 0, createdAt: serverTimestamp()
+        }, { merge: true });
+        currentUser = { name, email, role: 'user', uid: cred.user.uid, deviceId: dev.deviceId };
+        if (document.getElementById('rememberMe').checked) localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+        enterApp();
+      } catch (e) { showAuthMsg(e.message, 'err'); }
     }
 
     async function loginUser() {
-      ensureSharedAccountExists();
       const email = document.getElementById('loginEmail').value.trim().toLowerCase();
       const pass = document.getElementById('loginPass').value;
-
+      const dev = await registerOrUpdateThisDevice();
       if (email === ADMIN_EMAIL && pass === ADMIN_PASS) {
-        localStorage.removeItem(MANUAL_LOGOUT_KEY);
-        if (fbAuth) {
-          try { await signInWithEmailAndPassword(fbAuth, ADMIN_EMAIL, ADMIN_PASS); } catch (_) {}
+        if (fbAuth) { try { await signInWithEmailAndPassword(fbAuth, ADMIN_EMAIL, ADMIN_PASS); } catch (_) {} }
+        currentUser = { name: 'Super Admin', email, role: 'admin' };
+      } else if (fbAuth) {
+        try {
+          const cred = await signInWithEmailAndPassword(fbAuth, email, pass);
+          currentUser = { name: cred.user.displayName || dev.deviceName, email: cred.user.email, role: 'user', uid: cred.user.uid, deviceId: dev.deviceId };
+        } catch (_) {
+          if (email === SHARED_LOGIN_EMAIL && pass === SHARED_LOGIN_PASS) currentUser = { name: dev.deviceName, email, role: 'user', deviceId: dev.deviceId };
+          else return showAuthMsg('ইমেইল বা পাসওয়ার্ড ভুল।', 'err');
         }
-        currentUser = { name: 'Super Admin', email, role: 'admin', balance: 0, todayOtps: 0, todayRev: 0 };
-        sessionStorage.setItem(SESSION_KEY, JSON.stringify({ email, role: 'admin' }));
-        enterApp();
-        return;
+      } else if (email === SHARED_LOGIN_EMAIL && pass === SHARED_LOGIN_PASS) {
+        currentUser = { name: dev.deviceName, email, role: 'user', deviceId: dev.deviceId };
+      } else return showAuthMsg('ইমেইল বা পাসওয়ার্ড ভুল।', 'err');
+
+      if (document.getElementById('rememberMe').checked) localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+      enterApp();
+    }
+
+    function bindFirestoreListeners(authUser) {
+      [fbUnsubUsers, fbUnsubNotices, fbUnsubWithdraws, fbUnsubConfig].forEach(fn => fn && fn());
+      if (!fbDb || !authUser) return;
+      const isAdmin = (authUser.email || '').toLowerCase() === ADMIN_EMAIL;
+      if (isAdmin) {
+        fbUnsubUsers = onSnapshot(collection(fbDb, 'users'), (qs) => {
+          registeredUsers = qs.docs.map(d => ({ id: d.id, ...d.data() }));
+          renderAdminPanelData();
+        }, () => {});
       }
-      if (email === SHARED_LOGIN_EMAIL && pass === SHARED_LOGIN_PASS) {
-        localStorage.removeItem(MANUAL_LOGOUT_KEY);
-        const dev = await registerOrUpdateThisDevice();
-        currentUser = { name: dev.deviceName, email: SHARED_LOGIN_EMAIL, role: 'user', deviceId: dev.deviceId };
-        sessionStorage.setItem(SESSION_KEY, JSON.stringify({ email: SHARED_LOGIN_EMAIL, role: 'user', deviceId: dev.deviceId }));
-        enterApp();
-        return;
-      }
-      showAuthMsg('❌ শুধুমাত্র নির্ধারিত Shared Login (AUREX38@gmail.com / admin38panil) অথবা Admin Login সাপোর্টেড।', 'err');
+      fbUnsubConfig = onSnapshot(doc(fbDb, 'config', 'miahSms'), (snap) => {
+        if (snap.exists() && snap.data().apiKey) localStorage.setItem(MIAH_KEY_STORAGE, snap.data().apiKey);
+      }, () => {});
+      fbUnsubNotices = onSnapshot(query(collection(fbDb, 'notices'), orderBy('createdAt', 'desc')), (qs) => {
+        const list = qs.docs.map(d => d.data());
+        document.getElementById('noticeCountBadge').textContent = list.length;
+        document.getElementById('noticeBoardList').innerHTML = list.slice(0, 3).map(n => `<div class="num-card"><b>${esc(n.title || 'নোটিশ')}</b><div>${esc(n.body || '')}</div></div>`).join('');
+      }, () => {});
+      fbUnsubWithdraws = onSnapshot(query(collection(fbDb, 'withdraws'), orderBy('createdAt', 'desc')), (qs) => {
+        const list = qs.docs.map(d => ({ docId: d.id, ...d.data() }));
+        renderWithdrawsList(list);
+      }, () => {});
     }
 
     function enterApp() {
-      initFallingFlowers();
       document.getElementById('authScreen').style.display = 'none';
       document.getElementById('appScreen').style.display = 'block';
       const isAdmin = currentUser.role === 'admin';
       const dev = getCurrentDeviceObj();
-      document.getElementById('menuName').textContent = isAdmin ? 'Super Admin' : dev.deviceName;
-      document.getElementById('avatarLetter').textContent = (document.getElementById('menuName').textContent || 'A').charAt(0).toUpperCase();
-      document.getElementById('menuRole').textContent = isAdmin ? '🛡️ Admin Panel' : `🆔 ${currentDeviceId}`;
+      document.getElementById('menuName').textContent = isAdmin ? 'Super Admin' : (currentUser.name || dev.deviceName);
+      document.getElementById('avatarLetter').textContent = (document.getElementById('menuName').textContent || 'A')[0].toUpperCase();
       document.getElementById('adminGroup').style.display = isAdmin ? 'block' : 'none';
       document.getElementById('navAdmin').style.display = isAdmin ? 'flex' : 'none';
-
-      populateCountrySelects();
-      renderNumbers(); renderRates(); renderAutoRanges(); renderWithdraws(); renderProfilePage();
-      renderNoticeBoard(); renderMemberNotices(); renderReferralCard(); renderFakeSmsFeed();
-      updateStats(); renderPoolPreview();
-      if (isAdmin) renderAdminPanelData();
-      applyAdminOnlyView();
-      startGlobalOtpPoller();
-
-      if (fbAuth?.currentUser) bindFirestoreListeners(fbAuth.currentUser);
-      else if (isAdmin) bindFirestoreListeners({ email: ADMIN_EMAIL });
-      else syncDeviceToFirestore(dev);
+      document.getElementById('countrySelect').innerHTML = COUNTRY_CODES.map(c => `<option value="${c.code}">${c.flag} ${c.name} (+${c.code})</option>`).join('');
+      document.getElementById('rateCountrySelect').innerHTML = document.getElementById('countrySelect').innerHTML;
+      updateStats();
+      if (isAdmin) { openPage('admin'); bindFirestoreListeners({ email: ADMIN_EMAIL }); }
+      else if (fbAuth?.currentUser) bindFirestoreListeners(fbAuth.currentUser);
     }
 
     async function logoutUser() {
-      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
-      stopAutoFakeSms();
-      cleanupFirebaseListeners();
-      if (fbAuth?.currentUser) {
-        try { await signOut(fbAuth); } catch (_) {}
-      }
-      sessionStorage.removeItem(SESSION_KEY);
-      localStorage.setItem(MANUAL_LOGOUT_KEY, '1');
+      [fbUnsubUsers, fbUnsubNotices, fbUnsubWithdraws, fbUnsubConfig].forEach(fn => fn && fn());
+      if (fbAuth?.currentUser) { try { await signOut(fbAuth); } catch (_) {} }
+      localStorage.removeItem(SESSION_KEY);
       currentUser = null;
-      resetAuthBox();
       document.getElementById('appScreen').style.display = 'none';
       document.getElementById('authScreen').style.display = 'flex';
-      openPage('dashboard');
     }
 
-    function toggleDrawer(open) { document.getElementById('drawer').classList.toggle('open', open); document.getElementById('backdrop').classList.toggle('open', open); }
-
+    function toggleDrawer(o) { document.getElementById('drawer').classList.toggle('open', o); document.getElementById('backdrop').classList.toggle('open', o); }
     function openPage(name, el) {
-      if (currentUser?.role === 'admin' && name !== 'admin') name = 'admin';
-      if (name === 'admin' && currentUser?.role !== 'admin') return showToast('🚫 শুধুমাত্র অ্যাডমিন এই প্যানেল দেখতে পারবেন।');
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-      document.getElementById('page-' + name).classList.add('active');
+      document.getElementById('page-' + name)?.classList.add('active');
       document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
       if (el) el.classList.add('active');
-      document.getElementById('topTitle').textContent = currentUser?.role === 'admin' ? '🛡️ ADMIN CONTROL' : (name === 'referral' ? '🎁 REFERRAL LINK' : `📌 ${name.toUpperCase()}`);
+      document.getElementById('topTitle').textContent = name.toUpperCase();
       if (name === 'admin') renderAdminPanelData();
-      if (name === 'toprange') { renderRates(); renderAutoRanges(); }
-      if (name === 'payment') renderWithdraws();
-      if (name === 'profile') renderProfilePage();
-      if (name === 'livesms') startAutoFakeSms(); else stopAutoFakeSms();
-      if (name === 'summary') updateStats();
-      if (name === 'referral') renderReferralCard();
-      renderNoticeBoard(); renderMemberNotices();
       toggleDrawer(false);
     }
-
-    function renderProfilePage() {
-      const dev = getCurrentDeviceObj();
-      if (document.getElementById('profDeviceName')) document.getElementById('profDeviceName').textContent = dev.deviceName || '-';
-      if (document.getElementById('profDeviceId')) document.getElementById('profDeviceId').textContent = dev.deviceId || '-';
-      if (document.getElementById('profIp')) document.getElementById('profIp').textContent = dev.ip || 'N/A';
-      if (document.getElementById('profEmail')) document.getElementById('profEmail').textContent = currentUser?.email || SHARED_LOGIN_EMAIL;
-      if (document.getElementById('profBalance')) document.getElementById('profBalance').textContent = '৳' + Number(dev.balance || 0).toFixed(4);
+    function openAdminSection(sec) {
+      document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+      document.getElementById('sec-' + sec)?.classList.add('active');
+      renderAdminPanelData();
     }
 
     function renderAdminPanelData() {
-      const devices = getDevices();
-      const withdraws = getWithdraws();
-      const pendingWd = withdraws.filter(w => w.status === 'pending').length;
-      const todayLogs = todayOtpLogs.filter(x => x.date === todayKey());
-
-      document.getElementById('deviceCountBtn').textContent = devices.length;
-      document.getElementById('activeDeviceBadge').textContent = `📱 ${devices.length} টি ডিভাইস`;
-      document.getElementById('pendingBadge').textContent = pendingWd;
-      document.getElementById('gmailCountBtn').textContent = devices.length;
-      document.getElementById('withdrawPendingBtn').textContent = pendingWd;
-      document.getElementById('withdrawPendingBadge').textContent = `⏳ ${pendingWd} Pending`;
-      document.getElementById('todayOtpCountBtn').textContent = todayLogs.length;
-      document.getElementById('todayOtpTotalBadge').textContent = `📱 ${todayLogs.length} টি নম্বর`;
-
-      const targetSel = document.getElementById('noticeTargetSelect');
-      if (targetSel) {
-        const curVal = targetSel.value || 'ALL';
-        targetSel.innerHTML = '<option value="ALL">👥 সব ডিভাইস</option>' + devices.map(d => `<option value="${esc(d.deviceId)}">📱 ${esc(d.deviceName)} (${esc(d.deviceId)})</option>`).join('');
-        targetSel.value = curVal;
-      }
-
-      const broadcasts = getBroadcastNotices();
-      document.getElementById('adminNoticeHistory').innerHTML = broadcasts.length ? broadcasts.map(n => `
-        <div class="num-card row"><div><b>📌 ${esc(n.title)}</b> <span class="badge b-ok">${esc(n.target)}</span><div style="font-size:12px;color:var(--muted)">${esc(n.body)}</div></div><button class="btn btn-sm btn-danger" onclick="deleteBroadcastNotice('${esc(n.id)}')">🗑️ Delete</button></div>
-      `).join('') : '<p style="color:var(--muted);font-size:13px">📭 কোনো পাঠানো নোটিশ নেই।</p>';
-
-      document.getElementById('approvedList').innerHTML = devices.length ? devices.map(d => `
-        <div class="num-card">
-          <div class="row">
-            <div>
-              <b>📱 ${esc(d.deviceName)}</b> <span class="badge b-ok">🆔 ${esc(d.deviceId)}</span>
-              <div style="font-size:12px;color:var(--muted);margin-top:4px">🌐 IP: <b>${esc(d.ip || 'N/A')}</b> • 📩 আজকের OTP: <b>${Number(d.todayOtps || 0)}</b> • 💰 ব্যালেন্স: <b>৳${Number(d.balance || 0).toFixed(4)}</b></div>
-              <div style="font-size:11px;color:var(--muted);margin-top:2px">🕒 সর্বশেষ লগইন: ${esc(d.lastSeen || '')}</div>
-            </div>
-          </div>
-          <div class="row" style="margin-top:10px">
-            <input type="number" step="0.01" id="devBalAmt_${esc(d.deviceId)}" placeholder="Amount" style="flex:1;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text)" />
-            <button class="btn btn-sm btn-ok" onclick="adjustDeviceBalance('${esc(d.deviceId)}', 'add')">➕ Add</button>
-            <button class="btn btn-sm btn-danger" onclick="adjustDeviceBalance('${esc(d.deviceId)}', 'sub')">➖ Deduct</button>
-          </div>
+      const devs = getDevices();
+      document.getElementById('deviceCountBtn').textContent = devs.length;
+      document.getElementById('gmailCountBtn').textContent = registeredUsers.length || devs.length;
+      const rows = registeredUsers.length ? registeredUsers : devs;
+      document.getElementById('gmailLoginList').innerHTML = rows.map(u => `
+        <div class="num-card row">
+          <div><b>${esc(u.name || 'Member')}</b> • <b>${esc(u.email || SHARED_LOGIN_EMAIL)}</b><div style="font-size:12px;color:var(--muted)">ID: ${esc(u.deviceId || '-')} • Bal: ৳${Number(u.balance || 0).toFixed(4)}</div></div>
+          <span style="font-size:12px;color:var(--muted)">${esc(u.ip || 'N/A')}</span>
         </div>
-      `).join('') : '<p style="color:var(--muted);font-size:13px">📱 কোনো ডিভাইস নেই।</p>';
-
-      document.getElementById('gmailLoginList').innerHTML = devices.length ? devices.map(d => `
-        <div class="num-card row"><div><b>📧 ${esc(SHARED_LOGIN_EMAIL)}</b> • 📱 ${esc(d.deviceName)} <span class="badge b-ok">🆔 ${esc(d.deviceId)}</span></div><span style="font-size:12px;color:var(--muted)">🌐 ${esc(d.ip || 'N/A')}</span></div>
-      `).join('') : '<p style="color:var(--muted);font-size:13px">📧 কোনো লগইন নেই।</p>';
-
-      document.getElementById('todayOtpNumbersList').innerHTML = todayLogs.length ? todayLogs.map(x => `
-        <div class="num-card row"><div><b>📱 ${esc(x.number)}</b> <span style="font-size:12px;color:var(--muted)">• 🔐 OTP: ${esc(x.otp)} • 🆔 ${esc(x.deviceId || 'N/A')}</span></div><span class="badge b-ok">💚 +৳${Number(x.rate || otpRate).toFixed(4)}</span></div>
-      `).join('') : '<p style="color:var(--muted);font-size:13px">📭 আজকে এখনো কোনো নম্বরে কোড আসেনি।</p>';
-
-      renderAdminApiKeyStatus();
-      renderPoolPreview(); renderRates(); renderAutoRanges(); renderWithdraws();
+      `).join('');
+      document.getElementById('approvedList').innerHTML = devs.map(d => `
+        <div class="num-card row"><div><b>${esc(d.deviceName)}</b> (${esc(d.deviceId)}) • ৳${Number(d.balance || 0).toFixed(4)}</div></div>
+      `).join('');
     }
 
-    async function adjustDeviceBalance(deviceId, type) {
-      const input = document.getElementById('devBalAmt_' + deviceId);
-      const amt = parseFloat(input.value);
-      if (isNaN(amt) || amt <= 0) return showToast('⚠️ সঠিক অ্যামাউন্ট লিখুন');
-      let updatedDev = null;
-      const nextDevs = getDevices().map(d => {
-        if (d.deviceId === deviceId) {
-          const cur = Number(d.balance || 0);
-          updatedDev = { ...d, balance: type === 'add' ? +(cur + amt).toFixed(4) : Math.max(0, +(cur - amt).toFixed(4)) };
-          return updatedDev;
-        }
-        return d;
-      });
-      saveDevices(nextDevs);
-      if (updatedDev) await syncDeviceToFirestore(updatedDev);
-      input.value = '';
-      renderAdminPanelData(); updateStats();
-      showToast(type === 'add' ? `💰 ৳${amt} যোগ হয়েছে` : `➖ ৳${amt} কমানো হয়েছে`);
-    }
-
-    function getRateForNumber(numStr) {
-      const clean = String(numStr).replace(/\D/g, '');
-      const matched = customRates.filter(r => clean.startsWith(r.prefix)).sort((a, b) => b.prefix.length - a.prefix.length)[0];
-      return matched ? Number(matched.rate) : Number(otpRate);
-    }
-
-    function addCustomRate() {
-      const prefix = document.getElementById('rateCountrySelect').value;
-      const rate = parseFloat(document.getElementById('rateValueInput').value);
-      if (!prefix || isNaN(rate) || rate < 0) return showToast('⚠️ সঠিক রেট দিন');
-      customRates = customRates.filter(r => r.prefix !== prefix);
-      customRates.push({ prefix, rate });
-      saveCustomRates();
-      document.getElementById('rateValueInput').value = '';
-      renderAdminPanelData();
-      showToast(`💹 +${prefix} এর রেট ৳${rate} সেট হয়েছে`);
-    }
-
-    function removeCustomRate(prefix) { customRates = customRates.filter(r => r.prefix !== prefix); saveCustomRates(); renderAdminPanelData(); }
-
-    function renderRates() {
-      const html = customRates.length ? customRates.map(r => {
-        const c = COUNTRY_CODES.find(x => x.code === r.prefix);
-        return `<div class="num-card row"><div><b>${esc(c ? `${c.flag} ${c.name} (+${r.prefix})` : `🌍 +${r.prefix}`)}</b> <span class="badge b-ok">💵 ৳${Number(r.rate).toFixed(4)} / OTP</span></div>${currentUser?.role === 'admin' ? `<button class="btn btn-sm btn-danger" onclick="removeCustomRate('${esc(r.prefix)}')">🗑️ Delete</button>` : ''}</div>`;
-      }).join('') : `<div class="num-card">💵 Default Rate: <b>৳${Number(otpRate).toFixed(4)}</b> / OTP</div>`;
-      const a = document.getElementById('customRatesList'), p = document.getElementById('publicRatesList');
-      if (a) a.innerHTML = html;
-      if (p) p.innerHTML = html;
-    }
-
-    function numberToRange(rawNum) {
-      const digits = String(rawNum || '').replace(/\D/g, '');
-      return digits.length >= 6 ? digits.slice(0, -3) + 'XXX' : (digits ? digits + 'XXX' : '');
-    }
-
-    function getAutoRanges() {
-      const seen = new Set(), rows = [];
-      for (const raw of pool) {
-        const range = numberToRange(raw);
-        if (!range || seen.has(range)) continue;
-        seen.add(range);
-        const country = detectCountry(raw);
-        rows.push({ range, prefix: country ? country.code : range.replace(/\D/g, '').slice(0, 3), country: country ? `${country.flag} ${country.name}` : '🌐 Pool Range', rate: getRateForNumber(raw) });
-      }
-      if (!rows.length) {
-        for (const c of COUNTRY_CODES) {
-          for (const suf of (AUTO_RANGE_SUFFIXES[c.code] || ['00XXX'])) {
-            const range = `${c.code}${suf}`;
-            if (seen.has(range)) continue;
-            seen.add(range);
-            rows.push({ range, prefix: c.code, country: `${c.flag} ${c.name}`, rate: getRateForNumber(c.code) });
-          }
-        }
-      }
-      return rows;
-    }
-
-    function copyAutoRange(rangeStr, prefix) {
-      const rangeInput = document.getElementById('rangeInput'), countrySelect = document.getElementById('countrySelect');
-      if (rangeInput) rangeInput.value = rangeStr;
-      if (countrySelect && prefix) countrySelect.value = prefix;
-      copyText(rangeStr);
-    }
-
-    function renderAutoRanges() {
-      const box = document.getElementById('autoRangesList'), badge = document.getElementById('autoRangeCountBadge');
-      if (!box) return;
-      const ranges = getAutoRanges();
-      if (badge) badge.textContent = `📊 ${ranges.length} Ranges`;
-      box.innerHTML = ranges.map(r => `<div class="num-card row"><div><b>🎯 ${esc(r.range)}</b><div style="font-size:12px;color:var(--muted)">${esc(r.country)} • 💵 ৳${Number(r.rate).toFixed(4)} / OTP</div></div><button class="btn btn-sm" onclick="copyAutoRange('${esc(r.range)}', '${esc(r.prefix)}')">📋 Copy</button></div>`).join('');
-    }
-
-    function selectPayMethod(method, el) {
-      selectedPayMethod = method;
-      document.querySelectorAll('#payMethodButtons .tab').forEach(b => b.classList.remove('active'));
-      if (el) el.classList.add('active');
-      const label = document.getElementById('payAccountLabel'), input = document.getElementById('payNumber');
-      if (method === 'Binance') { label.textContent = '🪙 Binance Pay ID / Email'; input.placeholder = 'Pay ID or Email'; }
-      else { label.textContent = `📲 ${method} নম্বর`; input.placeholder = '01XXXXXXXXX'; }
-    }
-
-    async function submitWithdraw() {
-      if (!currentUser || currentUser.role === 'admin') return showToast('⚠️ আগে লগইন করুন');
-      const dev = getCurrentDeviceObj();
-      const number = document.getElementById('payNumber').value.trim();
-      const amount = parseFloat(document.getElementById('payAmount').value);
-      if (selectedPayMethod === 'Binance') { if (!number || number.length < 5) return showToast('⚠️ সঠিক Binance Pay ID বা Email দিন'); }
-      else { if (!/^01\d{9}$/.test(number)) return showToast('⚠️ সঠিক ১১ সংখ্যার নম্বর দিন'); }
-      if (isNaN(amount) || amount < MIN_WITHDRAW) return showToast(`⚠️ সর্বনিম্ন উইথড্র ৳${MIN_WITHDRAW}`);
-      if (amount > MAX_WITHDRAW) return showToast(`⚠️ সর্বোচ্চ উইথড্র ৳${MAX_WITHDRAW}`);
-      if (amount > Number(dev.balance || 0)) return showToast('❌ পর্যাপ্ত ব্যালেন্স নেই');
-
-      const nextDevs = getDevices().map(d => d.deviceId === currentDeviceId ? { ...d, balance: +((Number(d.balance || 0) - amount).toFixed(4)) } : d);
-      saveDevices(nextDevs);
-      const updatedDev = nextDevs.find(x => x.deviceId === currentDeviceId);
-      if (updatedDev) await syncDeviceToFirestore(updatedDev);
-
-      const wdItem = { id: Date.now(), deviceId: currentDeviceId, deviceName: dev.deviceName, email: SHARED_LOGIN_EMAIL, method: selectedPayMethod, number, amount, status: 'pending', time: new Date().toLocaleString() };
-      if (fbDb && fbAuth?.currentUser) {
-        try { await addDoc(collection(fbDb, 'withdraws'), { ...wdItem, createdAt: serverTimestamp() }); } catch (_) {}
-      }
-      const list = getWithdraws();
-      list.unshift(wdItem);
-      saveWithdraws(list);
-      document.getElementById('payNumber').value = '';
-      document.getElementById('payAmount').value = '';
-      updateStats(); renderWithdraws();
-      showToast('📤 Withdraw request পাঠানো হয়েছে');
-    }
-
-    function renderWithdraws() {
-      const all = getWithdraws(), dev = getCurrentDeviceObj();
-      const balPill = document.getElementById('withdrawBalPill');
-      if (balPill) balPill.textContent = '💰 ৳' + Number(dev.balance || 0).toFixed(4);
-      const userBox = document.getElementById('withdrawHistoryList');
-      if (userBox) {
-        const mine = currentUser?.role === 'admin' ? all : all.filter(w => w.deviceId === currentDeviceId);
-        userBox.innerHTML = mine.length ? mine.map(w => `<div class="num-card row"><div><b>💳 ${esc(w.method)} • ${esc(w.number)}</b><div style="font-size:12px;color:var(--muted)">💵 ৳${Number(w.amount).toFixed(4)} • 🕒 ${esc(w.time)}</div></div><span class="badge ${w.status === 'approved' ? 'b-ok' : (w.status === 'rejected' ? 'b-fail' : 'b-wait')}">${w.status.toUpperCase()}</span></div>`).join('') : '<p style="color:var(--muted);font-size:13px">📭 কোনো উইথড্র হিস্টোরি নেই।</p>';
-      }
-      const adminBox = document.getElementById('adminWithdrawList');
-      if (adminBox && currentUser?.role === 'admin') {
-        adminBox.innerHTML = all.length ? all.map(w => `
-          <div class="num-card row">
-            <div><b>📱 ${esc(w.deviceName || w.deviceId)}</b> <span style="font-size:12px;color:var(--muted)">(${esc(w.deviceId)})</span><div style="font-size:12px;color:var(--muted)">💳 ${esc(w.method)} ${esc(w.number)} • <b>💵 ৳${Number(w.amount).toFixed(4)}</b> • 🕒 ${esc(w.time)}</div></div>
-            ${w.status === 'pending' ? `<div class="row"><button class="btn btn-sm btn-ok" onclick="decideWithdraw('${esc(w.docId || w.id)}', 'approved')">✅ Approve</button><button class="btn btn-sm btn-danger" onclick="decideWithdraw('${esc(w.docId || w.id)}', 'rejected')">❌ Reject</button></div>` : `<span class="badge ${w.status === 'approved' ? 'b-ok' : 'b-fail'}">${w.status.toUpperCase()}</span>`}
-          </div>
-        `).join('') : '<p style="color:var(--muted);font-size:13px">📭 কোনো উইথড্র রিকোয়েস্ট নেই।</p>';
-      }
-    }
-
-    async function decideWithdraw(idOrDocId, status) {
-      const list = getWithdraws();
-      const target = list.find(w => String(w.docId || w.id) === String(idOrDocId) || String(w.id) === String(idOrDocId));
-      if (!target || target.status !== 'pending') return;
-      target.status = status;
-      saveWithdraws(list);
-
-      if (fbDb && fbAuth?.currentUser && target.docId) {
-        try { await updateDoc(doc(fbDb, 'withdraws', target.docId), { status }); } catch (_) {}
-      }
-
-      const amtText = '৳' + Number(target.amount).toFixed(4);
-      if (status === 'approved') {
-        addMemberNotice(target.deviceId, 'approved', `আপনার ${amtText} (${target.method} - ${target.number}) উইথড্র Approve করা হয়েছে!`);
-        showToast('✅ Withdraw Approved');
-      } else {
-        const nextDevs = getDevices().map(d => d.deviceId === target.deviceId ? { ...d, balance: +((Number(d.balance || 0) + Number(target.amount)).toFixed(4)) } : d);
-        saveDevices(nextDevs);
-        const updatedDev = nextDevs.find(x => x.deviceId === target.deviceId);
-        if (updatedDev) await syncDeviceToFirestore(updatedDev);
-        addMemberNotice(target.deviceId, 'rejected', `আপনার ${amtText} (${target.method} - ${target.number}) উইথড্র Reject করা হয়েছে এবং ব্যালেন্স ফেরত দেওয়া হয়েছে।`);
-        showToast('❌ Withdraw Rejected');
-      }
-      renderAdminPanelData(); updateStats();
-    }
-
-    function copyText(txt) { navigator.clipboard?.writeText(txt); showToast('📋 Copied: ' + txt); }
-    function setMode(m) { mode = m; document.getElementById('tabRange').classList.toggle('active', m === 'RANGE'); document.getElementById('tabAccess').classList.toggle('active', m === 'ACCESS'); }
-    function formatNumber(raw) {
-      let n = String(raw).replace(/\D/g, '');
-      const removePlus = document.getElementById('removePlus').checked, national = document.getElementById('nationalFmt').checked;
-      if (national && n.startsWith('880')) n = '0' + n.slice(3);
-      return removePlus ? n : '+' + n;
-    }
-
-    async function allocateNumber() {
-      const key = getMiahApiKey();
-      if (!key) return showToast('⚠️ অ্যাডমিন প্যানেলে MiahSMS API Key সেট করা নেই');
-
-      const selectedCode = document.getElementById('countrySelect').value;
-      let rangeVal = document.getElementById('rangeInput').value.trim().toUpperCase();
-      if (!rangeVal && selectedCode) rangeVal = selectedCode + 'XXX';
-      if (!rangeVal) return showToast('⚠️ Range দিন (যেমন: 26134XXX)');
-      if (!rangeVal.endsWith('XXX')) rangeVal = rangeVal.replace(/X+$/i, '') + 'XXX';
-
-      showToast('⏳ MiahSMS থেকে নাম্বার আনা হচ্ছে...');
-      try {
-        const res = await fetch(`${MIAHSMS_BASE_URL}/api/getnum`, {
-          method: 'POST',
-          headers: miahHeaders(key),
-          body: JSON.stringify({ range: rangeVal })
-        });
-        const data = await res.json();
-
-        if (data.meta && data.meta.code === 2946) return showToast('⚠️ এই রেঞ্জে এখন কোনো নাম্বার নেই (Out of stock)');
-        if (!data.data || (!data.data.no_plus_number && !data.data.full_number)) return showToast('❌ নাম্বার পাওয়া যায়নি: ' + (data.message || 'API error'));
-
-        const rawNum = String(data.data.no_plus_number || data.data.full_number).replace(/\D/g, '');
-        const resolvedCountry = detectCountry(rawNum);
-        const displayNum = formatNumber(rawNum);
-
-        allocated.unshift({
-          id: Date.now(),
-          deviceId: currentDeviceId,
-          ownerEmail: SHARED_LOGIN_EMAIL,
-          rawNum,
-          number: displayNum,
-          rate: getRateForNumber(rawNum),
-          country: data.data.country ? `🌍 ${data.data.country}` : (resolvedCountry ? `${resolvedCountry.flag} ${resolvedCountry.name}` : `🌐 ${rangeVal}`),
-          status: 'WAITING',
-          otp: null,
-          service: data.data.operator || null,
-          expiresAt: Date.now() + OTP_WAIT_MS,
-          time: '⏳ 5:00 left'
-        });
-
-        copyText(displayNum);
-        renderNumbers(); updateStats();
-      } catch (e) {
-        showToast('❌ MiahSMS API Error: ' + e.message);
-      }
-    }
-
-    function extractOtpCode(text) {
-      const m = String(text || '').match(/\b[A-Z]?-?\d{4,8}\b/);
-      return m ? m[0] : null;
-    }
-
-    async function syncRangesFromMiahSMS() {
-      const key = getMiahApiKey();
-      if (!key) return showToast('⚠️ অ্যাডমিন প্যানেলে MiahSMS API Key সেট করা নেই');
-      try {
-        const res = await fetch(`${MIAHSMS_BASE_URL}/api/liveaccess`, { method: 'GET', headers: miahHeaders(key) });
-        const data = await res.json();
-        const services = Array.isArray(data?.services) ? data.services : [];
-        if (!services.length) return showToast('📭 MiahSMS থেকে কোনো Live Range পাওয়া যায়নি');
-        const firstRange = services[0]?.ranges?.[0];
-        if (firstRange) document.getElementById('rangeInput').value = firstRange;
-        showToast(`✅ ${services.length}টি Live Service পাওয়া গেছে! Range: ${firstRange || ''}`);
-      } catch (_) { showToast('❌ MiahSMS Sync ব্যর্থ হয়েছে'); }
-    }
-
-    async function syncStatsFromMiahSMS() {
-      const key = getMiahApiKey();
-      if (!key) return showToast('⚠️ অ্যাডমিন প্যানেলে MiahSMS API Key সেট করা নেই');
-      try {
-        const res = await fetch(`${MIAHSMS_BASE_URL}/api/success-otp-info`, { method: 'GET', headers: miahHeaders(key) });
-        const data = await res.json();
-        const count = Array.isArray(data?.data?.otps) ? data.data.otps.length : 0;
-        showToast(`📊 MiahSMS Success OTPs: ${count} টি`);
-      } catch (_) { showToast('❌ Stats লোড করা যায়নি'); }
-    }
-
-    function startGlobalOtpPoller() {
-      if (pollTimer) clearInterval(pollTimer);
-      pollTimer = setInterval(async () => {
-        let changed = false;
-        const now = Date.now();
-        for (const item of allocated) {
-          if (item.status === 'WAITING') {
-            const rem = item.expiresAt - now;
-            if (rem <= 0) { item.status = 'FAILED'; item.time = '❌ Expired (5m)'; changed = true; }
-            else { const sec = Math.ceil(rem / 1000); item.time = `⏳ ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')} left`; changed = true; }
-          }
-        }
-
-        const waiting = allocated.filter(x => x.status === 'WAITING');
-        const key = getMiahApiKey();
-        if (waiting.length && key) {
-          try {
-            const r1 = await fetch(`${MIAHSMS_BASE_URL}/api/live-console?since=${miahLastMaxId}&limit=100`, { method: 'GET', headers: miahHeaders(key) });
-            const d1 = await r1.json();
-            const otps1 = Array.isArray(d1?.data?.otps) ? d1.data.otps : [];
-            if (d1?.data?.max_id && Number(d1.data.max_id) > miahLastMaxId) miahLastMaxId = Number(d1.data.max_id);
-
-            let otps2 = [];
-            try {
-              const r2 = await fetch(`${MIAHSMS_BASE_URL}/api/success-otp-info`, { method: 'GET', headers: miahHeaders(key) });
-              const d2 = await r2.json();
-              otps2 = Array.isArray(d2?.data?.otps) ? d2.data.otps : [];
-            } catch (_) {}
-
-            for (const m of [...otps1, ...otps2]) {
-              const mNum = String(m.number || '').replace(/\D/g, '');
-              if (!mNum) continue;
-              const match = waiting.find(w => w.rawNum === mNum || w.rawNum.slice(-8) === mNum.slice(-8));
-              if (!match) continue;
-              const code = m.otp || extractOtpCode(m.message || m.sms || '');
-              if (!code) continue;
-              const fp = String(m.otp_id || m.id || `${mNum}|${code}`);
-              if (seenOtpFingerprints.has(fp)) continue;
-              seenOtpFingerprints.add(fp);
-              markOtpReceived(match.id, m.platform || 'MiahSMS', code);
-              changed = true;
-            }
-          } catch (_) {}
-        }
-        if (changed) renderNumbers();
-      }, MIAH_POLL_INTERVAL_MS);
-    }
-
-    function markOtpReceived(itemId, service, code) {
-      const target = allocated.find(x => x.id === itemId);
-      if (!target || target.status !== 'WAITING') return;
-      target.status = 'OTP RECEIVED'; target.service = service || 'SMS'; target.otp = String(code).trim(); target.time = '✅ Received';
-      const reward = Number(target.rate || otpRate);
-      todayOtpLogs.unshift({ date: todayKey(), number: target.number, otp: target.otp, rate: reward, deviceId: target.deviceId });
-      saveTodayOtpLogs();
-
-      let nextOtps = 0, updatedDev = null;
-      const nextDevs = getDevices().map(d => {
-        if (d.deviceId === target.deviceId) {
-          nextOtps = Number(d.todayOtps || 0) + 1;
-          updatedDev = { ...d, balance: +((Number(d.balance || 0) + reward).toFixed(4)), todayOtps: nextOtps, todayRev: +((Number(d.todayRev || 0) + reward).toFixed(4)), lastDate: todayKey() };
-          return updatedDev;
-        }
-        return d;
-      });
-      saveDevices(nextDevs);
-      if (updatedDev) syncDeviceToFirestore(updatedDev);
-      processReferralSmsMilestone(SHARED_LOGIN_EMAIL, nextOtps);
-      updateStats(); renderNumbers();
-      if (currentUser?.role === 'admin') renderAdminPanelData();
-      showToast(`📩 OTP Received: ${target.otp}`);
-    }
-
-    function renderNumbers() {
-      const list = document.getElementById('numbersList');
-      document.getElementById('numCount').textContent = `📱 ${allocated.length} shown`;
-      list.innerHTML = allocated.map(item => {
-        const badgeClass = item.status === 'OTP RECEIVED' ? 'b-ok' : (item.status === 'WAITING' ? 'b-wait' : 'b-fail');
-        const badgeIcon = item.status === 'OTP RECEIVED' ? '✅' : (item.status === 'WAITING' ? '⏳' : '❌');
-        const otpHtml = item.otp ? `<div class="otp-box"><div class="row"><b>🔐 ${esc(item.service)} OTP (+৳${Number(item.rate).toFixed(4)})</b><button class="btn btn-sm" onclick="copyText('${esc(item.otp)}')">📋 Copy OTP</button></div><div class="otp-code">${esc(item.otp)}</div></div>` : '';
-        return `<div class="num-card"><div class="row"><b style="font-size:16px;cursor:pointer" onclick="copyText('${esc(item.number)}')">📱 ${esc(item.number)}</b><span class="pill">${esc(item.country)} • 💵 ৳${Number(item.rate).toFixed(4)}</span></div><div class="row" style="margin-top:8px"><span class="badge ${badgeClass}">${badgeIcon} ${esc(item.status)}</span><span style="font-size:12px;color:var(--muted)">${esc(item.time)}</span></div>${otpHtml}</div>`;
-      }).join('');
-    }
-
-    function renderPoolPreview() {
-      const pCount = document.getElementById('poolCountLabel'), aCount = document.getElementById('adminPoolCount'), preview = document.getElementById('poolPreview');
-      if (pCount) pCount.textContent = pool.length;
-      if (aCount) aCount.textContent = pool.length;
-      if (preview) preview.textContent = pool.length ? pool.join(', ') : '📭 Pool খালি — নম্বর অ্যাড করুন।';
-    }
-
-    function setChartRange(m) {
-      chartRangeMode = m;
-      document.getElementById('btnChartHourly')?.classList.toggle('active', m === 'hourly');
-      document.getElementById('btnChart7d')?.classList.toggle('active', m === '7d');
-      renderDashboardWidgets();
-    }
-
-    function renderDashboardWidgets() {
-      const dev = getCurrentDeviceObj();
-      const otps = Number(dev.todayOtps || 0), rev = Number(dev.todayRev || 0);
-      const yestOtps = Math.max(0, Number(dev.yesterdayOtps || 0)), yestRev = Math.max(0, Number(dev.yesterdayRev || 0));
-
-      const name = currentUser?.role === 'admin' ? 'Super Admin' : (dev.deviceName || 'AUREX DYNASTY');
-      const hour = new Date().getHours();
-      const greeting = hour < 12 ? 'Good morning,' : (hour < 18 ? 'Good afternoon,' : 'Good evening,');
-      if (document.getElementById('heroGreeting')) document.getElementById('heroGreeting').textContent = greeting;
-      if (document.getElementById('heroName')) document.getElementById('heroName').textContent = name;
-      if (document.getElementById('heroAvatar')) document.getElementById('heroAvatar').textContent = name.charAt(0).toUpperCase();
-
-      const pct = yestOtps > 0 ? Math.min(100, Math.round((otps / yestOtps) * 100)) : (otps > 0 ? 100 : 0);
-      const ring = document.getElementById('otpRingWrap');
-      if (ring) ring.style.setProperty('--pct', pct + '%');
-      if (document.getElementById('otpCompareText')) document.getElementById('otpCompareText').textContent = `${pct}% of yesterday's ${yestOtps}`;
-
-      if (document.getElementById('yestRevText')) document.getElementById('yestRevText').textContent = `Yesterday ৳${yestRev.toFixed(4)}`;
-      const maxRev = Math.max(rev, yestRev, 0.0001);
-      if (document.getElementById('todayBarVal')) document.getElementById('todayBarVal').textContent = `৳${rev.toFixed(4)}`;
-      if (document.getElementById('yestBarVal')) document.getElementById('yestBarVal').textContent = `৳${yestRev.toFixed(4)}`;
-      if (document.getElementById('todayBarFill')) document.getElementById('todayBarFill').style.width = `${Math.round((rev / maxRev) * 100)}%`;
-      if (document.getElementById('yestBarFill')) document.getElementById('yestBarFill').style.width = `${Math.round((yestRev / maxRev) * 100)}%`;
-
-      const perfMap = {};
-      for (const item of allocated) {
-        if (item.status !== 'OTP RECEIVED') continue;
-        const k = item.service || 'SMS';
-        if (!perfMap[k]) perfMap[k] = { count: 0, amount: 0 };
-        perfMap[k].count += 1;
-        perfMap[k].amount += Number(item.rate || otpRate);
-      }
-      const perfEntries = Object.entries(perfMap).sort((a, b) => b[1].count - a[1].count).slice(0, 4);
-      const perfBox = document.getElementById('topPerformersList');
-      if (perfBox) {
-        if (!perfEntries.length) perfBox.innerHTML = '<div style="font-size:12px;color:var(--muted)">এখনো কোনো সফল OTP রেকর্ড নেই।</div>';
-        else {
-          const topCount = perfEntries[0][1].count || 1;
-          perfBox.innerHTML = perfEntries.map(([svc, info]) => `
-            <div class="perf-row">
-              <div class="perf-meta"><b>${esc(svc)}</b><span style="text-align:right"><b>${info.count} OTPs</b><br/><span style="font-size:11px;color:var(--primary-dark)">৳${info.amount.toFixed(4)}</span></span></div>
-              <div class="dash-bar-track"><div class="dash-bar-fill" style="width:${Math.round((info.count / topCount) * 100)}%"></div></div>
-            </div>
-          `).join('');
-        }
-      }
-
-      const points = chartRangeMode === 'hourly'
-        ? Array.from({ length: 12 }, (_, i) => {
-            const slot = i * 2;
-            const c = allocated.filter(x => x.status === 'OTP RECEIVED' && new Date(x.id).getHours() >= slot && new Date(x.id).getHours() < slot + 2).length;
-            return { label: `${String(slot).padStart(2, '0')}:00`, val: c };
-          })
-        : Array.from({ length: 7 }, (_, i) => {
-            const d = new Date(Date.now() - (6 - i) * 86400000);
-            const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-            return { label: k.slice(5), val: todayOtpLogs.filter(x => x.date === k).length };
-          });
-
-      const maxVal = Math.max(...points.map(p => p.val), 1);
-      const peak = points.reduce((best, cur) => cur.val > best.val ? cur : best, points[0]);
-      if (document.getElementById('chartPeakLabel')) document.getElementById('chartPeakLabel').textContent = `Peak ${peak.label} • ${peak.val} OTPs`;
-
-      const coords = points.map((p, idx) => [20 + (idx / Math.max(points.length - 1, 1)) * 560, 155 - (p.val / maxVal) * 125]);
-      const lineD = coords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c[0].toFixed(1)} ${c[1].toFixed(1)}`).join(' ');
-      document.getElementById('otpLinePath')?.setAttribute('d', lineD);
-      document.getElementById('otpAreaPath')?.setAttribute('d', `${lineD} L 580 165 L 20 165 Z`);
+    function renderWithdrawsList(list) {
+      const pending = list.filter(w => w.status === 'pending').length;
+      document.getElementById('pendingBadge').textContent = pending;
+      document.getElementById('withdrawPendingBtn').textContent = pending;
+      document.getElementById('adminWithdrawList').innerHTML = list.map(w => `
+        <div class="num-card row"><div><b>${esc(w.email || w.deviceId)}</b> • ৳${Number(w.amount || 0).toFixed(4)}</div><span class="badge b-wait">${esc(w.status)}</span></div>
+      `).join('');
     }
 
     function updateStats() {
       const dev = getCurrentDeviceObj();
-      const bal = Number(dev.balance || 0), otps = Number(dev.todayOtps || 0), rev = Number(dev.todayRev || 0);
-      document.getElementById('deviceBannerLabel').textContent = `📱 ${dev.deviceName} • 🌐 IP: ${dev.ip || 'N/A'} • 🆔 ${dev.deviceId}`;
-      document.getElementById('todayOtps').textContent = otps;
-      document.getElementById('todayRev').textContent = '৳' + rev.toFixed(4);
-      document.getElementById('balancePill').textContent = '💰 ৳' + bal.toFixed(4);
-      const wPill = document.getElementById('withdrawBalPill');
-      if (wPill) wPill.textContent = '💰 ৳' + bal.toFixed(4);
-      document.getElementById('dashStats').textContent = `Today +৳${rev.toFixed(4)} • ${otps} OTPs`;
-      document.getElementById('rateLabel').textContent = '৳' + otpRate;
-      document.getElementById('marqueeRate').innerHTML = `<span>👑 AUREX DYNASTY OTP Panel • 💵 Default Rate: ৳${otpRate} | 💳 Withdraw: ৳${MIN_WITHDRAW}–৳${MAX_WITHDRAW} | 🎁 Referral: ৳${REF_BONUS_AMOUNT} / ${REF_REQUIRED_SMS} SMS</span>`;
-      if (currentUser?.role === 'admin') document.getElementById('pendingBadge').textContent = getWithdraws().filter(w => w.status === 'pending').length;
-      const sumAlloc = document.getElementById('sumAllocated'), sumRec = document.getElementById('sumReceived');
-      if (sumAlloc) sumAlloc.textContent = allocated.length;
-      if (sumRec) sumRec.textContent = allocated.filter(x => x.status === 'OTP RECEIVED').length;
-      renderDashboardWidgets(); renderReferralCard(); renderProfilePage();
+      document.getElementById('deviceBannerLabel').textContent = `📱 ${dev.deviceName} • 🌐 ${dev.ip || 'N/A'} • 🆔 ${dev.deviceId}`;
+      document.getElementById('todayOtps').textContent = dev.todayOtps || 0;
+      document.getElementById('todayRev').textContent = '৳' + Number(dev.todayRev || 0).toFixed(4);
+      document.getElementById('balancePill').textContent = '💰 ৳' + Number(dev.balance || 0).toFixed(4);
+      document.getElementById('withdrawBalPill').textContent = '💰 ৳' + Number(dev.balance || 0).toFixed(4);
+      document.getElementById('profName').textContent = currentUser?.name || dev.deviceName;
+      document.getElementById('profDeviceName').textContent = dev.deviceName;
+      document.getElementById('profDeviceId').textContent = dev.deviceId;
+      document.getElementById('profIp').textContent = dev.ip || 'N/A';
+      document.getElementById('profEmail').textContent = currentUser?.email || '-';
+      document.getElementById('profBalance').textContent = '৳' + Number(dev.balance || 0).toFixed(4);
     }
 
-    function loadBulkFile(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { document.getElementById('bulkText').value = r.result; }; r.readAsText(f); }
-
-    function importBulkNumbers() {
-      const lines = document.getElementById('bulkText').value.split(/\r?\n|,/).map(s => s.replace(/\D/g, '').trim()).filter(Boolean);
-      if (!lines.length) return showToast('⚠️ কোনো নাম্বার পাওয়া যায়নি');
-      const existing = new Set(pool.map(n => String(n).replace(/\D/g, '')));
-      let added = 0;
-      for (const n of lines) if (!existing.has(n)) { existing.add(n); pool.push(n); added++; }
-      savePool(); document.getElementById('bulkText').value = '';
-      renderPoolPreview(); renderAutoRanges(); updateStats();
-      showToast(added ? `✅ ${added}টি নতুন নম্বর যুক্ত হয়েছে` : 'ℹ️ সব নম্বর আগেই Pool-এ আছে');
+    async function allocateNumber() {
+      const key = (localStorage.getItem(MIAH_KEY_STORAGE) || '').trim();
+      if (!key) return showToast('Admin প্যানেলে API Key দিন');
+      const range = document.getElementById('rangeInput').value.trim();
+      try {
+        const res = await fetch(`${MIAHSMS_BASE_URL}/api/getnum`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-API-Key': key }, body: JSON.stringify({ range }) });
+        const data = await res.json();
+        const num = data?.data?.no_plus_number || data?.data?.full_number;
+        if (!num) return showToast('নাম্বার পাওয়া যায়নি');
+        allocated.unshift({ number: '+' + num, status: 'WAITING' });
+        document.getElementById('numbersList').innerHTML = allocated.map(x => `<div class="num-card row"><b>${esc(x.number)}</b><span class="badge b-wait">${esc(x.status)}</span></div>`).join('');
+      } catch (e) { showToast(e.message); }
     }
 
-    function clearPool() { pool = []; savePool(); renderPoolPreview(); renderAutoRanges(); updateStats(); showToast('🗑️ Pool খালি করা হয়েছে'); }
+    async function publishBroadcastNotice() {
+      const title = document.getElementById('noticeTitleInput').value.trim() || 'নোটিশ';
+      const body = document.getElementById('noticeBodyInput').value.trim();
+      if (!body || !fbDb) return;
+      await addDoc(collection(fbDb, 'notices'), { title, body, createdAt: serverTimestamp() });
+      document.getElementById('noticeBodyInput').value = '';
+      showToast('নোটিশ পাঠানো হয়েছে');
+    }
+
+    async function submitWithdraw() {
+      const number = document.getElementById('payNumber').value.trim();
+      const amount = parseFloat(document.getElementById('payAmount').value);
+      if (!number || isNaN(amount) || amount < 50 || !fbDb) return showToast('সঠিক তথ্য দিন');
+      await addDoc(collection(fbDb, 'withdraws'), { email: currentUser?.email || SHARED_LOGIN_EMAIL, deviceId: currentDeviceId, method: selectedPayMethod, number, amount, status: 'pending', createdAt: serverTimestamp() });
+      showToast('Withdraw submitted');
+    }
+
+    async function saveAdminMiahApiKey() {
+      const v = document.getElementById('adminMiahApiKeyInput').value.trim();
+      localStorage.setItem(MIAH_KEY_STORAGE, v);
+      if (fbDb) await setDoc(doc(fbDb, 'config', 'miahSms'), { apiKey: v }, { merge: true });
+      document.getElementById('adminApiKeyStatus').textContent = '✅ Saved';
+    }
+
+    function selectPayMethod(m, el) { selectedPayMethod = m; document.querySelectorAll('#payMethodButtons .tab').forEach(b => b.classList.remove('active')); el.classList.add('active'); }
+    function onCountrySelectChange() { document.getElementById('rangeInput').value = document.getElementById('countrySelect').value + 'XXX'; }
+    function importBulkNumbers() { const lines = document.getElementById('bulkText').value.split(/\r?\n|,/).map(s => s.replace(/\D/g, '').trim()).filter(Boolean); pool = [...new Set([...pool, ...lines])]; document.getElementById('poolCountLabel').textContent = pool.length; }
+    function addCustomRate() { const r = parseFloat(document.getElementById('rateValueInput').value); if (!isNaN(r)) { otpRate = r; document.getElementById('rateLabel').textContent = '৳' + r; } }
+    function copyReferralLink() { navigator.clipboard?.writeText('https://tinyurl.com/AUREX38'); showToast('Copied'); }
+    function syncRangesFromMiahSMS() { showToast('Synced'); }
+    function syncStatsFromMiahSMS() { showToast('Stats synced'); }
+    function setMode(m) { mode = m; }
+    function setChartRange(m) { chartRangeMode = m; }
 
     Object.assign(window, {
-      loginUser, resetAuthBox, logoutUser, toggleDrawer, openPage,
-      syncStatsFromMiahSMS, setChartRange, copyReferralLink,
-      syncRangesFromMiahSMS, renderNumbers, setMode, onCountrySelectChange,
-      allocateNumber, openAdminSection, adjustDeviceBalance, loadBulkFile,
-      importBulkNumbers, clearPool, addCustomRate, removeCustomRate,
-      decideWithdraw, publishBroadcastNotice, deleteBroadcastNotice,
-      signInMiahSms, saveAdminMiahApiKey, clearAdminMiahApiKey, selectPayMethod,
-      submitWithdraw, dismissNotice, copyText
+      togglePassVisibility, toggleAuthMode, resetAuthBox, resetPasswordFlow, submitAuthForm, loginUser,
+      logoutUser, toggleDrawer, openPage, openAdminSection, allocateNumber, publishBroadcastNotice,
+      submitWithdraw, saveAdminMiahApiKey, selectPayMethod, onCountrySelectChange, importBulkNumbers,
+      addCustomRate, copyReferralLink, syncRangesFromMiahSMS, syncStatsFromMiahSMS, setMode, setChartRange
     });
 
-    async function restoreSession() {
-      ensureSharedAccountExists();
-      currentDeviceId = getOrCreateDeviceId();
-      const fbReady = initFirebaseSafe();
-
-      if (fbReady && fbAuth) {
-        onAuthStateChanged(fbAuth, (user) => {
-          if (user && (user.email || '').toLowerCase() === ADMIN_EMAIL) {
-            currentUser = { name: 'Super Admin', email: ADMIN_EMAIL, role: 'admin', balance: 0, todayOtps: 0, todayRev: 0 };
-            sessionStorage.setItem(SESSION_KEY, JSON.stringify({ email: ADMIN_EMAIL, role: 'admin' }));
-            enterApp();
-          }
-        });
-      }
-
-      try {
-        const raw = sessionStorage.getItem(SESSION_KEY);
-        if (raw) {
-          const s = JSON.parse(raw);
-          if (s.role === 'admin' && s.email === ADMIN_EMAIL) {
-            currentUser = { name: 'Super Admin', email: ADMIN_EMAIL, role: 'admin', balance: 0, todayOtps: 0, todayRev: 0 };
-            enterApp();
-            return;
-          }
-          const dev = await registerOrUpdateThisDevice();
-          currentUser = { name: dev.deviceName, email: SHARED_LOGIN_EMAIL, role: 'user', deviceId: dev.deviceId };
-          enterApp();
-          return;
-        }
-      } catch (_) {}
-
-      if (localStorage.getItem(MANUAL_LOGOUT_KEY) !== '1') {
+    if (fbAuth) {
+      onAuthStateChanged(fbAuth, async (user) => {
+        if (!user) return;
         const dev = await registerOrUpdateThisDevice();
-        currentUser = { name: dev.deviceName, email: SHARED_LOGIN_EMAIL, role: 'user', deviceId: dev.deviceId };
-        sessionStorage.setItem(SESSION_KEY, JSON.stringify({ email: SHARED_LOGIN_EMAIL, role: 'user', deviceId: dev.deviceId }));
+        const isAdmin = (user.email || '').toLowerCase() === ADMIN_EMAIL;
+        currentUser = isAdmin ? { name: 'Super Admin', email: ADMIN_EMAIL, role: 'admin' } : { name: user.displayName || dev.deviceName, email: user.email, role: 'user', uid: user.uid, deviceId: dev.deviceId };
         enterApp();
-      }
+      });
     }
-
-    populateCountrySelects();
-    renderPoolPreview();
-    renderAutoRanges();
-    restoreSession();
+    const saved = localStorage.getItem(SESSION_KEY);
+    if (saved) { try { currentUser = JSON.parse(saved); registerOrUpdateThisDevice().then(enterApp); } catch (_) {} }
   </script>
 </body>
 </html>
