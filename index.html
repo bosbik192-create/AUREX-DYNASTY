@@ -300,12 +300,28 @@
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
     }
     .tab.active { color: #fff; }
-    .pay-logo {
-      width: 32px; height: 32px; border-radius: 10px; flex-shrink: 0;
-      display: inline-flex; align-items: center; justify-content: center;
-      background: #ffffff; box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    #payMethodButtons .tab {
+      padding: 6px;
+      height: 76px;
+      overflow: hidden;
+      background: #ffffff;
+      border: 2px solid var(--border);
+      animation: none;
     }
-    .pay-logo svg { width: 26px; height: 26px; display: block; }
+    #payMethodButtons .tab.active {
+      border-color: var(--primary-dark);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.25);
+    }
+    #payMethodButtons .tab img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      border-radius: 8px;
+    }
+    #payMethodButtons .tab[data-method="Binance"] {
+      background: #000000;
+    }
     .range-box { display: flex; align-items: center; gap: 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 6px 10px; margin: 10px 0 14px; }
     .range-prefix { background: var(--primary); color: #fff; font-weight: 800; padding: 8px 12px; border-radius: 8px; }
     .range-box input { flex: 1; border: none; background: transparent; color: var(--text); font-size: 16px; font-weight: 700; outline: none; }
@@ -719,31 +735,14 @@
           <div class="field">
             <label>🏦 SELECT METHOD</label>
             <div class="tabs-3" id="payMethodButtons">
-              <button type="button" class="tab active" data-method="বিকাশ" onclick="selectPayMethod('বিকাশ', this)">
-                <span class="pay-logo" aria-hidden="true">
-                  <svg viewBox="0 0 24 24">
-                    <path fill="#e2136e" d="M3.5 6.2 12.6 8l-2.3 7.6L3.5 6.2zm9.8 2.1 7.2 1.4-4.7 6.3-2.5-7.7zm-2.7 8 5.2.9-3.9 4.6-1.3-5.5z"/>
-                  </svg>
-                </span>
-                <span>বিকাশ</span>
+              <button type="button" class="tab active" data-method="বিকাশ" aria-label="বিকাশ" onclick="selectPayMethod('বিকাশ', this)">
+                <img src="1000025443.png" alt="bKash" />
               </button>
-              <button type="button" class="tab" data-method="নগদ" onclick="selectPayMethod('নগদ', this)">
-                <span class="pay-logo" aria-hidden="true">
-                  <svg viewBox="0 0 24 24">
-                    <circle cx="12" cy="12" r="10" fill="#f7941d"/>
-                    <path fill="#fff" d="M7.5 16.5V7.5h2.2l4.6 5.8V7.5h2v9h-2.1l-4.7-5.9v5.9h-2.2z"/>
-                  </svg>
-                </span>
-                <span>নগদ</span>
+              <button type="button" class="tab" data-method="নগদ" aria-label="নগদ" onclick="selectPayMethod('নগদ', this)">
+                <img src="1000025442.png" alt="Nagad" />
               </button>
-              <button type="button" class="tab" data-method="Binance" onclick="selectPayMethod('Binance', this)">
-                <span class="pay-logo" aria-hidden="true">
-                  <svg viewBox="0 0 24 24">
-                    <rect width="24" height="24" rx="6" fill="#f3ba2f"/>
-                    <path fill="#fff" d="m12 4.5 2.4 2.4-4.8 4.8-2.4-2.4L12 4.5zm-5.4 5.4 1.7 1.7-1.7 1.7-1.7-1.7 1.7-1.7zm10.8 0 1.7 1.7-1.7 1.7-1.7-1.7 1.7-1.7zM12 9.9l1.8 1.8L12 13.5l-1.8-1.8L12 9.9zm0 4.8 4.8 4.8-2.4 2.4L12 19.5l-2.4 2.4-2.4-2.4 4.8-4.8z"/>
-                  </svg>
-                </span>
-                <span>Binance</span>
+              <button type="button" class="tab" data-method="Binance" aria-label="Binance" onclick="selectPayMethod('Binance', this)">
+                <img src="1000025444.png" alt="Binance" />
               </button>
             </div>
           </div>
