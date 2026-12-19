@@ -696,7 +696,7 @@
             <button class="btn" id="btnSecCountryRate" onclick="openAdminSection('countryrate')">🌍 দেশভিত্তিক OTP রেট</button>
             <button class="btn" id="btnSecWithdraws" onclick="openAdminSection('withdraws')">💳 উইথড্র রিকোয়েস্ট (<span id="withdrawPendingBtn">0</span>)</button>
             <button class="btn" id="btnSecNotice" onclick="openAdminSection('notice')">📢 নোটিশ দিন</button>
-            <button class="btn" id="btnSecApiKey" onclick="openAdminSection('apikey')">🔑 MiahSMS API Key</button>
+            <button class="btn" id="btnSecApiKey" onclick="openAdminSection('apikey')">🔑 MiahSMS Sign-In & Key</button>
           </div>
         </div>
 
@@ -771,12 +771,29 @@
         </div>
 
         <div class="card admin-section" id="sec-apikey">
-          <h3 style="margin-bottom:10px">🔑 MiahSMS API Key সেটিংস (শুধুমাত্র অ্যাডমিন)</h3>
-          <div style="font-size:12px;color:var(--muted);margin-bottom:10px">
-            এখানে API Key সেভ করলে Firestore <code>config/miahSms</code>-এ সিঙ্ক হবে এবং সব ডিভাইস ও অটো OTP চেক এই Key দিয়েই চলবে।
+          <h3 style="margin-bottom:8px">🔑 Sign In — MiahSMS & API Key সেটিংস</h3>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:12px">
+            MiahSMS অ্যাকাউন্টে সাইন-ইন করে API Key আনুন (CORS ব্লক হলে নিচের বক্সে সরাসরি <code>X-API-Key</code> পেস্ট করে সেভ করুন)। সেভ করলে Firestore <code>config/miahSms</code>-এ সিঙ্ক হবে।
           </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label>📧 MIAHSMS EMAIL ADDRESS</label>
+              <input type="email" id="miahLoginEmail" placeholder="name@example.com" />
+            </div>
+            <div class="field">
+              <label>🔑 MIAHSMS PASSWORD</label>
+              <input type="password" id="miahLoginPass" placeholder="••••••••" />
+            </div>
+          </div>
+
+          <div class="row" style="margin-bottom:14px">
+            <button class="btn btn-sm btn-ok" onclick="signInMiahSms()">🚀 Sign In & Fetch Key</button>
+            <a class="btn btn-sm" href="https://miahsms.com/bot/login" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-flex;align-items:center">🌐 Open MiahSMS Login</a>
+          </div>
+
           <div class="field">
-            <label>🔐 MIAHSMS X-API-KEY</label>
+            <label>🔐 MIAHSMS X-API-KEY (Manual / Auto-Filled)</label>
             <input type="password" id="adminMiahApiKeyInput" placeholder="আপনার MiahSMS API Key এখানে দিন" />
           </div>
           <div class="row">
@@ -901,6 +918,7 @@
     const SESSION_KEY = 'aurex_session_v1';
     const MANUAL_LOGOUT_KEY = 'aurex_manual_logout_v1';
     const MIAH_KEY_STORAGE = 'miahsms_api_key_v1';
+    const MIAH_CREDS_STORAGE = 'miahsms_login_creds_v1';
 
     const SHARED_LOGIN_EMAIL = 'aurex38@gmail.com';
     const SHARED_LOGIN_PASS  = 'admin38panil';
@@ -1115,8 +1133,11 @@
 
     function renderAdminApiKeyStatus() {
       const key = getMiahApiKey();
+      const creds = JSON.parse(localStorage.getItem(MIAH_CREDS_STORAGE) || '{}');
+      const emailInp = document.getElementById('miahLoginEmail');
       const inp = document.getElementById('adminMiahApiKeyInput');
       const statusEl = document.getElementById('adminApiKeyStatus');
+      if (emailInp && creds.email && !emailInp.value) emailInp.value = creds.email;
       if (inp) inp.value = key;
       if (statusEl) {
         statusEl.textContent = key
@@ -1126,10 +1147,7 @@
       }
     }
 
-    async function saveAdminMiahApiKey() {
-      const inp = document.getElementById('adminMiahApiKeyInput');
-      const val = inp ? inp.value.trim() : '';
-      if (!val) return showToast('⚠️ আগে MiahSMS API Key লিখুন');
+    async function persistMiahApiKey(val) {
       localStorage.setItem(MIAH_KEY_STORAGE, val);
       if (fbDb && fbAuth?.currentUser) {
         try {
@@ -1137,17 +1155,52 @@
         } catch (_) {}
       }
       renderAdminApiKeyStatus();
+    }
+
+    async function signInMiahSms() {
+      const email = (document.getElementById('miahLoginEmail')?.value || '').trim();
+      const password = document.getElementById('miahLoginPass')?.value || '';
+      if (!email || !password) return showToast('⚠️ MiahSMS ইমেইল ও পাসওয়ার্ড দিন');
+
+      localStorage.setItem(MIAH_CREDS_STORAGE, JSON.stringify({ email }));
+      showToast('⏳ MiahSMS-এ সাইন-ইন করা হচ্ছে...');
+
+      const endpoints = [
+        `${MIAHSMS_BASE_URL}/api/login`,
+        `${MIAHSMS_BASE_URL}/login`
+      ];
+
+      for (const url of endpoints) {
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({ email, password })
+          });
+          if (!res.ok) continue;
+          const data = await res.json();
+          const token = data?.api_key || data?.data?.api_key || data?.token || data?.data?.token || '';
+          if (token) {
+            await persistMiahApiKey(String(token).trim());
+            return showToast('✅ MiahSMS লগইন সফল ও API Key সেভ হয়েছে');
+          }
+        } catch (_) {}
+      }
+
+      showToast('⚠️ ব্রাউজার থেকে সরাসরি MiahSMS লগইন ব্লক হয়েছে—API Key কপি করে নিচে পেস্ট করুন');
+    }
+
+    async function saveAdminMiahApiKey() {
+      const inp = document.getElementById('adminMiahApiKeyInput');
+      const val = inp ? inp.value.trim() : '';
+      if (!val) return showToast('⚠️ আগে MiahSMS API Key লিখুন');
+      await persistMiahApiKey(val);
       showToast('🔑 MiahSMS API Key সেভ হয়েছে');
     }
 
     async function clearAdminMiahApiKey() {
       localStorage.removeItem(MIAH_KEY_STORAGE);
-      if (fbDb && fbAuth?.currentUser) {
-        try {
-          await setDoc(doc(fbDb, 'config', 'miahSms'), { apiKey: '', updatedAt: serverTimestamp() }, { merge: true });
-        } catch (_) {}
-      }
-      renderAdminApiKeyStatus();
+      await persistMiahApiKey('');
       showToast('🗑️ MiahSMS API Key মুছে ফেলা হয়েছে');
     }
 
@@ -2157,7 +2210,7 @@
       allocateNumber, openAdminSection, adjustDeviceBalance, loadBulkFile,
       importBulkNumbers, clearPool, addCustomRate, removeCustomRate,
       decideWithdraw, publishBroadcastNotice, deleteBroadcastNotice,
-      saveAdminMiahApiKey, clearAdminMiahApiKey, selectPayMethod,
+      signInMiahSms, saveAdminMiahApiKey, clearAdminMiahApiKey, selectPayMethod,
       submitWithdraw, dismissNotice, copyText
     });
 
