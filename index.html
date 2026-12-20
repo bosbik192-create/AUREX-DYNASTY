@@ -506,7 +506,7 @@
             <button class="tab active" id="tabRange" onclick="setMode('RANGE')">🎯 RANGE</button>
             <button class="tab" id="tabAccess" onclick="setMode('ACCESS')">🔑 ACCESS</button>
           </div>
-          <div class="range-box"><div class="range-prefix">#</div><input type="text" id="rangeInput" value="26134XXX" placeholder="যেমন: 26134XXX বা 88017XXX" /></div>
+          <div class="range-box"><div class="range-prefix">#</div><input type="text" id="rangeInput" value="26134XXX" /></div>
           <div class="toggles">
             <label><input type="checkbox" id="nationalFmt" /> National</label>
             <label><input type="checkbox" id="removePlus" /> Remove (+)</label>
@@ -841,10 +841,9 @@
       document.getElementById('avatarLetter').textContent = (document.getElementById('menuName').textContent || 'A')[0].toUpperCase();
       document.getElementById('adminGroup').style.display = isAdmin ? 'block' : 'none';
       document.getElementById('navAdmin').style.display = isAdmin ? 'flex' : 'none';
-      const countryOptions = COUNTRY_CODES.map(c => `<option value="${c.code}">${c.flag} ${c.name} (+${c.code})</option>`).join('');
       const countrySelect = document.getElementById('countrySelect');
-      if (countrySelect) countrySelect.innerHTML = countryOptions;
-      document.getElementById('rateCountrySelect').innerHTML = countryOptions;
+      if (countrySelect) countrySelect.innerHTML = COUNTRY_CODES.map(c => `<option value="${c.code}">${c.flag} ${c.name} (+${c.code})</option>`).join('');
+      document.getElementById('rateCountrySelect').innerHTML = COUNTRY_CODES.map(c => `<option value="${c.code}">${c.flag} ${c.name} (+${c.code})</option>`).join('');
       document.getElementById('adminWorkerUrlInput').value = getWorkerUrl();
       document.getElementById('adminMiahApiKeyInput').value = getMiahApiKey();
       renderNotices();
