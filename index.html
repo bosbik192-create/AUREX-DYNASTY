@@ -294,6 +294,20 @@
       transform: translateY(-2px);
     }
     #payMethodButtons .tab img { width: 100%; height: 100%; object-fit: contain; }
+    .fee-note {
+      margin: -4px 0 14px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: rgba(217, 119, 6, 0.12);
+      border: 1px dashed var(--warn);
+      color: var(--warn);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    body.dark .fee-note {
+      background: rgba(251, 191, 36, 0.14);
+      color: #fde68a;
+    }
     .range-box { display: flex; align-items: center; gap: 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 6px 10px; margin: 10px 0 14px; }
     .range-prefix { background: var(--primary); color: #fff; font-weight: 800; padding: 8px 12px; border-radius: 8px; }
     .range-box input { flex: 1; border: none; background: transparent; color: var(--text); font-size: 16px; font-weight: 700; outline: none; }
@@ -618,6 +632,7 @@
           </div>
           <div class="field"><label id="payAccountLabel">📲 বিকাশ নম্বর</label><input type="text" id="payNumber" placeholder="01XXXXXXXXX" /></div>
           <div class="field"><label>💵 AMOUNT (৳50–৳5,000)</label><input type="number" step="0.01" id="payAmount" /></div>
+          <div class="fee-note">⚠️ যত টাকাই উঠান চার্জ কাটবে 5 টাকা</div>
           <button class="btn" onclick="submitWithdraw()">📤 Submit</button>
         </div>
         <div class="card"><h4>🧾 History</h4><div id="withdrawHistoryList"></div></div>
