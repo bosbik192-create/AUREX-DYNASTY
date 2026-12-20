@@ -646,6 +646,7 @@
     const ADMIN_PASS  = 'admin38wb';
 
     const SESSION_KEY = 'aurex_session_v1';
+    const ACTIVE_PAGE_KEY = 'aurex_active_page_v1';
     const KV_USERS_CACHE_KEY = 'aurex_kv_users_cache_v1';
     const DEVICES_KEY = 'aurex_devices_v1';
     const THIS_DEVICE_KEY = 'aurex_this_device_id_v1';
@@ -678,6 +679,18 @@
     const showToast = (msg) => { const t = document.getElementById('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(window._t); window._t = setTimeout(() => t.style.display = 'none', 3000); };
     const showAuthMsg = (msg, type) => { const b = document.getElementById('authMsg'); b.textContent = msg; b.className = 'msg-box ' + (type === 'ok' ? 'msg-ok' : type === 'err' ? 'msg-err' : 'msg-warn'); b.style.display = 'block'; };
     const normalizePhone = (num) => String(num || '').replace(/\D/g, '');
+
+    function speakWelcomeVoice() {
+      try {
+        if (!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance('Welcome to Aurex Dynasty');
+        utter.lang = 'en-US';
+        utter.rate = 0.98;
+        utter.pitch = 1.05;
+        window.speechSynthesis.speak(utter);
+      } catch (_) {}
+    }
 
     function formatRemainingMs(ms) {
       const sec = Math.max(0, Math.ceil(ms / 1000));
@@ -803,7 +816,7 @@
         currentUser = { name: user.name || name, email: user.email || email, role: 'user', deviceId: dev.deviceId, balance: Number(user.balance || 0) };
         if (document.getElementById('rememberMe').checked) localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
         showAuthMsg('KV-তে অ্যাকাউন্ট তৈরি হয়েছে!', 'ok');
-        enterApp();
+        enterApp({ speakWelcome: true });
       } catch (e) { showAuthMsg(e.message || 'রেজিস্টার ব্যর্থ হয়েছে।', 'err'); }
     }
 
@@ -814,25 +827,26 @@
       if (email === ADMIN_EMAIL && pass === ADMIN_PASS) {
         currentUser = { name: 'Super Admin', email, role: 'admin', deviceId: dev.deviceId, balance: 0 };
         if (document.getElementById('rememberMe').checked) localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
-        return enterApp();
+        return enterApp({ speakWelcome: true });
       }
       try {
         const data = await workerAuthFetch('/auth/login', { email, password: pass }, 'POST');
         const user = data.user || {};
         currentUser = { name: user.name || dev.deviceName, email: user.email || email, role: 'user', deviceId: dev.deviceId, balance: Number(user.balance || 0) };
         if (document.getElementById('rememberMe').checked) localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
-        enterApp();
+        enterApp({ speakWelcome: true });
       } catch (e) {
         if (email === SHARED_LOGIN_EMAIL && pass === SHARED_LOGIN_PASS) {
           currentUser = { name: dev.deviceName, email, role: 'user', deviceId: dev.deviceId, balance: 0 };
           if (document.getElementById('rememberMe').checked) localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
-          return enterApp();
+          return enterApp({ speakWelcome: true });
         }
         showAuthMsg(e.message || 'ইমেইল বা পাসওয়ার্ড ভুল।', 'err');
       }
     }
 
-    function enterApp() {
+    function enterApp(opts = {}) {
+      const { speakWelcome = false, initialPage = null } = opts;
       document.getElementById('authScreen').style.display = 'none';
       document.getElementById('appScreen').style.display = 'block';
       const isAdmin = currentUser.role === 'admin';
@@ -851,30 +865,38 @@
       renderAllocatedNumbers();
       updateStats();
       startAutoOtpWatcher();
-      if (isAdmin) openPage('admin');
+      const targetPage = initialPage || (isAdmin ? 'admin' : 'dashboard');
+      if (targetPage !== 'dashboard') {
+        const navBtn = document.querySelector(`.nav-item[data-page="${targetPage}"]`);
+        openPage(targetPage, navBtn, true);
+      }
+      if (speakWelcome) speakWelcomeVoice();
     }
 
     function logoutUser() {
       stopAutoOtpWatcher();
       stopLivePoll();
       localStorage.removeItem(SESSION_KEY);
+      localStorage.removeItem(ACTIVE_PAGE_KEY);
       currentUser = null;
       document.getElementById('appScreen').style.display = 'none';
       document.getElementById('authScreen').style.display = 'flex';
     }
 
     function toggleDrawer(o) { document.getElementById('drawer').classList.toggle('open', o); document.getElementById('backdrop').classList.toggle('open', o); }
-    function openPage(name, el) {
+    function openPage(name, el, skipDrawerClose = false) {
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
       document.getElementById('page-' + name)?.classList.add('active');
       document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
       if (el) el.classList.add('active');
+      else document.querySelector(`.nav-item[data-page="${name}"]`)?.classList.add('active');
+      localStorage.setItem(ACTIVE_PAGE_KEY, name);
       document.getElementById('topTitle').textContent = name.toUpperCase();
       if (name === 'admin') renderAdminPanelData();
       if (name === 'toprange') syncRangesFromMiahSMS();
       if (name === 'summary') syncStatsFromMiahSMS();
       if (name === 'livesms') pollLiveConsole(false);
-      toggleDrawer(false);
+      if (!skipDrawerClose) toggleDrawer(false);
     }
     function openAdminSection(sec) {
       document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
@@ -1292,7 +1314,15 @@
     window.addEventListener('resize', initFallingPetals);
 
     const saved = localStorage.getItem(SESSION_KEY);
-    if (saved) { try { currentUser = JSON.parse(saved); registerOrUpdateThisDevice().then(enterApp); } catch (_) {} }
+    if (saved) {
+      try {
+        currentUser = JSON.parse(saved);
+        currentDeviceId = currentUser?.deviceId || getOrCreateDeviceId();
+        const savedPage = localStorage.getItem(ACTIVE_PAGE_KEY);
+        enterApp({ speakWelcome: false, initialPage: savedPage || null });
+        registerOrUpdateThisDevice().then(() => updateStats()).catch(() => {});
+      } catch (_) {}
+    }
   </script>
 </body>
 </html>
