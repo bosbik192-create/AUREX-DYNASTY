@@ -669,6 +669,7 @@
     const MIAH_KEY_STORAGE = 'miahsms_api_key_v1';
     const NOTICES_KEY = 'aurex_notices_v1';
     const WITHDRAWS_KEY = 'aurex_withdraws_v1';
+    const WITHDRAW_FEE = 5;
 
     const COUNTRY_CODES = [
       { code: '93', iso: 'AF', name: 'Afghanistan', flag: '🇦🇫' },
@@ -758,6 +759,11 @@
     function getDevices() { return readJson(DEVICES_KEY, []); }
     function saveDevices(d) { writeJson(DEVICES_KEY, d); }
     function getCurrentDeviceObj() { return getDevices().find(x => x.deviceId === currentDeviceId) || { deviceId: currentDeviceId, deviceName: navigator.platform || 'Web', ip: 'N/A', balance: 0, todayOtps: 0, todayRev: 0 }; }
+
+    function getCurrentBalance() {
+      const dev = getCurrentDeviceObj();
+      return Number(currentUser?.balance ?? dev.balance ?? 0);
+    }
 
     async function registerOrUpdateThisDevice() {
       currentDeviceId = getOrCreateDeviceId();
@@ -1068,8 +1074,15 @@
       const number = document.getElementById('payNumber').value.trim();
       const amount = parseFloat(document.getElementById('payAmount').value);
       if (!number || isNaN(amount) || amount < 50) return showToast('সঠিক তথ্য দিন');
+
+      const totalNeed = amount + WITHDRAW_FEE;
+      const balance = getCurrentBalance();
+      if (balance < totalNeed) {
+        return showToast(`পর্যাপ্ত ব্যালেন্স নেই (চার্জসহ ৳${totalNeed.toFixed(2)} লাগবে)`);
+      }
+
       const list = readJson(WITHDRAWS_KEY, []);
-      list.unshift({ email: currentUser?.email || SHARED_LOGIN_EMAIL, deviceId: currentDeviceId, method: selectedPayMethod, number, amount, status: 'pending', time: Date.now() });
+      list.unshift({ email: currentUser?.email || SHARED_LOGIN_EMAIL, deviceId: currentDeviceId, method: selectedPayMethod, number, amount, fee: WITHDRAW_FEE, status: 'pending', time: Date.now() });
       writeJson(WITHDRAWS_KEY, list);
       renderWithdraws();
       showToast('Withdraw submitted');
