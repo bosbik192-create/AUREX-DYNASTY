@@ -145,7 +145,7 @@
       background: none; border: none; cursor: pointer; font-size: 15px; color: var(--muted);
     }
 
-    /* Buttons: লাল -> হলুদ -> সবুজ -> নীল -> আকাশি (প্রতি ৩ সেকেন্ড পর পর) */
+    /* Buttons & Drawer Items: লাল -> হলুদ -> সবুজ -> নীল -> আকাশি (প্রতি ৩ সেকেন্ড পর পর) */
     @keyframes btnColorCycle5 {
       0%, 16%   { background: #ef4444; color: #ffffff; }
       20%, 36%  { background: #eab308; color: #1b2236; }
@@ -170,10 +170,18 @@
     .btn-ok { background: #15996b; }
     .btn-danger { background: #cf4b5e; }
 
-    .app .btn, .app .btn-sm, .app .tab.active, .app .nav-item.active {
+    .drawer .nav-item,
+    .app .btn,
+    .app .btn-sm,
+    .app .tab.active,
+    .app .nav-item.active {
       animation: btnColorCycle5 15s steps(1, end) infinite;
       border: none;
       box-shadow: 0 6px 16px rgba(27, 34, 54, 0.14);
+    }
+
+    .drawer .nav-item.danger {
+      color: #ffffff;
     }
 
     .auth-links { margin-top: 18px; font-size: 13px; color: var(--muted); display: flex; flex-direction: column; gap: 8px; }
