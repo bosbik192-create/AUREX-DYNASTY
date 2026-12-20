@@ -180,9 +180,7 @@
       box-shadow: 0 6px 16px rgba(27, 34, 54, 0.14);
     }
 
-    .drawer .nav-item.danger {
-      color: #ffffff;
-    }
+    .drawer .nav-item.danger { color: #ffffff; }
 
     .auth-links { margin-top: 18px; font-size: 13px; color: var(--muted); display: flex; flex-direction: column; gap: 8px; }
     .link-btn { background: none; border: none; color: var(--primary-dark); font-weight: 700; cursor: pointer; font-size: 13px; }
@@ -280,34 +278,18 @@
     .tab { padding: 10px; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; background: transparent; color: var(--muted); }
     .tab.active { color: #fff; }
     #payMethodButtons .tab {
-      padding: 6px;
-      height: 76px;
-      background: #fff;
-      border: 2px solid var(--border);
-      animation: none;
-      box-shadow: none;
-      transition: border-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+      padding: 6px; height: 76px; background: #fff; border: 2px solid var(--border);
+      animation: none; box-shadow: none; transition: border-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
     }
     #payMethodButtons .tab.active {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(79, 110, 247, 0.22);
-      transform: translateY(-2px);
+      border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79, 110, 247, 0.22); transform: translateY(-2px);
     }
     #payMethodButtons .tab img { width: 100%; height: 100%; object-fit: contain; }
     .fee-note {
-      margin: -4px 0 14px;
-      padding: 9px 12px;
-      border-radius: 12px;
-      background: rgba(217, 119, 6, 0.12);
-      border: 1px dashed var(--warn);
-      color: var(--warn);
-      font-size: 12px;
-      font-weight: 700;
+      margin: -4px 0 14px; padding: 9px 12px; border-radius: 12px;
+      background: rgba(217, 119, 6, 0.12); border: 1px dashed var(--warn); color: var(--warn); font-size: 12px; font-weight: 700;
     }
-    body.dark .fee-note {
-      background: rgba(251, 191, 36, 0.14);
-      color: #fde68a;
-    }
+    body.dark .fee-note { background: rgba(251, 191, 36, 0.14); color: #fde68a; }
     .range-box { display: flex; align-items: center; gap: 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 6px 10px; margin: 10px 0 14px; }
     .range-prefix { background: var(--primary); color: #fff; font-weight: 800; padding: 8px 12px; border-radius: 8px; }
     .range-box input { flex: 1; border: none; background: transparent; color: var(--text); font-size: 16px; font-weight: 700; outline: none; }
@@ -514,7 +496,10 @@
       <section class="page" id="page-getnumber">
         <div class="card">
           <div class="row" style="margin-bottom:12px">
-            <div><h3>📱 # Get Number</h3><div style="font-size:12px;color:var(--muted)">Pool: <b id="poolCountLabel">0</b> · Rate: <b id="rateLabel">৳0.005</b></div></div>
+            <div>
+              <h3>📱 # Get Number</h3>
+              <div style="font-size:12px;color:var(--muted)">Pool: <b id="poolCountLabel">0</b> · Rate: <b id="rateLabel">৳0.005</b> · Auto OTP: <b id="autoOtpBadge">OFF</b></div>
+            </div>
             <button class="btn btn-sm" onclick="syncRangesFromMiahSMS()">⬇ Sync</button>
           </div>
           <div class="tabs">
@@ -671,6 +656,9 @@
     const WITHDRAWS_KEY = 'aurex_withdraws_v1';
     const WITHDRAW_FEE = 5;
 
+    const OTP_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
+    const OTP_POLL_MS = 1000; // 1 second
+
     const COUNTRY_CODES = [
       { code: '93', iso: 'AF', name: 'Afghanistan', flag: '🇦🇫' },
       { code: '880', iso: 'BD', name: 'Bangladesh', flag: '🇧🇩' },
@@ -690,6 +678,14 @@
     const writeJson = (k, v) => localStorage.setItem(k, JSON.stringify(v));
     const showToast = (msg) => { const t = document.getElementById('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(window._t); window._t = setTimeout(() => t.style.display = 'none', 3000); };
     const showAuthMsg = (msg, type) => { const b = document.getElementById('authMsg'); b.textContent = msg; b.className = 'msg-box ' + (type === 'ok' ? 'msg-ok' : type === 'err' ? 'msg-err' : 'msg-warn'); b.style.display = 'block'; };
+    const normalizePhone = (num) => String(num || '').replace(/\D/g, '');
+
+    function formatRemainingMs(ms) {
+      const sec = Math.max(0, Math.ceil(ms / 1000));
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
 
     function initFallingPetals() {
       const layer = document.getElementById('petalLayer');
@@ -852,11 +848,14 @@
       document.getElementById('adminMiahApiKeyInput').value = getMiahApiKey();
       renderNotices();
       renderWithdraws();
+      renderAllocatedNumbers();
       updateStats();
+      startAutoOtpWatcher();
       if (isAdmin) openPage('admin');
     }
 
     function logoutUser() {
+      stopAutoOtpWatcher();
       stopLivePoll();
       localStorage.removeItem(SESSION_KEY);
       currentUser = null;
@@ -978,6 +977,34 @@
       document.getElementById('profBalance').textContent = '৳' + Number(bal).toFixed(4);
     }
 
+    function copyAllocatedNumber(num) {
+      navigator.clipboard?.writeText(num);
+      showToast('Number copied');
+    }
+
+    function renderAllocatedNumbers() {
+      const now = Date.now();
+      document.getElementById('numCount').textContent = allocated.length;
+      document.getElementById('numbersList').innerHTML = allocated.map(x => {
+        const isExpired = !x.otp && now >= (x.expiresAt || 0);
+        if (isExpired) x.status = 'EXPIRED';
+        const badgeClass = x.otp ? 'b-ok' : (isExpired ? 'b-fail' : 'b-wait');
+        const badgeText = x.otp ? 'RECEIVED' : (isExpired ? 'EXPIRED' : `⏳ ${formatRemainingMs((x.expiresAt || 0) - now)}`);
+        return `
+          <div class="num-card">
+            <div class="row">
+              <b>${esc(x.number)}</b>
+              <div class="row">
+                <button type="button" class="btn btn-sm" onclick="copyAllocatedNumber('${esc(x.number)}')">Copy</button>
+                <span class="badge ${badgeClass}">${esc(badgeText)}</span>
+              </div>
+            </div>
+            ${x.otp ? `<div class="otp-box"><div class="otp-code">${esc(x.otp)}</div><div style="font-size:12px">${esc(x.sms || '')}</div></div>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
     async function allocateNumber() {
       const raw = document.getElementById('rangeInput').value.trim().toUpperCase();
       const range = raw.endsWith('XXX') ? raw : `${raw.replace(/\D/g, '')}XXX`;
@@ -987,11 +1014,20 @@
         const noPlus = d.no_plus_number || (d.full_number || '').replace(/^\+/, '');
         if (!noPlus) return showToast(data?.message || 'নাম্বার পাওয়া যায়নি');
         const displayNum = document.getElementById('nationalFmt').checked && d.national_number ? d.national_number : (document.getElementById('removePlus').checked ? noPlus : `+${noPlus}`);
-        allocated.unshift({ number: displayNum, country: d.country || '', operator: d.operator || '', status: 'WAITING' });
-        document.getElementById('numCount').textContent = allocated.length;
-        document.getElementById('numbersList').innerHTML = allocated.map(x => `<div class="num-card row"><b>${esc(x.number)}</b><span class="badge b-wait">${esc(x.status)}</span></div>`).join('');
+        const now = Date.now();
+        allocated.unshift({
+          number: displayNum,
+          clean: normalizePhone(noPlus),
+          country: d.country || '',
+          operator: d.operator || '',
+          status: 'WAITING',
+          otp: '',
+          createdAt: now,
+          expiresAt: now + OTP_WINDOW_MS
+        });
+        renderAllocatedNumbers();
         updateStats();
-        showToast('Number allocated');
+        showToast('Number allocated — 10 min OTP timer started');
       } catch (e) { showToast(e.metaCode === 2946 ? 'Out of stock (2946)' : e.message); }
     }
 
@@ -1012,6 +1048,7 @@
         const otps = Array.isArray(data?.data?.otps) ? data.data.otps : [];
         successOtps = otps;
         document.getElementById('successOtpList').innerHTML = otps.map(o => `<div class="otp-box"><b>${esc(o.number)}</b> • <span class="badge b-ok">${esc(o.platform || 'OTP')}</span><div class="otp-code">${esc(o.otp || '')}</div><div style="font-size:12px">${esc(o.sms || '')}</div></div>`).join('');
+        AUTO_OTP_WATCHER.matchToAllocated(otps);
         updateStats();
         showToast('OTP stats synced');
       } catch (e) { showToast(e.message); }
@@ -1028,6 +1065,121 @@
       `).join('') || '<div style="font-size:12px;color:var(--muted)">No live SMS</div>';
     }
 
+    /* ==================== AUTO OTP WATCHER (1s poll · 10m window) ==================== */
+    const AUTO_OTP_WATCHER = {
+      timer: null,
+      clockTimer: null,
+      inFlight: false,
+      seenOtpKeys: new Set(),
+
+      notifyUser(num, otp) {
+        showToast(`OTP received for ${num}: ${otp}`);
+        if ('Notification' in window && Notification.permission === 'granted') {
+          try { new Notification('AUREX OTP Received', { body: `${num} → ${otp}` }); } catch (_) {}
+        }
+      },
+
+      pruneExpired() {
+        const now = Date.now();
+        let changed = false;
+        for (const item of allocated) {
+          if (!item.otp && item.status !== 'EXPIRED' && now >= (item.expiresAt || 0)) {
+            item.status = 'EXPIRED';
+            changed = true;
+          }
+        }
+        return changed;
+      },
+
+      matchToAllocated(list) {
+        if (!Array.isArray(list) || !list.length || !allocated.length) return false;
+        const now = Date.now();
+        let matched = false;
+        for (const item of list) {
+          const incomingClean = normalizePhone(item?.number);
+          const otpCode = String(item?.otp || '').trim();
+          if (!incomingClean || !otpCode || item?.hidden) continue;
+
+          const key = `${incomingClean}:${otpCode}`;
+          const target = allocated.find(a =>
+            normalizePhone(a.clean || a.number) === incomingClean &&
+            !a.otp &&
+            now < (a.expiresAt || 0)
+          );
+          if (target) {
+            target.otp = otpCode;
+            target.sms = item.message || item.sms || '';
+            target.status = 'RECEIVED';
+            matched = true;
+            if (!this.seenOtpKeys.has(key)) {
+              this.seenOtpKeys.add(key);
+              this.notifyUser(target.number, otpCode);
+            }
+          }
+        }
+        if (matched) {
+          renderAllocatedNumbers();
+          updateStats();
+        }
+        return matched;
+      },
+
+      hasActiveWaitingNumbers() {
+        const now = Date.now();
+        return allocated.some(a => !a.otp && now < (a.expiresAt || 0));
+      },
+
+      async tick() {
+        if (!currentUser || this.inFlight) return;
+        this.pruneExpired();
+        if (!this.hasActiveWaitingNumbers()) return;
+
+        this.inFlight = true;
+        try {
+          const data = await miahProxyFetch(`/api/live-console?since=${encodeURIComponent(consoleSinceId)}&limit=55`);
+          const d = data?.data || {};
+          const incoming = Array.isArray(d.otps) ? d.otps : [];
+          if (incoming.length) {
+            const seen = new Set(consoleEntries.map(x => String(x.id ?? x.otp_id)));
+            const fresh = incoming.filter(x => !seen.has(String(x.id ?? x.otp_id)));
+            if (fresh.length) {
+              consoleEntries = [...fresh, ...consoleEntries].slice(0, 120);
+              renderLiveConsole();
+            }
+            this.matchToAllocated(incoming);
+          }
+          if (typeof d.max_id === 'number' && d.max_id > consoleSinceId) consoleSinceId = d.max_id;
+          document.getElementById('consoleSinceId').textContent = consoleSinceId;
+        } catch (_) {} finally {
+          this.inFlight = false;
+        }
+      },
+
+      start() {
+        if (this.timer) return;
+        if ('Notification' in window && Notification.permission === 'default') {
+          Notification.requestPermission().catch(() => {});
+        }
+        const badge = document.getElementById('autoOtpBadge');
+        if (badge) badge.textContent = 'ON (1s · 10m)';
+        this.tick();
+        this.timer = setInterval(() => this.tick(), OTP_POLL_MS);
+        this.clockTimer = setInterval(() => {
+          if (allocated.length) renderAllocatedNumbers();
+        }, 1000);
+      },
+
+      stop() {
+        if (this.timer) { clearInterval(this.timer); this.timer = null; }
+        if (this.clockTimer) { clearInterval(this.clockTimer); this.clockTimer = null; }
+        const badge = document.getElementById('autoOtpBadge');
+        if (badge) badge.textContent = 'OFF';
+      }
+    };
+
+    function startAutoOtpWatcher() { AUTO_OTP_WATCHER.start(); }
+    function stopAutoOtpWatcher() { AUTO_OTP_WATCHER.stop(); }
+
     async function pollLiveConsole(silent = true) {
       try {
         const data = await miahProxyFetch(`/api/live-console?since=${encodeURIComponent(consoleSinceId)}&limit=55`);
@@ -1037,6 +1189,7 @@
           const seen = new Set(consoleEntries.map(x => String(x.id ?? x.otp_id)));
           const fresh = incoming.filter(x => !seen.has(String(x.id ?? x.otp_id)));
           consoleEntries = [...fresh, ...consoleEntries].slice(0, 120);
+          AUTO_OTP_WATCHER.matchToAllocated(incoming);
         }
         if (typeof d.max_id === 'number' && d.max_id > consoleSinceId) consoleSinceId = d.max_id;
         renderLiveConsole();
@@ -1056,7 +1209,7 @@
       document.getElementById('pollStatus').textContent = 'OFF';
       document.getElementById('btnPollToggle').textContent = 'Start Poll';
     }
-    function resetLiveConsole() { stopLivePoll(); consoleSinceId = 0; consoleEntries = []; renderLiveConsole(); pollLiveConsole(false); }
+    function resetLiveConsole() { stopLivePoll(); consoleSinceId = 0; consoleEntries = []; AUTO_OTP_WATCHER.seenOtpKeys.clear(); renderLiveConsole(); pollLiveConsole(false); }
 
     function publishBroadcastNotice() {
       const title = document.getElementById('noticeTitleInput').value.trim() || 'নোটিশ';
@@ -1127,7 +1280,8 @@
       logoutUser, toggleDrawer, openPage, openAdminSection, allocateNumber, publishBroadcastNotice,
       submitWithdraw, updateWithdrawStatus, saveAdminMiahApiKey, selectPayMethod, onCountrySelectChange,
       importBulkNumbers, addCustomRate, copyReferralLink, syncRangesFromMiahSMS, syncStatsFromMiahSMS,
-      pickRange, pollLiveConsole, toggleLivePoll, resetLiveConsole, setMode, setChartRange
+      pickRange, pollLiveConsole, toggleLivePoll, resetLiveConsole, setMode, setChartRange,
+      copyAllocatedNumber, startAutoOtpWatcher, stopAutoOtpWatcher
     });
 
     initFallingPetals();
