@@ -209,7 +209,7 @@
         />
       </div>
       <div class="brand-title">👑 AUREX DYNASTY</div>
-      <div class="brand-sub" id="authSub">Sign in to your account (Local Session)</div>
+      <div class="brand-sub" id="authSub">Sign in to your account (Cloudflare KV)</div>
 
       <div id="loginForm">
         <div class="field" id="signupNameField" style="display:none">
@@ -258,7 +258,7 @@
         <div class="avatar" id="avatarLetter">A</div>
         <div>
           <div style="font-weight:800" id="menuName">Member</div>
-          <div style="font-size:12px;color:var(--muted)" id="menuRole">Shared Device</div>
+          <div style="font-size:12px;color:var(--muted)" id="menuRole">Cloudflare KV</div>
         </div>
       </div>
 
@@ -294,7 +294,7 @@
     </header>
 
     <div class="marquee" id="marqueeRate">
-      <span>👑 AUREX DYNASTY OTP Panel • Cloudflare Worker Proxy + Local Session</span>
+      <span>👑 AUREX DYNASTY OTP Panel • Cloudflare Worker Proxy + KV Store</span>
     </div>
 
     <main class="container">
@@ -455,7 +455,10 @@
           <div id="poolPreview" style="margin-top:8px;font-size:12px;color:var(--muted)"></div>
         </div>
         <div class="card admin-section" id="sec-gmail">
-          <h3 style="margin-bottom:10px">📧 লোকাল ইউজার</h3>
+          <div class="row" style="margin-bottom:10px">
+            <h3 style="margin:0">📧 KV ইউজার লিস্ট</h3>
+            <button class="btn btn-sm" onclick="renderAdminPanelData()">↻ Sync KV</button>
+          </div>
           <div id="gmailLoginList"></div>
         </div>
         <div class="card admin-section" id="sec-todayotp"><div id="todayOtpNumbersList"></div></div>
@@ -522,7 +525,7 @@
     const ADMIN_PASS  = 'admin38wb';
 
     const SESSION_KEY = 'aurex_session_v1';
-    const USERS_KEY = 'aurex_users_v1';
+    const KV_USERS_CACHE_KEY = 'aurex_kv_users_cache_v1';
     const DEVICES_KEY = 'aurex_devices_v1';
     const THIS_DEVICE_KEY = 'aurex_this_device_id_v1';
     const WORKER_URL_KEY = 'aurex_worker_url_v1';
@@ -555,6 +558,19 @@
     }
     function getMiahApiKey() {
       return (localStorage.getItem(MIAH_KEY_STORAGE) || '').trim();
+    }
+
+    async function workerAuthFetch(path, payload = null, method = 'POST') {
+      const worker = getWorkerUrl();
+      if (!worker) throw new Error('Worker URL সেট করুন');
+      const opts = { method, headers: { 'Content-Type': 'application/json' } };
+      if (payload !== null && method !== 'GET') opts.body = JSON.stringify(payload);
+      const res = await fetch(`${worker}${path}`, opts);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data?.ok === false) {
+        throw new Error(data?.message || `Auth HTTP ${res.status}`);
+      }
+      return data;
     }
 
     async function miahProxyFetch(path, options = {}) {
@@ -611,44 +627,65 @@
       document.getElementById('loginPass').value = SHARED_LOGIN_PASS;
       document.getElementById('authSubmitBtn').textContent = 'Sign In →';
     }
-    function resetPasswordFlow() { showAuthMsg('লোকাল মোডে ডিফল্ট বা সেভ করা পাসওয়ার্ড দিয়ে লগইন করুন।', 'warn'); }
+    function resetPasswordFlow() { showAuthMsg('নতুন অ্যাকাউন্ট তৈরি করতে Create Account চাপুন অথবা অ্যাডমিনের সাথে যোগাযোগ করুন।', 'warn'); }
 
     async function submitAuthForm() {
       if (!isSignupMode) return loginUser();
       const name = document.getElementById('signupName').value.trim();
       const email = document.getElementById('loginEmail').value.trim().toLowerCase();
       const pass = document.getElementById('loginPass').value;
-      if (!name || !email || pass.length < 4) return showAuthMsg('নাম, ইমেইল ও পাসওয়ার্ড দিন।', 'err');
+      if (!name || !email || pass.length < 4) return showAuthMsg('নাম, ইমেইল ও কমপক্ষে ৪ অক্ষরের পাসওয়ার্ড দিন।', 'err');
       const dev = await registerOrUpdateThisDevice();
-      const users = readJson(USERS_KEY, []);
-      const existing = users.find(u => u.email === email);
-      if (existing) existing.password = pass;
-      else users.unshift({ name, email, password: pass, deviceId: dev.deviceId, ip: dev.ip || 'N/A', balance: 0 });
-      writeJson(USERS_KEY, users);
-      currentUser = { name, email, role: 'user', deviceId: dev.deviceId };
-      if (document.getElementById('rememberMe').checked) localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
-      enterApp();
+
+      try {
+        const data = await workerAuthFetch('/auth/register', {
+          name,
+          email,
+          password: pass,
+          deviceId: dev.deviceId,
+          ip: dev.ip || 'N/A'
+        }, 'POST');
+        const user = data.user || { name, email, deviceId: dev.deviceId, balance: 0 };
+        currentUser = { name: user.name || name, email: user.email || email, role: 'user', deviceId: dev.deviceId, balance: Number(user.balance || 0) };
+        if (document.getElementById('rememberMe').checked) localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+        showAuthMsg('KV-তে অ্যাকাউন্ট তৈরি হয়েছে!', 'ok');
+        enterApp();
+      } catch (e) {
+        showAuthMsg(e.message || 'রেজিস্টার ব্যর্থ হয়েছে।', 'err');
+      }
     }
 
     async function loginUser() {
       const email = document.getElementById('loginEmail').value.trim().toLowerCase();
       const pass = document.getElementById('loginPass').value;
       const dev = await registerOrUpdateThisDevice();
-      const users = readJson(USERS_KEY, []);
-      const found = users.find(u => u.email === email && u.password === pass);
 
       if (email === ADMIN_EMAIL && pass === ADMIN_PASS) {
-        currentUser = { name: 'Super Admin', email, role: 'admin', deviceId: dev.deviceId };
-      } else if (found) {
-        currentUser = { name: found.name || dev.deviceName, email, role: 'user', deviceId: dev.deviceId };
-      } else if (email === SHARED_LOGIN_EMAIL && pass === SHARED_LOGIN_PASS) {
-        currentUser = { name: dev.deviceName, email, role: 'user', deviceId: dev.deviceId };
-      } else {
-        return showAuthMsg('ইমেইল বা পাসওয়ার্ড ভুল।', 'err');
+        currentUser = { name: 'Super Admin', email, role: 'admin', deviceId: dev.deviceId, balance: 0 };
+        if (document.getElementById('rememberMe').checked) localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+        return enterApp();
       }
 
-      if (document.getElementById('rememberMe').checked) localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
-      enterApp();
+      try {
+        const data = await workerAuthFetch('/auth/login', { email, password: pass }, 'POST');
+        const user = data.user || {};
+        currentUser = {
+          name: user.name || dev.deviceName,
+          email: user.email || email,
+          role: 'user',
+          deviceId: dev.deviceId,
+          balance: Number(user.balance || 0)
+        };
+        if (document.getElementById('rememberMe').checked) localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+        enterApp();
+      } catch (e) {
+        if (email === SHARED_LOGIN_EMAIL && pass === SHARED_LOGIN_PASS) {
+          currentUser = { name: dev.deviceName, email, role: 'user', deviceId: dev.deviceId, balance: 0 };
+          if (document.getElementById('rememberMe').checked) localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+          return enterApp();
+        }
+        showAuthMsg(e.message || 'ইমেইল বা পাসওয়ার্ড ভুল।', 'err');
+      }
     }
 
     function enterApp() {
@@ -697,18 +734,29 @@
       renderAdminPanelData();
     }
 
-    function renderAdminPanelData() {
+    async function renderAdminPanelData() {
       const devs = getDevices();
-      const users = readJson(USERS_KEY, []);
+      let users = readJson(KV_USERS_CACHE_KEY, []);
+
+      try {
+        const data = await workerAuthFetch('/auth/users', null, 'GET');
+        if (Array.isArray(data?.users)) {
+          users = data.users;
+          writeJson(KV_USERS_CACHE_KEY, users);
+        }
+      } catch (e) {
+        showToast('KV users sync failed: ' + e.message);
+      }
+
       document.getElementById('deviceCountBtn').textContent = devs.length;
-      document.getElementById('gmailCountBtn').textContent = users.length || devs.length;
+      document.getElementById('gmailCountBtn').textContent = users.length;
       const rows = users.length ? users : devs;
-      document.getElementById('gmailLoginList').innerHTML = rows.map(u => `
+      document.getElementById('gmailLoginList').innerHTML = rows.length ? rows.map(u => `
         <div class="num-card row">
           <div><b>${esc(u.name || 'Member')}</b> • <b>${esc(u.email || SHARED_LOGIN_EMAIL)}</b><div style="font-size:12px;color:var(--muted)">ID: ${esc(u.deviceId || '-')} • Bal: ৳${Number(u.balance || 0).toFixed(4)}</div></div>
           <span style="font-size:12px;color:var(--muted)">${esc(u.ip || 'N/A')}</span>
         </div>
-      `).join('');
+      `).join('') : '<div style="font-size:12px;color:var(--muted)">KV-তে এখনো কোনো ইউজার নেই।</div>';
       document.getElementById('approvedList').innerHTML = devs.map(d => `
         <div class="num-card row"><div><b>${esc(d.deviceName)}</b> (${esc(d.deviceId)}) • ৳${Number(d.balance || 0).toFixed(4)}</div></div>
       `).join('');
@@ -737,20 +785,21 @@
     function updateStats() {
       const dev = getCurrentDeviceObj();
       const otpCount = successOtps.length || dev.todayOtps || 0;
+      const bal = currentUser?.balance ?? dev.balance ?? 0;
       document.getElementById('deviceBannerLabel').textContent = `📱 ${dev.deviceName} • 🌐 ${dev.ip || 'N/A'} • 🆔 ${dev.deviceId}`;
       document.getElementById('todayOtps').textContent = otpCount;
       document.getElementById('todayOtpCountBtn').textContent = otpCount;
       document.getElementById('sumAllocated').textContent = allocated.length;
       document.getElementById('sumReceived').textContent = otpCount;
       document.getElementById('todayRev').textContent = '৳' + Number(dev.todayRev || 0).toFixed(4);
-      document.getElementById('balancePill').textContent = '💰 ৳' + Number(dev.balance || 0).toFixed(4);
-      document.getElementById('withdrawBalPill').textContent = '💰 ৳' + Number(dev.balance || 0).toFixed(4);
+      document.getElementById('balancePill').textContent = '💰 ৳' + Number(bal).toFixed(4);
+      document.getElementById('withdrawBalPill').textContent = '💰 ৳' + Number(bal).toFixed(4);
       document.getElementById('profName').textContent = currentUser?.name || dev.deviceName;
       document.getElementById('profDeviceName').textContent = dev.deviceName;
       document.getElementById('profDeviceId').textContent = dev.deviceId;
       document.getElementById('profIp').textContent = dev.ip || 'N/A';
       document.getElementById('profEmail').textContent = currentUser?.email || '-';
-      document.getElementById('profBalance').textContent = '৳' + Number(dev.balance || 0).toFixed(4);
+      document.getElementById('profBalance').textContent = '৳' + Number(bal).toFixed(4);
     }
 
     async function allocateNumber() {
