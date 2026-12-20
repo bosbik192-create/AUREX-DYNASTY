@@ -905,17 +905,44 @@
       document.getElementById('adminNoticeHistory').innerHTML = list.map(n => `<div class="num-card"><b>${esc(n.title || 'নোটিশ')}</b><div>${esc(n.body || '')}</div></div>`).join('');
     }
 
+    function updateWithdrawStatus(index, status) {
+      const list = readJson(WITHDRAWS_KEY, []);
+      if (!list[index]) return;
+      list[index].status = status;
+      writeJson(WITHDRAWS_KEY, list);
+      renderWithdraws();
+      showToast(status === 'approved' ? 'Withdraw approved' : 'Withdraw rejected');
+    }
+
     function renderWithdraws() {
       const list = readJson(WITHDRAWS_KEY, []);
       const pending = list.filter(w => w.status === 'pending').length;
       document.getElementById('pendingBadge').textContent = pending;
       document.getElementById('withdrawPendingBtn').textContent = pending;
-      document.getElementById('adminWithdrawList').innerHTML = list.map(w => `
-        <div class="num-card row"><div><b>${esc(w.email || w.deviceId)}</b> • ${esc(w.method)} ${esc(w.number)} • ৳${Number(w.amount || 0).toFixed(4)}</div><span class="badge b-wait">${esc(w.status)}</span></div>
-      `).join('');
-      document.getElementById('withdrawHistoryList').innerHTML = list.map(w => `
-        <div class="num-card row"><div><b>${esc(w.method)}</b> ${esc(w.number)} • ৳${Number(w.amount || 0).toFixed(4)}</div><span class="badge b-wait">${esc(w.status)}</span></div>
-      `).join('');
+      document.getElementById('adminWithdrawList').innerHTML = list.map((w, idx) => {
+        const badgeClass = w.status === 'approved' ? 'b-ok' : w.status === 'rejected' ? 'b-fail' : 'b-wait';
+        return `
+          <div class="num-card row">
+            <div>
+              <b>${esc(w.email || w.deviceId)}</b> • ${esc(w.method)} ${esc(w.number)} • ৳${Number(w.amount || 0).toFixed(4)}
+              <div style="margin-top:6px"><span class="badge ${badgeClass}">${esc(w.status)}</span></div>
+            </div>
+            <div class="row">
+              <button type="button" class="btn btn-sm btn-ok" onclick="updateWithdrawStatus(${idx}, 'approved')">Approve</button>
+              <button type="button" class="btn btn-sm btn-danger" onclick="updateWithdrawStatus(${idx}, 'rejected')">Reject</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('withdrawHistoryList').innerHTML = list.map(w => {
+        const badgeClass = w.status === 'approved' ? 'b-ok' : w.status === 'rejected' ? 'b-fail' : 'b-wait';
+        return `
+          <div class="num-card row">
+            <div><b>${esc(w.method)}</b> ${esc(w.number)} • ৳${Number(w.amount || 0).toFixed(4)}</div>
+            <span class="badge ${badgeClass}">${esc(w.status)}</span>
+          </div>
+        `;
+      }).join('');
     }
 
     function updateStats() {
@@ -1085,9 +1112,9 @@
     Object.assign(window, {
       togglePassVisibility, toggleAuthMode, resetAuthBox, resetPasswordFlow, submitAuthForm, loginUser,
       logoutUser, toggleDrawer, openPage, openAdminSection, allocateNumber, publishBroadcastNotice,
-      submitWithdraw, saveAdminMiahApiKey, selectPayMethod, onCountrySelectChange, importBulkNumbers,
-      addCustomRate, copyReferralLink, syncRangesFromMiahSMS, syncStatsFromMiahSMS, pickRange,
-      pollLiveConsole, toggleLivePoll, resetLiveConsole, setMode, setChartRange
+      submitWithdraw, updateWithdrawStatus, saveAdminMiahApiKey, selectPayMethod, onCountrySelectChange,
+      importBulkNumbers, addCustomRate, copyReferralLink, syncRangesFromMiahSMS, syncStatsFromMiahSMS,
+      pickRange, pollLiveConsole, toggleLivePoll, resetLiveConsole, setMode, setChartRange
     });
 
     initFallingPetals();
