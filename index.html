@@ -658,6 +658,7 @@
 
     const OTP_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
     const OTP_POLL_MS = 1000; // 1 second
+    const ALLOCATED_TTL_MS = 8 * 60 * 60 * 1000; // 8 hours auto-delete
 
     const COUNTRY_CODES = [
       { code: '93', iso: 'AF', name: 'Afghanistan', flag: '🇦🇫' },
@@ -679,6 +680,32 @@
     const showToast = (msg) => { const t = document.getElementById('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(window._t); window._t = setTimeout(() => t.style.display = 'none', 3000); };
     const showAuthMsg = (msg, type) => { const b = document.getElementById('authMsg'); b.textContent = msg; b.className = 'msg-box ' + (type === 'ok' ? 'msg-ok' : type === 'err' ? 'msg-err' : 'msg-warn'); b.style.display = 'block'; };
     const normalizePhone = (num) => String(num || '').replace(/\D/g, '');
+
+    function getAllocatedStorageKey() {
+      const uid = (currentUser?.email || currentDeviceId || 'guest').toLowerCase();
+      return `aurex_allocated_v1_${uid}`;
+    }
+
+    function saveAllocatedNumbers() {
+      try {
+        localStorage.setItem(getAllocatedStorageKey(), JSON.stringify(allocated));
+      } catch (_) {}
+    }
+
+    function loadAllocatedNumbers() {
+      const now = Date.now();
+      const raw = readJson(getAllocatedStorageKey(), []);
+      if (!Array.isArray(raw)) {
+        allocated = [];
+        return;
+      }
+      allocated = raw.filter(item => {
+        const createdAt = Number(item?.createdAt || 0);
+        if (!createdAt) return false;
+        return (now - createdAt) < ALLOCATED_TTL_MS;
+      });
+      saveAllocatedNumbers();
+    }
 
     function speakWelcomeVoice() {
       try {
@@ -862,6 +889,7 @@
       document.getElementById('adminMiahApiKeyInput').value = getMiahApiKey();
       renderNotices();
       renderWithdraws();
+      loadAllocatedNumbers();
       renderAllocatedNumbers();
       updateStats();
       startAutoOtpWatcher();
@@ -1006,10 +1034,21 @@
 
     function renderAllocatedNumbers() {
       const now = Date.now();
+      let statusChanged = false;
+      const beforeLen = allocated.length;
+      allocated = allocated.filter(x => {
+        const createdAt = Number(x?.createdAt || 0);
+        return createdAt && (now - createdAt) < ALLOCATED_TTL_MS;
+      });
+      if (allocated.length !== beforeLen) statusChanged = true;
+
       document.getElementById('numCount').textContent = allocated.length;
       document.getElementById('numbersList').innerHTML = allocated.map(x => {
         const isExpired = !x.otp && now >= (x.expiresAt || 0);
-        if (isExpired) x.status = 'EXPIRED';
+        if (isExpired && x.status !== 'EXPIRED') {
+          x.status = 'EXPIRED';
+          statusChanged = true;
+        }
         const badgeClass = x.otp ? 'b-ok' : (isExpired ? 'b-fail' : 'b-wait');
         const badgeText = x.otp ? 'RECEIVED' : (isExpired ? 'EXPIRED' : `⏳ ${formatRemainingMs((x.expiresAt || 0) - now)}`);
         return `
@@ -1025,6 +1064,8 @@
           </div>
         `;
       }).join('');
+
+      if (statusChanged) saveAllocatedNumbers();
     }
 
     async function allocateNumber() {
@@ -1047,9 +1088,10 @@
           createdAt: now,
           expiresAt: now + OTP_WINDOW_MS
         });
+        saveAllocatedNumbers();
         renderAllocatedNumbers();
         updateStats();
-        showToast('Number allocated — 10 min OTP timer started');
+        showToast('Number allocated — 10 min OTP timer started (auto-deletes in 8h)');
       } catch (e) { showToast(e.metaCode === 2946 ? 'Out of stock (2946)' : e.message); }
     }
 
@@ -1104,12 +1146,20 @@
       pruneExpired() {
         const now = Date.now();
         let changed = false;
+        const beforeLen = allocated.length;
+        allocated = allocated.filter(item => {
+          const createdAt = Number(item?.createdAt || 0);
+          return createdAt && (now - createdAt) < ALLOCATED_TTL_MS;
+        });
+        if (allocated.length !== beforeLen) changed = true;
+
         for (const item of allocated) {
           if (!item.otp && item.status !== 'EXPIRED' && now >= (item.expiresAt || 0)) {
             item.status = 'EXPIRED';
             changed = true;
           }
         }
+        if (changed) saveAllocatedNumbers();
         return changed;
       },
 
@@ -1140,6 +1190,7 @@
           }
         }
         if (matched) {
+          saveAllocatedNumbers();
           renderAllocatedNumbers();
           updateStats();
         }
